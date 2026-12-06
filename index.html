@@ -8,8 +8,9 @@
 <meta property="og:title" content="RGB植生指数ツール">
 <meta property="og:description" content="ドローンのRGB画像からVARI・TGIを無料で計算。画像は送信しない(広告の表示のみ通信する)">
 <meta property="og:type" content="website">
-<!-- ▼AdSense:審査用・広告表示用のコード。ca-pub-の番号を自分のものに変えて、コメントを外す -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6419276544187096" crossorigin="anonymous"></script>
+<!-- ▼AdSense:審査用・広告表示用のコード -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6419276544187096"
+     crossorigin="anonymous"></script>
 <style>
 /* VOICE: 圃場で使う道具。静かで正確、数字が主役
    IDEA: ドローン測量の成果図面 — 色分けされた圃場マップと凡例・数表
@@ -65,6 +66,10 @@ fieldset.rng legend{font-size:14px;padding:0 4px}
 .map canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;background:var(--bg)}
 .map .empty{position:absolute;inset:auto 0 0 0;padding:14px 16px;background:color-mix(in srgb,var(--panel) 88%,transparent);font-size:15px}
 #zw{position:absolute;inset:0;transform-origin:0 0}
+#roiSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#mapbox.roi{cursor:crosshair}#mapbox.roi.drag{cursor:grabbing}
+#zbar button[aria-pressed=true]{background:var(--sun);color:#18211b;border-color:var(--sun)}
+#roiRes{margin-top:12px;border:2px solid var(--sun);border-radius:8px;padding:10px 14px}#roiRes h3{font-size:16px;margin:0 0 6px}#roiRes table{font-size:15px}
 .map #cvd{inset:auto;width:auto;height:auto;object-fit:fill;background:none}
 #mapbox{cursor:grab;touch-action:none;user-select:none}#mapbox.drag{cursor:grabbing}
 #zrect{position:absolute;display:none;border:2px dashed var(--sun);background:rgba(242,194,48,.15);pointer-events:none}
@@ -181,9 +186,10 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
     <h2 style="margin:0" id="mt">指数マップ</h2>
     <div class="tabs" id="tabs"></div>
    </div>
-   <div class="map" id="mapbox"><div id="zw"><canvas id="cv" hidden></canvas><canvas id="cvd" hidden></canvas></div><div id="zrect"></div><div id="zbar" hidden><button type="button" id="zin" aria-label="拡大">＋</button><button type="button" id="zout" aria-label="縮小">−</button><button type="button" id="zfit">全体</button><button type="button" id="zdet">この範囲を元の解像度で</button></div><div class="empty" id="empty">TIFFを読み込んで「計算する」を押すと、ここに指数マップが表示されます。</div></div>
+   <div class="map" id="mapbox"><div id="zw"><canvas id="cv" hidden></canvas><canvas id="cvd" hidden></canvas></div><svg id="roiSvg" aria-hidden="true"></svg><div id="zrect"></div><div id="zbar" hidden><button type="button" id="zin" aria-label="拡大">＋</button><button type="button" id="zout" aria-label="縮小">−</button><button type="button" id="zfit">全体</button><button type="button" id="zdet">この範囲を元の解像度で</button><button type="button" id="roiBtn" aria-pressed="false">範囲を指定</button><button type="button" id="roiUndo" hidden>1点戻す</button><button type="button" id="roiOk" hidden>確定</button><button type="button" id="roiClr" hidden>範囲を消す</button></div><div class="empty" id="empty">TIFFを読み込んで「計算する」を押すと、ここに指数マップが表示されます。</div></div>
    <div class="legend" id="leg" hidden><span id="lmin"></span><i></i><span id="lmax"></span></div>
    <div class="row" style="margin:6px 0 0;justify-content:space-between"><span class="note" id="zinfo" style="margin:0"></span><span id="zval" style="font-size:14px;font-variant-numeric:tabular-nums"></span></div>
+   <div id="roiRes" hidden aria-live="polite"></div>
    <p class="note" id="legn" hidden>色は2〜98パーセンタイルの範囲で割り当てています。</p>
   </div>
 
@@ -276,7 +282,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
 <div class="ad ad-wide" aria-label="広告">
  <span class="ad-label">広告</span>
  <!-- ▼AdSense 広告ユニット1(ツールの下)。審査通過後、管理画面で作ったコードをここに貼り付け -->
- <!-- <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="1111111111" data-ad-format="auto" data-full-width-responsive="true"></ins>
+ <!-- <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6419276544187096" data-ad-slot="1111111111" data-ad-format="auto" data-full-width-responsive="true"></ins>
  <script>(adsbygoogle=window.adsbygoogle||[]).push({});</script> -->
 </div>
 
@@ -302,7 +308,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
    <li><b>画像を選ぶ</b>:「1. 画像を選ぶ」にTIFFファイルをドラッグ&ドロップします。画素数・バンド数・圧縮方式・座標情報の有無が表示されます。</li>
    <li><b>設定する</b>:計算する指数(VARI・TGI)を選びます。R・G・Bのバンド番号は通常そのままで構いません。外れ値を抑えたい場合は「値の範囲」で下限と上限を決めます。大きな画像は「出力解像度」を1/2〜1/16にすると速くなります。</li>
    <li><b>計算する</b>:「計算する」を押すと、保存先のフォルダを選ぶ画面が開きます(Chrome/Edge)。計算しながら指数のGeoTIFFと統計JSONをそのフォルダへ直接書き込むため、1GB前後の画像でもメモリをほとんど使いません。</li>
-   <li><b>結果を見る</b>:色分けされた指数マップ、統計(平均・中央値・パーセンタイル)、分布グラフが表示されます。マップはホイールで拡大、ドラッグで移動でき、「この範囲を元の解像度で」を押すと拡大した範囲を細かく計算し直します。</li>
+   <li><b>結果を見る</b>:色分けされた指数マップ、統計(平均・中央値・パーセンタイル)、分布グラフが表示されます。マップはホイールで拡大、ドラッグで移動でき、「この範囲を元の解像度で」を押すと拡大した範囲を細かく計算し直します。「範囲を指定」を押してマップに3点以上の点を打つと、その範囲だけを拡大表示し、範囲内の平均指数、平均より低い・高い面積の割合、座標情報があれば面積(m²)を表示します。</li>
    <li><b>しきい値で面積を見る</b>:「しきい値」に値を入れると、その値以上になる面積の割合が出ます。</li>
    <li><b>レポートを作る</b>:「水稲」か「芝」を選び、案件情報を入れて「レポートを表示・印刷」を押すと、A4のレポートが開きます。印刷画面で「PDFに保存」を選ぶとPDFになります。「画像から所見を自動作成」を押すと、マップから周囲と違うまとまりを探して所見の文章を作ります。</li>
   </ol>
@@ -721,7 +727,7 @@ function showResult(){
  zReset();statsTable();select(res.ks[0]);dlButtons();rptOnResult();zInfo();
 }
 const thrMem={};
-function select(k){if(cur&&cur!==k)thrMem[cur]=$('thr').value;if(cur&&cur!==k)$('thr').value=thrMem[k]!==undefined?thrMem[k]:'0';cur=k;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.k===k);draw();drawHist();thr()}
+function select(k){if(cur&&cur!==k)thrMem[cur]=$('thr').value;if(cur&&cur!==k)$('thr').value=thrMem[k]!==undefined?thrMem[k]:'0';cur=k;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.k===k);draw();drawHist();thr();roiShow()}
 function lerpC(t){t=Math.max(0,Math.min(1,t))*(CMAP.length-1);const i=Math.min(CMAP.length-2,Math.floor(t)),u=t-i,a=CMAP[i],b=CMAP[i+1];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}
 function draw(){
  const o=res.out[cur],st=o.st,cv=$('cv');let lo=st.pct(2),hi=st.pct(98);if(o.range){lo=o.range[0];hi=o.range[1]}if(!(hi>lo)){lo=st.mn;hi=st.mx+1e-9}
@@ -1057,7 +1063,7 @@ let zv={z:1,tx:0,ty:0},zD=null,zBusy=false,zDrag=null;
 function cRange(o){const st=o.st;let lo=st.pct(2),hi=st.pct(98);if(o.range){lo=o.range[0];hi=o.range[1]}if(!(hi>lo)){lo=st.mn;hi=st.mx+1e-9}return[lo,hi]}
 function zBase(){const B=mapbox.getBoundingClientRect(),s0=Math.min(B.width/res.pw,B.height/res.ph);return{B,s0,ox:(B.width-res.pw*s0)/2,oy:(B.height-res.ph*s0)/2}}
 function zClamp(){const{B}=zBase();zv.tx=Math.min(0,Math.max(B.width*(1-zv.z),zv.tx));zv.ty=Math.min(0,Math.max(B.height*(1-zv.z),zv.ty))}
-function zApply(){if(!res)return;zClamp();zw.style.transform=`translate(${zv.tx}px,${zv.ty}px) scale(${zv.z})`;zLayout();zInfo()}
+function zApply(){if(!res)return;zClamp();zw.style.transform=`translate(${zv.tx}px,${zv.ty}px) scale(${zv.z})`;zLayout();zInfo();roiDraw()}
 function zToPv(lx,ly){const{s0,ox,oy}=zBase();return[((lx-zv.tx)/zv.z-ox)/s0,((ly-zv.ty)/zv.z-oy)/s0]}
 function zLocal(e){const B=mapbox.getBoundingClientRect();return[e.clientX-B.left,e.clientY-B.top]}
 function zAt(lx,ly,k){const nz=Math.min(ZMAX,Math.max(1,zv.z*k));zv.tx=lx-(lx-zv.tx)*nz/zv.z;zv.ty=ly-(ly-zv.ty)*nz/zv.z;zv.z=nz;zApply()}
@@ -1066,10 +1072,11 @@ function zRect(x0,y0,x1,y1){ // プレビュー座標の矩形へ拡大
  zv.z=Math.min(ZMAX,Math.max(1,Math.min(B.width/(w*s0),B.height/(h*s0))));
  zv.tx=B.width/2-zv.z*(ox+cx*s0);zv.ty=B.height/2-zv.z*(oy+cy*s0);zApply()}
 function zVisible(){const{B}=zBase(),[a,b]=zToPv(0,0),[c,d]=zToPv(B.width,B.height);return[Math.max(0,a),Math.max(0,b),Math.min(res.pw,c),Math.min(res.ph,d)]}
-function zReset(){zv={z:1,tx:0,ty:0};zD=null;cvd.hidden=true;$('zbar').hidden=!res;if(res)zApply()}
+function zReset(){roiClear(true);roiUI();zv={z:1,tx:0,ty:0};zD=null;cvd.hidden=true;$('zbar').hidden=!res;if(res)zApply()}
 function zInfo(t){
  if(!res)return;const pct=Math.round(zv.z*100);
  if(t!==undefined){$('zinfo').textContent=t;return}
+ if(roi.mode){roiUI();return}
  $('zinfo').textContent=`表示倍率 ${pct}%`+(zD?`・元解像度の範囲を表示中(${zD.d>1?'1/'+zD.d+'に間引き':'等倍'})`:zv.z>1.5?'・粗く見える場合は「この範囲を元の解像度で」を押してください':'')+'。ホイールで拡大、ドラッグで移動、Shift+ドラッグで範囲を拡大、ダブルクリックで2倍。';
 }
 // 元解像度の画像をマップ上の正しい位置に置く
@@ -1105,13 +1112,14 @@ async function zDetail(){
 }
 // 操作
 mapbox.addEventListener('wheel',e=>{if(!res)return;e.preventDefault();const[lx,ly]=zLocal(e);zAt(lx,ly,Math.exp(-e.deltaY*0.0015))},{passive:false});
-mapbox.addEventListener('dblclick',e=>{if(!res||e.target.closest('#zbar'))return;const[lx,ly]=zLocal(e);zAt(lx,ly,2)});
+mapbox.addEventListener('dblclick',e=>{if(!res||roi.mode||e.target.closest('#zbar'))return;const[lx,ly]=zLocal(e);zAt(lx,ly,2)});
 mapbox.addEventListener('pointerdown',e=>{if(!res||e.button!==0||e.target.closest('#zbar'))return;const[lx,ly]=zLocal(e);zDrag={rect:e.shiftKey,lx,ly,tx:zv.tx,ty:zv.ty,moved:false};mapbox.setPointerCapture(e.pointerId);mapbox.classList.add('drag')});
 mapbox.addEventListener('pointermove',e=>{
  if(!res)return;const[lx,ly]=zLocal(e);
- if(zDrag){zDrag.moved=true;
+ if(zDrag){if(!zDrag.moved&&Math.hypot(lx-zDrag.lx,ly-zDrag.ly)<5)return;zDrag.moved=true;
   if(zDrag.rect){Object.assign($('zrect').style,{display:'block',left:Math.min(lx,zDrag.lx)+'px',top:Math.min(ly,zDrag.ly)+'px',width:Math.abs(lx-zDrag.lx)+'px',height:Math.abs(ly-zDrag.ly)+'px'})}
   else{zv.tx=zDrag.tx+lx-zDrag.lx;zv.ty=zDrag.ty+ly-zDrag.ly;zApply()}return}
+ if(roi.mode){roi.cur=[lx,ly];roiDraw()}
  // カーソル位置の値
  const[px,py]=zToPv(lx,ly);if(px<0||py<0||px>=res.pw||py>=res.ph){$('zval').textContent='';return}
  const k=res.f*res.step,sx=px*k,sy=py*k;let v,fine=false;
@@ -1120,13 +1128,120 @@ mapbox.addEventListener('pointermove',e=>{
  $('zval').textContent=`${res.out[cur].label} = ${v===v&&v!=null?fx(v):'—'}(元画像 x ${Math.floor(sx).toLocaleString()}, y ${Math.floor(sy).toLocaleString()}${fine?'':'・プレビュー値'})`;
 });
 const zEnd=e=>{if(!zDrag)return;const g=zDrag;zDrag=null;mapbox.classList.remove('drag');$('zrect').style.display='none';
- if(g.rect&&g.moved){const[lx,ly]=zLocal(e),[x0,y0]=zToPv(g.lx,g.ly),[x1,y1]=zToPv(lx,ly);zRect(x0,y0,x1,y1)}};
+ if(g.rect&&g.moved){const[lx,ly]=zLocal(e),[x0,y0]=zToPv(g.lx,g.ly),[x1,y1]=zToPv(lx,ly);zRect(x0,y0,x1,y1)}else if(!g.moved&&roi.mode){const[lx,ly]=zLocal(e);roiClick(lx,ly)}};
 mapbox.addEventListener('pointerup',zEnd);mapbox.addEventListener('pointercancel',zEnd);
 mapbox.addEventListener('pointerleave',()=>{if(!zDrag)$('zval').textContent=''});
 $('zin').onclick=()=>{const{B}=zBase();zAt(B.width/2,B.height/2,2)};
 $('zout').onclick=()=>{const{B}=zBase();zAt(B.width/2,B.height/2,0.5)};
 $('zfit').onclick=()=>{zv={z:1,tx:0,ty:0};zApply()};
 $('zdet').onclick=zDetail;
+// ---- 範囲指定(3点以上の多角形)と範囲内の統計
+const roi={mode:false,pts:[],closed:false,cur:null,res:null,busy:false}; // pts:プレビュー座標
+function zFromPv(px,py){const{s0,ox,oy}=zBase();return[zv.tx+zv.z*(ox+px*s0),zv.ty+zv.z*(oy+py*s0)]}
+function roiDraw(){
+ const sv=$('roiSvg');if(!res||(!roi.mode&&!roi.pts.length)){sv.innerHTML='';return}
+ const{B}=zBase(),P=roi.pts.map(p=>zFromPv(p[0],p[1])),d=P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+ let g='';
+ if(roi.closed&&P.length>=3)g+=`<path d="M0 0H${B.width}V${B.height}H0Z${d}Z" fill="rgba(0,0,0,.45)" fill-rule="evenodd"/><path d="${d}Z" fill="none" stroke="#f2c230" stroke-width="2.5"/>`;
+ else if(P.length){g+=`<path d="${d}" fill="none" stroke="#f2c230" stroke-width="2.5"/>`;
+  if(roi.cur&&roi.mode)g+=`<path d="M${P[P.length-1].join(' ')}L${roi.cur.join(' ')}" stroke="#f2c230" stroke-width="1.5" stroke-dasharray="5 4"/>`}
+ P.forEach((p,i)=>{g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${!roi.closed&&i===0&&P.length>=3?8:5}" fill="${i===0&&!roi.closed?'#f2c230':'#fff'}" stroke="#1e4d2f" stroke-width="2"/>`});
+ sv.setAttribute('viewBox',`0 0 ${B.width} ${B.height}`);sv.innerHTML=g;
+}
+function roiUI(){
+ $('roiBtn').setAttribute('aria-pressed',roi.mode);$('roiBtn').textContent=roi.mode?'範囲指定をやめる':'範囲を指定';
+ for(const id of['roiUndo','roiOk'])$(id).hidden=!roi.mode;$('roiClr').hidden=!roi.pts.length;
+ $('roiOk').disabled=roi.pts.length<3;$('roiUndo').disabled=!roi.pts.length;
+ mapbox.classList.toggle('roi',roi.mode);
+ if(roi.mode)zInfo(roi.pts.length<3?`マップをクリックして頂点を追加してください(${roi.pts.length}点/3点以上)。ドラッグで移動、ホイールで拡大できます。`:`${roi.pts.length}点。最初の点(黄色)をクリックするか「確定」で範囲が決まります。`);
+}
+function roiStart(){if(!res)return;if(roi.closed)roiClear(false);roi.mode=!roi.mode;roi.cur=null;roiUI();roiDraw();if(!roi.mode)zInfo()}
+function roiClear(silent){roi.pts=[];roi.closed=false;roi.res=null;roi.cur=null;$('roiRes').hidden=true;if(zD&&zD.roi){zD=null;cvd.hidden=true}if(!silent){roiUI();roiDraw();zInfo()}else{roi.mode=false;roiDraw()}}
+function roiClick(lx,ly){
+ if(roi.busy)return;const[px,py]=zToPv(lx,ly);
+ if(roi.pts.length>=3){const f=zFromPv(...roi.pts[0]);if(Math.hypot(f[0]-lx,f[1]-ly)<12){roiClose();return}}
+ if(px<0||py<0||px>res.pw||py>res.ph)return;
+ roi.pts.push([px,py]);roiUI();roiDraw();
+}
+function roiClose(){if(roi.pts.length<3)return;roi.closed=true;roi.mode=false;roi.cur=null;roiUI();roiDraw();roiCompute()}
+
+// 画素の大きさ(m)。座標がなければ null
+function roiPixM(){
+ if(!rd||!rd.hasGeo)return null;const g=rd.geo,c=rCRS(g);let sx,sy;
+ if(g.ModelPixelScale){sx=g.ModelPixelScale[0];sy=g.ModelPixelScale[1]}
+ else if(g.ModelTransformation){const m=g.ModelTransformation;sx=Math.hypot(m[0],m[4]);sy=Math.hypot(m[1],m[5])}
+ if(!(sx>0&&sy>0))return null;
+ if(c.geo||sx<1e-4){ // 緯度経度:中心の緯度で概算
+  const t=g.ModelTiepoint;if(!t)return null;const lat=(t[4]-sy*(rd.H/2-t[1]))*Math.PI/180;
+  return{x:sx*111320*Math.cos(lat),y:sy*110574,approx:true}}
+ return{x:sx,y:sy,approx:false};
+}
+// 元画像の矩形を読み、指数を計算(大きすぎる場合は間引き)
+async function rgnRead(sx0,sy0,sx1,sy1,msg){
+ const MAXPX=16e6,dd=Math.max(1,Math.ceil(Math.sqrt((sx1-sx0)*(sy1-sy0)/MAXPX))),cw=Math.floor((sx1-sx0)/dd),ch=Math.floor((sy1-sy0)/dd);
+ if(cw<1||ch<1)return null;
+ const out={x0:sx0,y0:sy0,d:dd,cw,ch};for(const kk of res.ks)out[kk]=new Float32Array(cw*ch);
+ const chunk=dd*Math.max(1,Math.floor(512/dd)),yEnd=sy0+ch*dd;let oy=0;
+ for(let y=sy0;y<yEnd;y+=chunk){
+  const rows=Math.min(chunk,yEnd-y),ras=await rd.readRows(y,rows,res.samples),sub=r=>r.subarray(sx0);
+  const r=compute(sub(ras[0]),sub(ras[1]),sub(ras[2]),res.ai?sub(ras[3]):null,rd.W,rows,dd,cw,meta.sc,rd.nd,!!out.VARI,!!out.TGI,res.hunt,res.vr,res.tr);
+  for(const kk of res.ks){const src=kk==='VARI'?r.V:r.T,dst=out[kk];for(let i=0;i<src.length;i++)dst[oy*cw+i]=src[i]===ND?NaN:src[i]}
+  oy+=r.ro;zInfo(`${msg} ${Math.round(oy/ch*100)}%`);await new Promise(z=>setTimeout(z,0));
+ }
+ return out;
+}
+async function roiCompute(){
+ if(!rd||file.name!==res.src){zInfo('範囲の計算には元のTIFFが必要です。同じTIFFを読み込み直して計算してから、範囲を指定してください。');return}
+ const k=res.f*res.step,S=roi.pts.map(p=>[p[0]*k,p[1]*k]); // 元画像の座標
+ const xs=S.map(p=>p[0]),ys=S.map(p=>p[1]);
+ const sx0=Math.max(0,Math.floor(Math.min(...xs))),sy0=Math.max(0,Math.floor(Math.min(...ys))),sx1=Math.min(rd.W,Math.ceil(Math.max(...xs))),sy1=Math.min(rd.H,Math.ceil(Math.max(...ys)));
+ roi.busy=true;$('roiBtn').disabled=true;
+ try{
+  const R=await rgnRead(sx0,sy0,sx1,sy1,'範囲内を元の解像度で計算中…');
+  if(!R){zInfo('範囲が小さすぎます。');return}
+  // 多角形の内側マスク(各行の交点で塗る)
+  const mask=new Uint8Array(R.cw*R.ch),n=S.length;
+  for(let j=0;j<R.ch;j++){const y=R.y0+(j+.5)*R.d,xc=[];
+   for(let i=0;i<n;i++){const a=S[i],b=S[(i+1)%n];if((a[1]<=y)!==(b[1]<=y))xc.push(a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]))}
+   xc.sort((p,q)=>p-q);
+   for(let t=0;t+1<xc.length;t+=2){const c0=Math.max(0,Math.ceil((xc[t]-R.x0)/R.d-.5)),c1=Math.min(R.cw-1,Math.floor((xc[t+1]-R.x0)/R.d-.5));for(let c=c0;c<=c1;c++)mask[j*R.cw+c]=1}}
+  // 統計
+  const pm=roiPixM(),pa=pm?pm.x*pm.y*R.d*R.d:0;let poly=0;for(let i=0;i<n;i++){const a=S[i],b=S[(i+1)%n];poly+=a[0]*b[1]-b[0]*a[1]}poly=Math.abs(poly)/2;
+  const st={};
+  for(const kk of res.ks){const a=R[kk];let cnt=0,s=0,inside=0;
+   for(let i=0;i<a.length;i++){if(!mask[i])continue;inside++;const v=a[i];if(v!==v)continue;cnt++;s+=v}
+   const m=cnt?s/cnt:NaN;let lo=0,hi=0;for(let i=0;i<a.length;i++){if(!mask[i])continue;const v=a[i];if(v!==v)continue;if(v<m)lo++;else if(v>m)hi++}
+   st[kk]={n:cnt,inside,mean:m,lo,hi}}
+  roi.res={st,d:R.d,pm,pa,polyM2:pm?poly*pm.x*pm.y:null,npts:n};
+  // 範囲内だけを元の解像度で表示
+  const disp={x0:R.x0,y0:R.y0,d:R.d,cw:R.cw,ch:R.ch,roi:true};
+  for(const kk of res.ks){const a=new Float32Array(R[kk]);for(let i=0;i<a.length;i++)if(!mask[i])a[i]=NaN;disp[kk]=a}
+  zD=disp;
+  const b=[Math.min(...roi.pts.map(p=>p[0])),Math.min(...roi.pts.map(p=>p[1])),Math.max(...roi.pts.map(p=>p[0])),Math.max(...roi.pts.map(p=>p[1]))];
+  const mx=(b[2]-b[0])*.06,my=(b[3]-b[1])*.06;zRect(b[0]-mx,b[1]-my,b[2]+mx,b[3]+my);
+  zDrawD();roiShow();zInfo();
+ }catch(e){zInfo('範囲を計算できませんでした: '+(e.message||e))}
+ finally{roi.busy=false;$('roiBtn').disabled=false;roiUI()}
+}
+function roiShow(){
+ const box=$('roiRes');if(!roi.res||!res){box.hidden=true;return}
+ const r=roi.res,s=r.st[cur],lab=res.out[cur].label,pct=x=>s.n?(x/s.n*100).toFixed(1)+' %':'—';
+ const m2=x=>x==null?'':x>=10000?`${Math.round(x).toLocaleString()} m²(${(x/10000).toFixed(2)} ha)`:`${x.toFixed(1)} m²`;
+ const rows=[['平均指数',s.n?fx(s.mean):'—'],['平均より低い面積の割合',pct(s.lo)],['平均より高い面積の割合',pct(s.hi)]];
+ if(r.pm){rows.push(['範囲の面積',m2(r.polyM2)+(r.pm.approx?'(緯度経度から概算)':'')],['平均より低い面積',m2(s.lo*r.pa)],['平均より高い面積',m2(s.hi*r.pa)]);
+  if(s.inside>s.n)rows.push(['値がない部分(nodata・影など)',m2((s.inside-s.n)*r.pa)])}
+ rows.push(['有効画素数',s.n.toLocaleString()+(r.d>1?`(1/${r.d}に間引いて計算)`:'')]);
+ box.replaceChildren();
+ const h=document.createElement('h3');h.textContent=`指定した範囲の結果(${lab}・頂点${r.npts}点)`;box.append(h);
+ const t=document.createElement('table');for(const[a,b]of rows){const tr=t.insertRow(),th=document.createElement('th');th.textContent=a;tr.append(th);tr.insertCell().textContent=b}box.append(t);
+ const p=document.createElement('p');p.className='note';
+ p.textContent=r.pm?'面積は座標情報の画素の大きさから計算しています(座標系の単位がメートルの場合)。':'入力画像に座標情報がないため、面積(m²)は表示できません。割合は画素数から計算しています。';box.append(p);
+ box.hidden=false;
+}
+$('roiBtn').onclick=roiStart;$('roiUndo').onclick=()=>{roi.pts.pop();roiUI();roiDraw()};$('roiOk').onclick=roiClose;$('roiClr').onclick=()=>roiClear(false);
+document.addEventListener('keydown',e=>{if(!roi.mode||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+ if(e.key==='Escape'){roi.mode=false;roi.pts=[];roiUI();roiDraw();zInfo()}else if(e.key==='Backspace'){e.preventDefault();roi.pts.pop();roiUI();roiDraw()}else if(e.key==='Enter')roiClose()});
+
 new ResizeObserver(()=>{if(res)zApply()}).observe(mapbox);
 
 }
