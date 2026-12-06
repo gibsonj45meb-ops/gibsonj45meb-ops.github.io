@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- RGB植生指数ツール ver 1.0.1 (2026-12-06) -->
+<!-- RGB植生指数ツール ver 1.1.1 (2026-12-06) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -130,7 +130,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
 <body>
 <header class="top">
  <h1>RGB植生指数ツール</h1>
- <p class="ver">ver 1.0.1 ・ 更新日 2026年12月6日</p>
+ <p class="ver">ver 1.1.1 ・ 更新日 2026年12月6日</p>
  <p>可視光オルソ画像(TIFF)から VARI・TGI を計算し、水稲・芝向けの解析レポートも出力できます。画像は送信しない(広告の表示のみ通信する)。インストール不要・無料、PCのChrome/Edge向け。<a href="#guide" style="color:#f2c230">使い方と指数の解説</a></p>
 </header>
 
@@ -255,7 +255,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
     <p class="note">ファイル名・画像サイズ・解像度・座標系は計算結果から自動で入ります。違っていれば書き換えてください。</p>
 
     <h3>要確認エリア</h3>
-    <div style="overflow-x:auto"><table class="rin" id="r-check"><thead><tr><th>位置</th><th style="width:18%">面積(m²)</th><th>状態</th><th style="width:14%">優先度</th></tr></thead><tbody></tbody></table></div>
+    <div style="overflow-x:auto"><table class="rin" id="r-check"><thead><tr><th style="width:24%">位置</th><th style="width:26%">座標(番号の中心)</th><th style="width:11%">面積(m²)</th><th>状態</th><th style="width:9%">優先度</th></tr></thead><tbody></tbody></table></div>
     <button type="button" class="radd" data-addrow="r-check">行を追加</button>
 
     <h3 id="r-zoneH">区画別の評価</h3>
@@ -266,6 +266,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
     <label class="tl" for="r-sum">結論サマリー(空欄なら統計から自動で文を作ります)</label>
     <textarea id="r-sum"></textarea>
     <div class="row" style="justify-content:space-between;margin:10px 0 3px"><label class="tl" for="r-find" style="margin:0">所見</label><button type="button" id="r-auto" class="radd" style="margin:0">画像から所見を自動作成</button></div>
+    <div class="row" role="radiogroup" aria-label="所見の対象" style="margin:0 0 6px;font-size:14px;gap:6px 16px"><span style="color:var(--mute)">所見の対象:</span><label><input type="radio" name="r-scope" id="r-scope-all" value="all" checked> データ全体</label><label><input type="radio" name="r-scope" id="r-scope-roi" value="roi" disabled> 指定した範囲</label><span class="note" id="r-scope-note" style="margin:0">(マップで範囲を指定すると選べます)</span></div>
     <div class="note" id="r-chk" hidden aria-live="polite"></div>
     <textarea id="r-find"></textarea>
     <label class="tl" for="r-act">推奨アクション(1行に1項目)</label>
@@ -393,7 +394,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
   <details><summary>無料で使えますか?</summary><p>はい。広告の収益で運営しているため、無料でお使いいただけます。</p></details>
   <details><summary>スマートフォンで使えますか?</summary><p>大きな画像を扱うため、パソコンのChromeまたはEdgeでのご利用をおすすめします。スマートフォンでは小さな画像しか処理できないことがあります。</p></details>
   <details><summary>計算した結果をGISソフトで使えますか?</summary><p>はい。出力するGeoTIFFは32bit浮動小数で、入力画像の座標を引き継ぎます。QGISなどでそのまま開けます(nodataは−9999)。</p></details>
-  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 1.0.1)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
+  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 1.1.1)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
   <details><summary>計算結果は正しいと保証されますか?</summary><p>指数は計算式どおりに求めていますが、撮影条件で値が変わるため、生育状態や病害を診断するものではありません。判断の際は必ず現地で確認してください。</p></details>
  </section>
 </article>
@@ -863,6 +864,7 @@ function rptNow(){
 // 指数マップを長辺2400px以内のPNGに
 function rMapURL(){const cv=$('cv');if(cv.hidden||!cv.width)return'';const k=Math.min(1,2400/Math.max(cv.width,cv.height));
  const c=document.createElement('canvas');c.width=Math.round(cv.width*k);c.height=Math.round(cv.height*k);const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(cv,0,0,c.width,c.height);
+ if(rFound&&rFound.poly&&rFound.poly.length>2){x.beginPath();rFound.poly.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*k,p[1]*k));x.closePath();x.lineWidth=Math.max(3,Math.round(c.width/500));x.strokeStyle='#f2c230';x.setLineDash([12,6]);x.stroke();x.setLineDash([]);x.lineWidth=1}
  if(rFound&&rFound.k===cur){const r=Math.max(12,Math.round(Math.max(c.width,c.height)/60));x.font=`bold ${Math.round(r*1.1)}px sans-serif`;x.textAlign='center';x.textBaseline='middle';
   for(const m of rFound.marks){const px=m.x*k,py=m.y*k;x.beginPath();x.arc(px,py,r,0,7);x.fillStyle='rgba(255,255,255,.9)';x.fill();x.lineWidth=Math.max(2,r/6);x.strokeStyle='#1e4d2f';x.stroke();x.fillStyle='#1e4d2f';x.fillText(String(m.no),px,py+1)}}
  return c.toDataURL('image/png')}
@@ -913,7 +915,7 @@ ul.disc{font-size:9.5pt;color:#444;padding-left:5mm}
 <h2>2. 結論サマリー</h2>
 <div class="summary">${sum?nl(sum):'<span class="muted">(未記入)</span>'}</div>
 <h3>要確認エリア</h3>
-${tbl(['No.','位置','面積(m²)','状態','優先度'],rRows('r-check').map((r,i)=>[String(i+1),...r]))}
+${tbl(['No.','位置','座標(番号の中心)','面積(m²)','状態','優先度'],rRows('r-check').map((r,i)=>[String(i+1),...r]))}
 <h2>3. 入力データと撮影条件</h2>
 <table class="kv">${kv('ファイル名',v('r-file'))}${kv('画像サイズ',v('r-size'))}${kv('出力の地上解像度',v('r-gsd')?v('r-gsd')+' cm/px':'')}${kv('座標系',v('r-crs'))}${kv('撮影機材',v('r-cam'))}${kv('飛行高度',v('r-alt')?v('r-alt')+' m':'')}${kv('天候',v('r-wx'))}</table>
 <h2>4. 解析方法</h2>
@@ -948,11 +950,23 @@ let rFound=null; // {k, marks:[{no,x,y}]}  レポートの地図に番号を描�
 const DIR9=[['北西','北','北東'],['西','中央','東'],['南西','南','南東']];
 function rDir(x,y,w,h){return DIR9[Math.min(2,Math.floor(3*y/h))][Math.min(2,Math.floor(3*x/w))]}
 // 不足・注意事項を調べる。need:必須(書けない)、warn:書けるが精度や表現が落ちる
-function rCheck(forReport){
+function rCheck(forReport,scope){
  const need=[],warn=[];
  if(!res)need.push('解析結果:TIFFを読み込んで「計算する」を実行してください。');
  if(!rTarget)need.push('レポートの対象:「水稲」か「芝」を選んでください。');
- if(res){
+ if(res&&scope==='roi'){
+  const o=res.out[cur];
+  if(!roi.res)need.push('指定した範囲:まだ範囲が指定されていません。マップ右上の「範囲を指定」で3点以上の点を打ち、確定してください。');
+  else{const s=roi.res.st[cur];
+   if(!s.n)need.push(`有効な画素:指定した範囲に${o.label}の有効な画素がありません。範囲を指定し直してください。`);
+   else{
+    if(!roi.res.pm)warn.push('座標情報:入力画像に座標がないため、面積はm²ではなく範囲に対する割合で書き、方位は「画像の上を北」とみなします。');
+    const D=roi.res.data[cur],t=+$('thr').value;let n=0,a=0;for(let i=0;i<D.length;i++){const v=D[i];if(v===v){n++;if(v>=t)a++}}const ab=n?a/n*100:0;
+    if(ab<=0.5||ab>=99.5)warn.push(`しきい値:現在の値(${$('thr').value})では範囲内の${ab>=99.5?'ほぼ全面が以上':'ほぼ全面が未満'}になり、面積の割合が意味を持ちません。範囲内の平均(${fx(s.mean)})を参考に「統計」欄で設定し直してください。`);
+    if(rTarget&&res.ks.includes(RPT[rTarget].idx)&&cur!==RPT[rTarget].idx)warn.push(`使用指数:${RPT[rTarget].label}では${RPT[rTarget].idx}を推奨していますが、現在は${o.label}が選ばれています。`);
+   }}
+ }
+ else if(res){
   const o=res.out[cur],st=o.st;
   if(!st.n)need.push(`有効な画素:${o.label}に有効な画素がありません。バンドの割り当て(R/G/B)とα(透明)の設定を確認してください。`);
   else{
@@ -983,9 +997,9 @@ function rShowCheck(c,head,id='r-chk'){
  box.hidden=false;
 }
 
-// 指数マップを格子に分け、周囲と大きく違うまとまりを抽出する
-function rDetect(){
- const o=res.out[cur],pv=o.pv,W=res.pw,H=res.ph,N=48;
+// 指数マップを格子に分け、周囲と大きく違うまとまりを抽出する(pv:W×Hの値、範囲外はNaN)
+function rDetect(pv,W,H,thrV){
+ const N=48;
  const cs=Math.max(2,Math.ceil(Math.max(W,H)/N)),gw=Math.ceil(W/cs),gh=Math.ceil(H/cs);
  const sum=new Float64Array(gw*gh),cnt=new Uint32Array(gw*gh);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=pv[y*W+x];if(v!==v)continue;const g=Math.floor(y/cs)*gw+Math.floor(x/cs);sum[g]+=v;cnt[g]++}
@@ -993,9 +1007,8 @@ function rDetect(){
  for(let g=0;g<gw*gh;g++)if(cnt[g]>=cs*cs*0.5){mean[g]=sum[g]/cnt[g];ok.push(mean[g])}
  if(ok.length<9)return null;
  ok.sort((a,b)=>a-b);const med=ok[ok.length>>1],mad=ok.map(v=>Math.abs(v-med)).sort((a,b)=>a-b)[ok.length>>1]*1.4826;
- if(!(mad>0))return{med,mad:0,blobs:[],gw,gh,cs,mean,cnt};
  const z=g=>(mean[g]-med)/mad,seen=new Uint8Array(gw*gh),blobs=[];
- for(const sign of[1,-1])for(let g0=0;g0<gw*gh;g0++){
+ if(mad>0)for(const sign of[1,-1])for(let g0=0;g0<gw*gh;g0++){
   if(seen[g0]||!(sign*z(g0)>2))continue;
   const q=[g0];seen[g0]=1;const cells=[];
   while(q.length){const g=q.pop();cells.push(g);const gx=g%gw,gy=(g-gx)/gw;
@@ -1007,52 +1020,78 @@ function rDetect(){
   blobs.push({sign,cells:cells.length,px,mean:sv/px,x:sx/px*cs,y:sy/px*cs,el,fill:cells.length/(bw*bh),z:zs/cells.length});
  }
  blobs.sort((a,b)=>b.px-a.px);
- // 3×3方位ごとの値
- const zone=Array.from({length:9},()=>({s:0,n:0,ab:0}));const thrV=+$('thr').value;
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=pv[y*W+x];if(v!==v)continue;const zz=zone[Math.min(2,Math.floor(3*y/H))*3+Math.min(2,Math.floor(3*x/W))];zz.s+=v;zz.n++;if(v>=thrV)zz.ab++}
- return{med,mad,blobs,zone,W,H};
+ // 3×3方位ごとの値と、有効画素の集計
+ const zone=Array.from({length:9},()=>({s:0,n:0,ab:0}));let nv=0,nab=0;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=pv[y*W+x];if(v!==v)continue;nv++;if(v>=thrV)nab++;const zz=zone[Math.min(2,Math.floor(3*y/H))*3+Math.min(2,Math.floor(3*x/W))];zz.s+=v;zz.n++;if(v>=thrV)zz.ab++}
+ return{med,mad,blobs,zone,W,H,nv,ab:nv?nab/nv*100:0};
 }
+// プレビュー座標 → 元画像の画素位置と、GeoTIFFの座標
+function rCoord(px,py){
+ const k=res.f*res.step,sx=px*k,sy=py*k;let s=`画素 x ${Math.round(sx).toLocaleString()}, y ${Math.round(sy).toLocaleString()}`;
+ if(rd&&rd.hasGeo){const g=rd.geo;let X=null,Y=null;
+  if(g.ModelTransformation){const m=g.ModelTransformation;X=m[0]*sx+m[1]*sy+m[3];Y=m[4]*sx+m[5]*sy+m[7]}
+  else if(g.ModelPixelScale&&g.ModelTiepoint){const q=g.ModelPixelScale,t=g.ModelTiepoint;X=t[3]+(sx-t[0])*q[0];Y=t[4]-(sy-t[1])*q[1]}
+  if(X!==null){const c=rCRS(g);s+=c.geo?` / 緯度 ${Y.toFixed(6)}, 経度 ${X.toFixed(6)}`:` / E ${X.toFixed(2)}, N ${Y.toFixed(2)}${c.s.startsWith('EPSG')?`(${c.s})`:''}`}}
+ return s;
+}
+function rScope(){const e=document.querySelector('input[name=r-scope]:checked');return e?e.value:'all'}
+function rScopeUI(){const has=!!(roi.res&&res);$('r-scope-roi').disabled=!has;$('r-scope-note').textContent=has?'':'(マップで範囲を指定すると選べます)';if(!has)$('r-scope-all').checked=true}
+function rMedian(a){const v=[];for(let i=0;i<a.length;i++){const x=a[i];if(x===x)v.push(x)}if(!v.length)return NaN;const f=Float32Array.from(v).sort();return f[f.length>>1]}
 function rAutoFind(){
- const c=rCheck(false);
+ const scope=rScope(),c=rCheck(false,scope);
  if(c.need.length){rShowCheck(c,'所見を自動作成');return}
- const T=RPT[rTarget],d=rData(),R=rDetect();
- if(!R){c.need.push('有効な区画:有効な画素が少なすぎて(区画が9未満)、場所ごとの比較ができません。対象範囲が写っているか、αバンドの設定を確認してください。');rShowCheck(c,'所見を自動作成');return}
- const gsd=+$('r-gsd').value,mpp=gsd>0?gsd/100*(res.ow/res.pw):0;
- const area=px=>mpp?'約'+(px*mpp*mpp>=10000?(px*mpp*mpp/10000).toFixed(2)+' ha':Math.round(px*mpp*mpp).toLocaleString()+' m²'):`画像の約${(px/(R.W*R.H)*100).toFixed(1)}%`;
- const areaNum=px=>mpp?String(Math.round(px*mpp*mpp)):'';
- const L=[],rice=rTarget==='rice';
- L.push(`${d.o.label}の中央値は${fx(d.st.pct(50))}、しきい値 ${d.thr} ${rice?'以上(緑が残る)':'未満(緑が薄い)'}の面積は全体の${(rice?d.ab:100-d.ab).toFixed(1)}%です。`);
+ const T=RPT[rTarget],d=rData(),rice=rTarget==='rice',thrV=+$('thr').value,lab=d.o.label;
+ const fa=m=>m>=10000?(m/10000).toFixed(2)+' ha':Math.round(m).toLocaleString()+' m²';
+ let S;
+ if(scope==='roi'){
+  const r=roi.res,D=r.data,k=res.f*res.step;
+  S={pv:D[cur],W:D.cw,H:D.ch,ppa:r.pa||0,pre:'範囲内の',whole:'範囲',toPv:(x,y)=>[(D.x0+x*D.d)/k,(D.y0+y*D.d)/k],poly:roi.pts.map(p=>p.slice())};
+ }else{
+  const gsd=+$('r-gsd').value,mpp=gsd>0?gsd/100*(res.ow/res.pw):0;
+  S={pv:d.o.pv,W:res.pw,H:res.ph,ppa:mpp*mpp,pre:'',whole:'全体',toPv:(x,y)=>[x,y],poly:null};
+ }
+ const R=rDetect(S.pv,S.W,S.H,thrV);
+ if(!R){c.need.push(scope==='roi'?'範囲の大きさ:指定した範囲が小さすぎて(区画が9未満)、場所ごとの比較ができません。範囲を広げて指定し直してください。':'有効な区画:有効な画素が少なすぎて(区画が9未満)、場所ごとの比較ができません。対象範囲が写っているか、αバンドの設定を確認してください。');rShowCheck(c,'所見を自動作成');return}
+ const area=px=>S.ppa?'約'+fa(px*S.ppa):`${S.whole}の約${(px/R.nv*100).toFixed(1)}%`;
+ const areaNum=px=>S.ppa?String(Math.round(px*S.ppa)):'';
+ const L=[],abS=(rice?R.ab:100-R.ab).toFixed(1),thrTxt=`しきい値 ${thrV} ${rice?'以上(緑が残る)':'未満(緑が薄い)'}`;
+ if(scope==='roi'){const r=roi.res,s=r.st[cur];
+  L.push(`指定した範囲(頂点${r.npts}点${r.polyM2?`、約${fa(r.polyM2)}`:''})について述べます。範囲内の${lab}の平均は${fx(s.mean)}、中央値は${fx(rMedian(S.pv))}で、${thrTxt}の面積は範囲の${abS}%です。`);
+  L.push(`データ全体の平均(${fx(d.st.mean)})と比べると、範囲内は${Math.abs(s.mean-d.st.mean)<R.mad*0.5?'ほぼ同じ水準':s.mean>d.st.mean?'指数が高め':'指数が低め'}です。`);
+ }else L.push(`${lab}の中央値は${fx(d.st.pct(50))}、${thrTxt}の面積は全体の${abS}%です。`);
  // 方位ごとの比較
- const zs=R.zone.map((z,i)=>({name:DIR9[Math.floor(i/3)][i%3],v:z.n?z.s/z.n:NaN,r:z.n?z.ab/z.n*100:NaN})).filter(z=>z.v===z.v);
+ const zs=R.zone.map((z,i)=>({name:DIR9[Math.floor(i/3)][i%3],v:z.n?z.s/z.n:NaN})).filter(z=>z.v===z.v);
  if(zs.length>=4){zs.sort((a,b)=>b.v-a.v);const hi=zs[0],lo=zs[zs.length-1];
-  if(hi.v-lo.v>R.mad)L.push(`方位別では${hi.name}側の指数が最も高く(平均${fx(hi.v)})、${lo.name}側が最も低く(平均${fx(lo.v)})なっています。`);
-  else L.push('方位による指数の偏りは小さく、全体として均一です。')}
+  if(hi.v-lo.v>R.mad)L.push(`${scope==='roi'?'範囲内を方位別に見ると':'方位別では'}${hi.name}側の指数が最も高く(平均${fx(hi.v)})、${lo.name}側が最も低く(平均${fx(lo.v)})なっています。`);
+  else L.push(`方位による指数の偏りは小さく、${scope==='roi'?'範囲内は':'全体として'}均一です。`)}
  // まとまり
  const ups=R.blobs.filter(b=>b.sign>0),dns=R.blobs.filter(b=>b.sign<0);
  const shape=b=>b.el>=3||b.fill<0.35?'細長い(筋状の)':'まとまった';
- const desc=(b,kind)=>`${rDir(b.x,b.y,R.W,R.H)}付近の${area(b.px)}(平均${fx(b.mean)})`;
+ const where=b=>`${S.pre}${rDir(b.x,b.y,R.W,R.H)}付近`;
+ const desc=b=>`${where(b)}の${area(b.px)}(平均${fx(b.mean)})`;
  const main=rice?ups:dns,sub=rice?dns:ups;
  const cause=(b,primary)=>rice?(primary?(b.el>=3||b.fill<0.35?'施肥ムラや機械の走行跡、または雑草の列':'登熟の遅れ(水口付近の低温、窒素の効きすぎなど)やヒエなど雑草の残存'):(b.el>=3||b.fill<0.35?'畦畔や作業道':'倒伏・欠株・病害、または畦畔や裸地'))
   :(primary?(b.el>=3||b.fill<0.35?'散水ムラや刈り込み・機械の跡':'病害(ブラウンパッチ、ダラースポットなど)やドライスポット'):'施肥の重なりや雑草の混入');
+ const around=scope==='roi'?'範囲内で周囲より':'周囲より';
  if(main.length){const b=main[0];
-  L.push(`周囲より指数が${rice?'高い':'低い'}まとまりが${main.length}か所あります。最も大きいのは${desc(b)}で、${shape(b)}形をしています。${cause(b,true)}の可能性があります。`);
-  if(main.length>1)L.push(`ほかに${main.slice(1,3).map(b=>desc(b)).join('、')}${main.length>3?` など`:''}があります。`)}
- else L.push(`周囲と比べて指数が${rice?'高い':'低い'}まとまりは見つかりませんでした。`);
- if(sub.length){const b=sub[0];L.push(`反対に周囲より${rice?'低い':'高い'}まとまりが${sub.length}か所あり、最も大きいのは${desc(b)}です。${cause(b,false)}の可能性があります。`)}
+  L.push(`${around}指数が${rice?'高い':'低い'}まとまりが${main.length}か所あります。最も大きいのは${desc(b)}で、${shape(b)}形をしています。${cause(b,true)}の可能性があります。`);
+  if(main.length>1)L.push(`ほかに${main.slice(1,3).map(desc).join('、')}${main.length>3?' など':''}があります。`)}
+ else L.push(`${around}指数が${rice?'高い':'低い'}まとまりは見つかりませんでした。`);
+ if(sub.length){const b=sub[0];L.push(`反対に${around}${rice?'低い':'高い'}まとまりが${sub.length}か所あり、最も大きいのは${desc(b)}です。${cause(b,false)}の可能性があります。`)}
  L.push('以上は指数マップから自動で抽出した候補です。番号の場所を元のオルソ画像と現地で確認してください。');
  // 要確認エリア表と地図の番号
  const list=[...main.slice(0,5),...sub.slice(0,2)];
  const tb=$('r-check').tBodies[0];[...tb.rows].forEach(r=>{if(r.dataset.auto||![...r.cells].some(c=>c.querySelector('input').value.trim()))r.remove()});
  const start=rRows('r-check').length,marks=[];
- list.forEach((b,i)=>{const no=start+i+1,hiSide=b.sign>0;
-  rAddRow('r-check',[`${rDir(b.x,b.y,R.W,R.H)}付近(地図の番号${no})`,areaNum(b.px),`指数が周囲より${hiSide?'高い':'低い'}(平均${fx(b.mean)})・${shape(b)}`,(b.z>3||i===0)&&main.includes(b)?'高':main.includes(b)?'中':'低']).dataset.auto=1;
-  marks.push({no,x:b.x,y:b.y})});
- rFound={k:cur,marks};
+ list.forEach((b,i)=>{const no=start+i+1,hiSide=b.sign>0,[mx,my]=S.toPv(b.x,b.y);
+  rAddRow('r-check',[`${where(b)}(地図の番号${no})`,rCoord(mx,my),areaNum(b.px),`指数が周囲より${hiSide?'高い':'低い'}(平均${fx(b.mean)})・${shape(b)}`,(b.z>3||i===0)&&main.includes(b)?'高':main.includes(b)?'中':'低']).dataset.auto=1;
+  marks.push({no,x:mx,y:my})});
+ rFound={k:cur,marks,poly:S.poly};roiDraw();
  const ta=$('r-find');
  if(ta.value.trim()&&!confirm('所見欄に入力済みの文章があります。自動作成した文章で置き換えますか?(キャンセルすると末尾に追加します)'))ta.value=ta.value.trim()+'\n\n'+L.join('');
  else ta.value=L.join('');
  rShowCheck(c,'所見を自動作成');
- if(!c.warn.length){$('r-chk').hidden=false;$('r-chk').textContent=`所見を作成しました。要確認エリアに${list.length}件を追加し、レポートの地図に番号を付けます。内容は自由に書き換えられます。`}
+ if(!c.warn.length){$('r-chk').hidden=false;$('r-chk').textContent=`${scope==='roi'?'指定した範囲':'データ全体'}の所見を作成しました。要確認エリアに${list.length}件を追加し、レポートの地図に番号${S.poly?'と範囲の線':''}を付けます。内容は自由に書き換えられます。`}
 }
 
 $('r-auto').onclick=rAutoFind;
@@ -1143,13 +1182,14 @@ $('zdet').onclick=zDetail;
 const roi={mode:false,pts:[],closed:false,cur:null,res:null,busy:false}; // pts:プレビュー座標
 function zFromPv(px,py){const{s0,ox,oy}=zBase();return[zv.tx+zv.z*(ox+px*s0),zv.ty+zv.z*(oy+py*s0)]}
 function roiDraw(){
- const sv=$('roiSvg');if(!res||(!roi.mode&&!roi.pts.length)){sv.innerHTML='';return}
+ const sv=$('roiSvg'),mk=rFound&&res&&rFound.k===cur?rFound.marks:[];if(!res||(!roi.mode&&!roi.pts.length&&!mk.length)){sv.innerHTML='';return}
  const{B}=zBase(),P=roi.pts.map(p=>zFromPv(p[0],p[1])),d=P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
  let g='';
  if(roi.closed&&P.length>=3)g+=`<path d="M0 0H${B.width}V${B.height}H0Z${d}Z" fill="rgba(0,0,0,.45)" fill-rule="evenodd"/><path d="${d}Z" fill="none" stroke="#f2c230" stroke-width="2.5"/>`;
  else if(P.length){g+=`<path d="${d}" fill="none" stroke="#f2c230" stroke-width="2.5"/>`;
   if(roi.cur&&roi.mode)g+=`<path d="M${P[P.length-1].join(' ')}L${roi.cur.join(' ')}" stroke="#f2c230" stroke-width="1.5" stroke-dasharray="5 4"/>`}
  P.forEach((p,i)=>{g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${!roi.closed&&i===0&&P.length>=3?8:5}" fill="${i===0&&!roi.closed?'#f2c230':'#fff'}" stroke="#1e4d2f" stroke-width="2"/>`});
+ for(const m of mk){const[x,y]=zFromPv(m.x,m.y);g+=`<g><circle cx="${x}" cy="${y}" r="11" fill="rgba(255,255,255,.92)" stroke="#1e4d2f" stroke-width="2.5"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#1e4d2f">${m.no}</text></g>`}
  sv.setAttribute('viewBox',`0 0 ${B.width} ${B.height}`);sv.innerHTML=g;
 }
 function roiUI(){
@@ -1160,7 +1200,7 @@ function roiUI(){
  if(roi.mode)zInfo(roi.pts.length<3?`マップをクリックして頂点を追加してください(${roi.pts.length}点/3点以上)。ドラッグで移動、ホイールで拡大できます。`:`${roi.pts.length}点。最初の点(黄色)をクリックするか「確定」で範囲が決まります。`);
 }
 function roiStart(){if(!res)return;if(roi.closed)roiClear(false);roi.mode=!roi.mode;roi.cur=null;roiUI();roiDraw();if(!roi.mode)zInfo()}
-function roiClear(silent){roi.pts=[];roi.closed=false;roi.res=null;roi.cur=null;$('roiRes').hidden=true;if(zD&&zD.roi){zD=null;cvd.hidden=true}if(!silent){roiUI();roiDraw();zInfo()}else{roi.mode=false;roiDraw()}}
+function roiClear(silent){roi.pts=[];roi.closed=false;roi.res=null;rScopeUI();roi.cur=null;$('roiRes').hidden=true;if(zD&&zD.roi){zD=null;cvd.hidden=true}if(!silent){roiUI();roiDraw();zInfo()}else{roi.mode=false;roiDraw()}}
 function roiClick(lx,ly){
  if(roi.busy)return;const[px,py]=zToPv(lx,ly);
  if(roi.pts.length>=3){const f=zFromPv(...roi.pts[0]);if(Math.hypot(f[0]-lx,f[1]-ly)<12){roiClose();return}}
@@ -1220,7 +1260,7 @@ async function roiCompute(){
   // 範囲内だけを元の解像度で表示
   const disp={x0:R.x0,y0:R.y0,d:R.d,cw:R.cw,ch:R.ch,roi:true};
   for(const kk of res.ks){const a=new Float32Array(R[kk]);for(let i=0;i<a.length;i++)if(!mask[i])a[i]=NaN;disp[kk]=a}
-  zD=disp;
+  zD=disp;roi.res.data=disp;rScopeUI();
   const b=[Math.min(...roi.pts.map(p=>p[0])),Math.min(...roi.pts.map(p=>p[1])),Math.max(...roi.pts.map(p=>p[0])),Math.max(...roi.pts.map(p=>p[1]))];
   const mx=(b[2]-b[0])*.06,my=(b[3]-b[1])*.06;zRect(b[0]-mx,b[1]-my,b[2]+mx,b[3]+my);
   zDrawD();roiShow();zInfo();
@@ -1228,6 +1268,7 @@ async function roiCompute(){
  finally{roi.busy=false;$('roiBtn').disabled=false;roiUI()}
 }
 function roiShow(){
+ roiDraw();
  const box=$('roiRes');if(!roi.res||!res){box.hidden=true;return}
  const r=roi.res,s=r.st[cur],lab=res.out[cur].label,pct=x=>s.n?(x/s.n*100).toFixed(1)+' %':'—';
  const m2=x=>x==null?'':x>=10000?`${Math.round(x).toLocaleString()} m²(${(x/10000).toFixed(2)} ha)`:`${x.toFixed(1)} m²`;
