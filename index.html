@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- RGB植生指数ツール ver 1.0.1 (2026-12-06) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -123,11 +124,13 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
 .ad:not(:has(ins.adsbygoogle)){display:none} /* 広告コードを貼るまでは枠を出さない */
 .foot{max-width:860px;margin:0 auto;padding:12px max(4vw,16px) 40px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 @media(max-width:600px){.toc ol{columns:1}.doc section{padding:14px 16px}}
+.top .ver{margin:4px 0 0;font-size:13px;opacity:.8;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 </style>
 </head>
 <body>
 <header class="top">
  <h1>RGB植生指数ツール</h1>
+ <p class="ver">ver 1.0.1 ・ 更新日 2026年12月6日</p>
  <p>可視光オルソ画像(TIFF)から VARI・TGI を計算し、水稲・芝向けの解析レポートも出力できます。画像は送信しない(広告の表示のみ通信する)。インストール不要・無料、PCのChrome/Edge向け。<a href="#guide" style="color:#f2c230">使い方と指数の解説</a></p>
 </header>
 
@@ -390,6 +393,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
   <details><summary>無料で使えますか?</summary><p>はい。広告の収益で運営しているため、無料でお使いいただけます。</p></details>
   <details><summary>スマートフォンで使えますか?</summary><p>大きな画像を扱うため、パソコンのChromeまたはEdgeでのご利用をおすすめします。スマートフォンでは小さな画像しか処理できないことがあります。</p></details>
   <details><summary>計算した結果をGISソフトで使えますか?</summary><p>はい。出力するGeoTIFFは32bit浮動小数で、入力画像の座標を引き継ぎます。QGISなどでそのまま開けます(nodataは−9999)。</p></details>
+  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 1.0.1)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
   <details><summary>計算結果は正しいと保証されますか?</summary><p>指数は計算式どおりに求めていますが、撮影条件で値が変わるため、生育状態や病害を診断するものではありません。判断の際は必ず現地で確認してください。</p></details>
  </section>
 </article>
@@ -400,7 +404,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
 </div>
 
 <footer class="foot">
- <p><a href="privacy.html">プライバシーポリシー</a> ・ 運営:RGB分析ツールくん ・ お問い合わせ:<a href="mailto:qpbdw84803@yahoo.co.jp">qpbdw84803@yahoo.co.jp</a></p>
+ <p><a href="privacy.html">プライバシーポリシー</a> ・ 運営:RGB分析ツールくん ・ <a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a></p>
  <p>本ツールの計算結果は参考情報です。利用により生じた損害について、運営者は責任を負いません。</p>
 </footer>
 
