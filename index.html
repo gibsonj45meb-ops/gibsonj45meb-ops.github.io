@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- RGB植生指数ツール ver 1.2.0 (2026-12-07) -->
+<!-- RGB植生指数ツール ver 1.5.0 (2026-12-07) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RGB植生指数ツール|ドローン画像からVARI・TGIを無料で計算</title>
-<meta name="description" content="ドローンのRGBオルソ画像(TIFF)から植生指数VARI・TGIをブラウザで無料計算。インストール不要、画像は送信しない(広告の表示のみ通信する)。指数マップ・統計・GeoTIFF出力、水稲・芝向けレポート作成に対応。">
+<title>RGB植生指数ツール|ドローン画像からVARI・TGI・GEI・DGCIを無料で計算</title>
+<meta name="description" content="ドローンのRGBオルソ画像(TIFF)から植生指数VARI・TGI・GEI・DGCIと緑被率をブラウザで無料計算。インストール不要、画像は送信しない(広告の表示のみ通信する)。指数マップ・統計・GeoTIFF出力、水稲・芝・麦類・トウモロコシ・豆類向けのレポート作成に対応。">
 <meta property="og:title" content="RGB植生指数ツール">
-<meta property="og:description" content="ドローンのRGB画像からVARI・TGIを無料で計算。画像は送信しない(広告の表示のみ通信する)">
+<meta property="og:description" content="ドローンのRGB画像からVARI・TGI・GEI・DGCIを無料で計算。画像は送信しない(広告の表示のみ通信する)">
 <meta property="og:type" content="website">
 <!-- ▼AdSense:審査用・広告表示用のコード -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6419276544187096"
@@ -61,6 +61,8 @@ fieldset.rng legend{font-size:14px;padding:0 4px}
 #pmsg{font-size:14px;font-variant-numeric:tabular-nums;margin-top:6px;min-height:1.6em}
 .tabs{display:flex;gap:6px}
 .tabs button{min-height:36px;padding:0 14px;font-size:15px}
+.tabs{flex-wrap:wrap}.tabs button.pending{opacity:.6;border-style:dashed;font-weight:600}
+#addBar{margin-top:10px;border:1px solid var(--line);border-left:4px solid var(--sun);border-radius:6px;padding:8px 12px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}#addBar[hidden]{display:none}#addBar button{min-height:36px;font-size:14px}
 .tabs button[aria-pressed=true]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
 .map{position:relative;height:min(62vh,640px);min-height:300px;margin-top:12px;border-radius:8px;overflow:hidden;
  background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--leaf2) 22%,var(--bg)) 0 14px,color-mix(in srgb,var(--soil) 16%,var(--bg)) 14px 30px)}
@@ -90,7 +92,7 @@ th:first-child,td:first-child{text-align:left;color:var(--mute);font-weight:400}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.bar i,#drop{transition:none}}
 /* ---- レポート作成 */
-.rpt-target{display:flex;gap:10px}
+.rpt-target{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr));gap:8px}.rpt-target button{padding:0 4px;white-space:nowrap}
 .rpt-target button{flex:1;min-height:56px;font-size:17px}
 .rpt-target button[aria-pressed=true]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
 #rptBody h3{font-size:15px;margin:18px 0 8px;padding-left:8px;border-left:4px solid var(--leaf2)}
@@ -132,8 +134,8 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
 <body>
 <header class="top">
  <h1>RGB植生指数ツール</h1>
- <p class="ver">ver 1.2.0 ・ 更新日 2026年12月7日</p>
- <p>可視光オルソ画像(TIFF)から VARI・TGI を計算し、水稲・芝向けの解析レポートも出力できます。画像は送信しない(広告の表示のみ通信する)。インストール不要・無料、PCのChrome/Edge向け。<a href="#guide" style="color:#f2c230">使い方と指数の解説</a></p>
+ <p class="ver">ver 1.5.0 ・ 更新日 2026年12月7日</p>
+ <p>可視光オルソ画像(TIFF)から VARI・TGI・GEI・DGCI・緑被率 を計算し、水稲・芝・麦類・トウモロコシ・豆類向けの解析レポートも出力できます。画像は送信しない(広告の表示のみ通信する)。インストール不要・無料、PCのChrome/Edge向け。<a href="#guide" style="color:#f2c230">使い方と指数の解説</a></p>
 </header>
 
 <div class="wrap">
@@ -161,6 +163,11 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
      <option value="hunt">TGI: −0.5[190(R−G)−120(R−B)]</option>
      <option value="simple">TGI簡易版: G−0.39R−0.61B</option>
     </select>
+    <label><input type="checkbox" id="cG"> GEI</label>
+    <label><input type="checkbox" id="cD"> DGCI</label>
+    <label><input type="checkbox" id="cC"> 緑被率</label>
+   </div>
+   <div class="row" id="gcSet" style="font-size:14px;margin-top:0;gap:4px 12px"><span style="flex-basis:100%;color:var(--mute)">緑被率で緑とする色</span><span style="white-space:nowrap">色相 <input type="number" id="gcH0" value="60" min="0" max="360" step="1" style="width:64px">〜<input type="number" id="gcH1" value="180" min="0" max="360" step="1" style="width:64px">°</span><span style="white-space:nowrap">彩度 <input type="number" id="gcS0" value="0.15" min="0" max="1" step="0.01" style="width:68px"> 以上</span>
    </div>
    <fieldset class="rng"><legend>値の範囲(範囲外の値は端の値に収める)</legend>
     <div class="rg" data-k="V"><label class="rh"><input type="checkbox" id="cVon" checked> VARI</label>
@@ -169,6 +176,12 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
     <div class="rg" data-k="T"><label class="rh"><input type="checkbox" id="cTon"> TGI</label>
      <div class="sl"><span>下限</span><input type="range" id="Tlo"><input type="number" id="TloN"></div>
      <div class="sl"><span>上限</span><input type="range" id="Thi"><input type="number" id="ThiN"></div></div>
+    <div class="rg" data-k="G"><label class="rh"><input type="checkbox" id="cGon"> GEI</label>
+     <div class="sl"><span>下限</span><input type="range" id="Glo"><input type="number" id="GloN"></div>
+     <div class="sl"><span>上限</span><input type="range" id="Ghi"><input type="number" id="GhiN"></div></div>
+    <div class="rg" data-k="D"><label class="rh"><input type="checkbox" id="cDon"> DGCI</label>
+     <div class="sl"><span>下限</span><input type="range" id="Dlo"><input type="number" id="DloN"></div>
+     <div class="sl"><span>上限</span><input type="range" id="Dhi"><input type="number" id="DhiN"></div></div>
     <p class="note" style="margin:0">範囲を有効にすると、マップの色もこの範囲で割り当てます。</p>
    </fieldset>
    <div class="row">
@@ -191,6 +204,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
     <h2 style="margin:0" id="mt">指数マップ</h2>
     <div class="tabs" id="tabs"></div>
    </div>
+   <div id="addBar" hidden aria-live="polite"></div>
    <div class="map" id="mapbox"><div id="zw"><canvas id="cv" hidden></canvas><canvas id="cvd" hidden></canvas></div><svg id="roiSvg" aria-hidden="true"></svg><div id="zrect"></div><div id="zbar" hidden><button type="button" id="zin" aria-label="拡大">＋</button><button type="button" id="zout" aria-label="縮小">−</button><button type="button" id="zfit">全体</button><button type="button" id="zdet">この範囲を元の解像度で</button><button type="button" id="roiBtn" aria-pressed="false">範囲を指定</button><button type="button" id="roiUndo" hidden>1点戻す</button><button type="button" id="roiOk" hidden>確定</button><button type="button" id="roiClr" hidden>範囲をすべて消す</button></div><div class="empty" id="empty">TIFFを読み込んで「計算する」を押すと、ここに指数マップが表示されます。</div></div>
    <div class="legend" id="leg" hidden><span id="lmin"></span><i></i><span id="lmax"></span></div>
    <div class="row" style="margin:6px 0 0;justify-content:space-between"><span class="note" id="zinfo" style="margin:0"></span><span id="zval" style="font-size:14px;font-variant-numeric:tabular-nums"></span></div>
@@ -224,6 +238,9 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
    <div class="rpt-target">
     <button type="button" data-rt="rice" aria-pressed="false">水稲</button>
     <button type="button" data-rt="turf" aria-pressed="false">芝</button>
+    <button type="button" data-rt="wheat" aria-pressed="false">麦類</button>
+    <button type="button" data-rt="corn" aria-pressed="false">トウモロコシ</button>
+    <button type="button" data-rt="bean" aria-pressed="false">豆類</button>
    </div>
    <div id="rptBody" hidden>
     <h3>レポートに使う結果</h3>
@@ -300,7 +317,10 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
    <li><a href="#files">読み込める画像</a></li>
    <li><a href="#vari">VARIとは</a></li>
    <li><a href="#tgi">TGIとは</a></li>
-   <li><a href="#choose">VARIとTGIの使い分け</a></li>
+   <li><a href="#gei">GEIとは</a></li>
+   <li><a href="#dgci">芝の状態を見る:DGCIと緑被率</a></li>
+   <li><a href="#choose">指数の使い分け</a></li>
+   <li><a href="#crops">使える作物と向かないケース</a></li>
    <li><a href="#rgb-ndvi">RGB指数とNDVIの違い</a></li>
    <li><a href="#shoot">きれいな結果を得る撮影のコツ</a></li>
    <li><a href="#faq">よくある質問</a></li>
@@ -312,9 +332,9 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
   <p>ドローンで撮影したオルソ画像(TIFF)を読み込むだけで、植生指数マップと統計を作れます。ソフトのインストールや会員登録は不要です。</p>
   <ol class="steps">
    <li><b>画像を選ぶ</b>:「1. 画像を選ぶ」にTIFFファイルをドラッグ&ドロップします。画素数・バンド数・圧縮方式・座標情報の有無が表示されます。</li>
-   <li><b>設定する</b>:計算する指数(VARI・TGI)を選びます。R・G・Bのバンド番号は通常そのままで構いません。外れ値を抑えたい場合は「値の範囲」で下限と上限を決めます。大きな画像は「出力解像度」を1/2〜1/16にすると速くなります。</li>
+   <li><b>設定する</b>:計算する指数(VARI・TGI・GEI・DGCI・緑被率)を選びます。R・G・Bのバンド番号は通常そのままで構いません。外れ値を抑えたい場合は「値の範囲」で下限と上限を決めます。大きな画像は「出力解像度」を1/2〜1/16にすると速くなります。</li>
    <li><b>計算する</b>:「計算する」を押すと、保存先のフォルダを選ぶ画面が開きます(Chrome/Edge)。計算しながら指数のGeoTIFFと統計JSONをそのフォルダへ直接書き込むため、1GB前後の画像でもメモリをほとんど使いません。</li>
-   <li><b>結果を見る</b>:色分けされた指数マップ、統計(平均・中央値・パーセンタイル)、分布グラフが表示されます。マップはホイールで拡大、ドラッグで移動でき、「この範囲を元の解像度で」を押すと拡大した範囲を細かく計算し直します。「範囲Aを指定」を押してマップに3点以上の点を打つと、その範囲だけを拡大表示し、範囲内の平均指数、平均より低い・高い面積の割合、座標情報があれば面積(m²)を表示します。範囲はA・B・Cの3か所まで指定でき、平均指数などを並べて比較できます。</li>
+   <li><b>結果を見る</b>:色分けされた指数マップ、統計(平均・中央値・パーセンタイル)、分布グラフが表示されます。マップ右上のボタンで指数を切り替えます。点線のボタンはまだ計算していない指数で、押すと追加で計算できます。マップはホイールで拡大、ドラッグで移動でき、「この範囲を元の解像度で」を押すと拡大した範囲を細かく計算し直します。「範囲Aを指定」を押してマップに3点以上の点を打つと、その範囲だけを拡大表示し、範囲内の平均指数、平均より低い・高い面積の割合、座標情報があれば面積(m²)を表示します。範囲はA・B・Cの3か所まで指定でき、平均指数などを並べて比較できます。</li>
    <li><b>しきい値で面積を見る</b>:「しきい値」に値を入れると、その値以上になる面積の割合が出ます。</li>
    <li><b>レポートを作る</b>:「水稲」か「芝」を選び、案件情報を入れて「レポートを表示・印刷」を押すと、A4のレポートが開きます。印刷画面で「PDFに保存」を選ぶとPDFになります。「画像から所見を自動作成」を押すと、マップから周囲と違うまとまりを探して所見の文章を作ります。</li>
   </ol>
@@ -363,15 +383,72 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
   <p>葉色の濃さの違い、つまり肥料の効き方や生育の勢いの差を見るのに向いています。</p>
  </section>
 
- <section id="choose">
-  <h2>VARIとTGIの使い分け</h2>
+ <section id="gei">
+  <h2>GEIとは</h2>
+  <p>GEI(緑色過剰指標、Excess Green とも呼ばれます)は、緑が赤や青よりどれだけ強いかを表す指数です。植物の部分と土などを見分けやすく、生育量の目安になります。</p>
+  <p class="formula">GEI = 2g − r − b</p>
+  <ul>
+   <li>r・g・b は、R・G・B をそれぞれ (R+G+B) で割った値です。明るさの違いの影響を受けにくくするためです。</li>
+   <li>値は −1〜+2 の範囲で、<b>緑が強いほど大きく</b>なります。土や枯れた葉は0前後になります。</li>
+   <li>埼玉県は、RGBカメラで算出できるGEIが、NDVIと同じように小麦の生育診断に使えることを確認しています。ただし判断の基準になる値は、品種や時期、カメラごとに実測との関係を作って決める必要があります。</li>
+  </ul>
+  <p>このツールのGEIは、上の一般的な式で計算しています。自治体などの資料の数値と比べるときは、同じ式かどうかを確かめてください。</p>
+ </section>
+
+ <section id="dgci">
+  <h2>芝の状態を見る:DGCIと緑被率</h2>
+  <p>マルチスペクトルカメラを使わずに芝の状態を見るなら、芝の研究で長く使われているDGCIと緑被率の組み合わせがおすすめです。どちらも普通のデジタルカメラやドローンのRGB写真から計算できます。</p>
+  <h3>DGCI(Dark Green Color Index):葉色の濃さ</h3>
+  <p>KarcherとRichardsonが2003年に発表した、芝のための指数です。写真の色を色相(H)・彩度(S)・明度(B)に変えて計算し、人が目で付ける葉色の評価と比べやすい数値にします。</p>
+  <p class="formula">DGCI = [(H − 60)/60 + (1 − S) + (1 − B)] ÷ 3</p>
+  <ul>
+   <li>Hは0〜360°、SとBは0〜1です。値はおおむね0〜1で、<b>濃い緑ほど1に近く</b>なります。</li>
+   <li>窒素が足りているかの判断にも使われます。</li>
+   <li>カメラのホワイトバランスや露出で値が変わるため、比べる写真は同じ設定で撮ってください。</li>
+  </ul>
+  <h3>緑被率:芝の密度・はげ・回復具合</h3>
+  <p>写真の画素を、色相と彩度で「芝の緑」と「それ以外(土や枯れ葉)」に分け、緑の割合を出す方法です。はげ、踏圧の傷み、病気の跡、補修後の回復具合を見るのに向いています。</p>
+  <ul>
+   <li>このツールでは、色相60〜180°・彩度0.15以上を緑とします。判定の範囲は設定で変えられます。</li>
+   <li>黄色っぽい芝や枯れかけの葉は、境目の色相付近にあるため判定が分かれやすくなります。マップと元の写真を見比べて、範囲を調整してください。</li>
+   <li>範囲A・B・Cを指定すると、場所ごとの緑被率を並べて比べられます。</li>
+  </ul>
   <table class="spec">
-   <tr><th></th><th>VARI</th><th>TGI</th></tr>
-   <tr><th>主にわかること</th><td>緑の量(被覆・緑が残っているか)</td><td>葉色の濃さ(葉緑素の量)</td></tr>
-   <tr><th>値の範囲</th><td>−1〜+1程度</td><td>数十程度(簡易版は−1〜+1程度)</td></tr>
-   <tr><th>向いている例</th><td>水稲の収穫期の登熟ムラ、欠株、雑草の残り</td><td>芝の生育ムラ、施肥ムラ、病害の初期の候補探し</td></tr>
+   <tr><th>知りたいこと</th><th>おすすめの指数</th></tr>
+   <tr><th>葉色・窒素が足りているか</th><td>DGCI(またはTGI)</td></tr>
+   <tr><th>芝の密度・はげ・回復具合</th><td>緑被率</td></tr>
+   <tr><th>ドローンで広い範囲を見る</th><td>VARIと緑被率</td></tr>
+  </table>
+  <p>レポートで「芝」を選ぶと、DGCIを中心にした所見の書式になり、緑被率を計算していればその値も所見に入ります。</p>
+ </section>
+
+ <section id="choose">
+  <h2>指数の使い分け</h2>
+  <table class="spec">
+   <tr><th></th><th>VARI</th><th>TGI</th><th>GEI</th></tr>
+   <tr><th>主にわかること</th><td>緑の量(被覆・緑が残っているか)</td><td>葉色の濃さ(葉緑素の量)</td><td>緑の強さ(生育量・被覆)</td></tr>
+   <tr><th>値の範囲</th><td>−1〜+1程度</td><td>数十程度(簡易版は−1〜+1程度)</td><td>−1〜+2</td></tr>
+   <tr><th>向いている例</th><td>水稲の収穫期の登熟ムラ、欠株、雑草の残り、豆類の生育量</td><td>芝の生育ムラ、施肥ムラ、病害の初期の候補探し、トウモロコシの窒素の過不足</td><td>麦類の生育量の把握(追肥の判断材料)</td></tr>
   </table>
   <p>迷ったら両方を計算して、タブで切り替えながら見比べるのがおすすめです。どちらも「同じ画像の中で、どこが周りと違うか」を見るのが基本の使い方です。</p>
+ </section>
+
+ <section id="crops">
+  <h2>使える作物と向かないケース</h2>
+  <p>VARI・TGI・GEIは普通のRGBカメラで計算できるため、水稲や芝のほかにも多くの作物で研究や現場での利用例があります。特に、葉が緑一色で地面を面的に覆う作物で使いやすい指数です。</p>
+  <table class="spec">
+   <tr><th>麦類</th><td>事例の多い作物です。生育量の把握や、茎立期前後の追肥の判断材料に使われます(GEIなど)。</td></tr>
+   <tr><th>トウモロコシ</th><td>TGIはトウモロコシの窒素施肥試験のデータをもとに作られた指数で、葉が茂った後の窒素の過不足の目安になります。</td></tr>
+   <tr><th>豆類</th><td>RGB画像の指数で地上部の生育量(バイオマス)を推定した研究があります(VARIなど)。</td></tr>
+  </table>
+  <p>次のような場合は、結果の読み方に注意が必要です。</p>
+  <ul>
+   <li><b>葉が少ない時期</b>:土の色の影響を受けます。VARIは逆に、葉が茂りきると値が頭打ちになりやすい指数です。</li>
+   <li><b>緑以外の色が多い時期や品種</b>:黄色い花が咲く時期、紫や斑入りの葉、紅葉・黄葉期などは、色の変化を生育の良し悪しと取り違えやすくなります。</li>
+   <li><b>すき間の多い作物</b>:果樹や畝間の広い野菜は、土や雑草が混ざります。「範囲を指定」で作物の部分に絞って見てください。</li>
+   <li><b>数値の基準</b>:作物や品種ごとに実測との関係を作ってから判断に使うのが基本で、ほかの作物の基準をそのまま当てはめることはできません。</li>
+  </ul>
+  <p>このツールのレポートは、水稲・芝・麦類・トウモロコシ・豆類の5つの対象に合わせた所見の書式で出力できます。芝はDGCIと緑被率、麦類はGEI、トウモロコシはTGI、豆類はVARIを推奨指数にしています。</p>
  </section>
 
  <section id="rgb-ndvi">
@@ -384,7 +461,8 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
   <h2>きれいな結果を得る撮影のコツ</h2>
   <ul>
    <li><b>天気をそろえる</b>:薄曇りが理想です。晴れなら太陽が高い10時〜14時ごろに撮ると、影が短くなります。雲が流れて日なたと日陰が混ざる日は避けてください。</li>
-   <li><b>カメラの設定を固定する</b>:ホワイトバランスと露出を固定すると、写真ごとの色の差が小さくなります。</li>
+   <li><b>カメラの設定を固定する</b>:ホワイトバランス・露出・ISOを手動で固定すると、写真ごとの色の差が小さくなります。</li>
+   <li><b>芝は刈り込みのタイミングもそろえる</b>:刈った直後や、葉が露で濡れているときは値がずれます。</li>
    <li><b>同じ条件で撮り直す</b>:時期を変えて比べるときは、同じ時刻・同じ高度・同じ設定で撮影します。</li>
    <li><b>オルソ画像は色の補正を控えめに</b>:作成ソフトで強い色の調整をかけると、指数の値も変わります。</li>
   </ul>
@@ -396,7 +474,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
   <details><summary>無料で使えますか?</summary><p>はい。広告の収益で運営しているため、無料でお使いいただけます。</p></details>
   <details><summary>スマートフォンで使えますか?</summary><p>大きな画像を扱うため、パソコンのChromeまたはEdgeでのご利用をおすすめします。スマートフォンでは小さな画像しか処理できないことがあります。</p></details>
   <details><summary>計算した結果をGISソフトで使えますか?</summary><p>はい。出力するGeoTIFFは32bit浮動小数で、入力画像の座標を引き継ぎます。QGISなどでそのまま開けます(nodataは−9999)。</p></details>
-  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 1.2.0)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
+  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 1.5.0)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
   <details><summary>計算結果は正しいと保証されますか?</summary><p>指数は計算式どおりに求めていますが、撮影条件で値が変わるため、生育状態や病害を診断するものではありません。判断の際は必ず現地で確認してください。</p></details>
  </section>
 </article>
@@ -575,21 +653,29 @@ class Stats{constructor(lo,hi){this.n=0;this.s=0;this.s2=0;this.mn=Infinity;this
  get mean(){return this.s/this.n}get sd(){const m=this.mean;return Math.sqrt(Math.max(this.s2/this.n-m*m,0))}}
 
 // ---- per-strip computation (stride = 入力の全幅)
-function compute(R,G,B,A,stride,rows,f,ow,sc,nd,doV,doT,hunt,vr,tr){
- const ro=rows/f,n=ow*ro,V=doV?new Float32Array(n):null,T=doT?new Float32Array(n):null;
+// RGB(0〜1)→ 色相H(0〜360°)・彩度S・明度B
+function hsb(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d>0){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx>0?d/mx:0,Math.min(mx,1)]}
+function compute(R,G,B,A,stride,rows,f,ow,sc,nd,doV,doT,hunt,vr,tr,doE,er,x){
+ x=x||{};const ro=rows/f,n=ow*ro,V=doV?new Float32Array(n):null,T=doT?new Float32Array(n):null,E=doE?new Float32Array(n):null,Dg=x.doD?new Float32Array(n):null,C=x.doC?new Float32Array(n):null,cp=x.cp||{h0:60,h1:180,s0:0.15},is=1/sc,dr=x.dr;
  for(let oy=0;oy<ro;oy++)for(let ox=0;ox<ow;ox++){
-  let sr=0,sg=0,sb=0,c=0;
+  let sr=0,sg=0,sb=0,c=0,gc=0;
   for(let dy=0;dy<f;dy++){let i=(oy*f+dy)*stride+ox*f;for(let dx=0;dx<f;dx++,i++){
    const r=R[i],g=G[i],b=B[i];
    if(r!==r||g!==g||b!==b)continue;if(A&&A[i]===0)continue;if(r===0&&g===0&&b===0)continue;
-   if(nd!==null&&r===nd&&g===nd&&b===nd)continue;sr+=r;sg+=g;sb+=b;c++}}
+   if(nd!==null&&r===nd&&g===nd&&b===nd)continue;sr+=r;sg+=g;sb+=b;c++;
+   if(C){const q=hsb(r*is,g*is,b*is);if(q[0]>=cp.h0&&q[0]<=cp.h1&&q[1]>=cp.s0)gc++}}}
   const o=oy*ow+ox;
-  if(!c){if(V)V[o]=ND;if(T)T[o]=ND;continue}
+  if(!c){if(V)V[o]=ND;if(T)T[o]=ND;if(E)E[o]=ND;if(Dg)Dg[o]=ND;if(C)C[o]=ND;continue}
   const k=1/(c*sc),r=sr*k,g=sg*k,b=sb*k;
   if(V){const d=g+r-b;if(Math.abs(d)<1e-6)V[o]=ND;else{let v=(g-r)/d;if(vr)v=v<vr[0]?vr[0]:v>vr[1]?vr[1]:v;V[o]=v}}
   if(T){let v=hunt?-0.5*(190*(r-g)-120*(r-b)):g-0.39*r-0.61*b;if(tr)v=v<tr[0]?tr[0]:v>tr[1]?tr[1]:v;T[o]=v}
+  if(E){const sm=r+g+b;if(sm<1e-9)E[o]=ND;else{let v=(2*g-r-b)/sm;if(er)v=v<er[0]?er[0]:v>er[1]?er[1]:v;E[o]=v}} // GEI=2g−r−b(r,g,bは R/(R+G+B) などに正規化)
+  if(Dg){const q=hsb(r,g,b);let v=((q[0]-60)/60+(1-q[1])+(1-q[2]))/3;if(dr)v=v<dr[0]?dr[0]:v>dr[1]?dr[1]:v;Dg[o]=v} // DGCI(Karcher & Richardson 2003)
+  if(C)C[o]=gc/c; // 緑被率:ブロック内で緑と判定した画素の割合
  }
- return{V,T,ro};
+ return{V,T,E,D:Dg,C,ro};
+}
+function idxOf(r,k){return k==='VARI'?r.V:k==='TGI'?r.T:k==='GEI'?r.E:k==='DGCI'?r.D:r.C
 }
 
 // ---- TIFF writer
@@ -655,7 +741,7 @@ async function openFile(f){
   $('ds').value=String(f0);estimate();
  }catch(e){rd=null;ferr('読み込めませんでした: '+(e.message||e))}
 }
-function want(){return[$('cV').checked&&'VARI',$('cT').checked&&'TGI'].filter(Boolean)}
+function want(){return[$('cV').checked&&'VARI',$('cT').checked&&'TGI',$('cG').checked&&'GEI',$('cD').checked&&'DGCI',$('cC').checked&&'GC'].filter(Boolean)}
 function estimate(){
  if(!rd){$('est').textContent='';return}
  const f=+$('ds').value,ow=Math.floor(rd.W/f),oh=Math.floor(rd.H/f),b=ow*oh*4,k=want().length;
@@ -664,9 +750,9 @@ function estimate(){
   :`出力 ${ow.toLocaleString()} × ${oh.toLocaleString()} px、1指数あたり約 ${fmtB(b)}(計 ${fmtB(b*k)})。`+(window.showDirectoryPicker?' 「計算する」を押すと保存先フォルダを選ぶ画面が開き、計算しながら直接書き込みます。':(b*k>5e8?' このブラウザでは結果をメモリに保持するため、大きい出力は失敗することがあります。Chrome/Edgeを推奨します。':''));
  $('run').disabled=!rd||b>MAXB||k===0;
 }
-for(const id of['ds','cV','cT'])$(id).onchange=estimate;
+for(const id of['ds','cV','cT','cG','cD','cC'])$(id).onchange=estimate;
 // ---- 値の範囲スライダー
-const DOM={V:{min:-5,max:5,step:0.01,lo:-1,hi:1},hunt:{min:-100,max:100,step:0.5,lo:-30,hi:30},simple:{min:-1,max:1,step:0.01,lo:-0.3,hi:0.3}};
+const DOM={V:{min:-5,max:5,step:0.01,lo:-1,hi:1},hunt:{min:-100,max:100,step:0.5,lo:-30,hi:30},simple:{min:-1,max:1,step:0.01,lo:-0.3,hi:0.3},G:{min:-1,max:2,step:0.01,lo:-0.2,hi:0.6},D:{min:-1,max:2.5,step:0.01,lo:0,hi:1}};
 function setDomain(k,d){for(const e of['lo','hi']){const r=$(k+e),n=$(k+e+'N');r.min=n.min=d.min;r.max=n.max=d.max;r.step=n.step=d.step;r.value=n.value=d[e]}}
 function syncRange(k,src){
  let lo=+$(k+'lo'+(src==='n'?'N':'')).value,hi=+$(k+'hi'+(src==='n'?'N':'')).value;
@@ -674,37 +760,41 @@ function syncRange(k,src){
  if(lo>=hi){if(document.activeElement&&document.activeElement.id.startsWith(k+'lo'))lo=hi-step;else hi=lo+step}
  $(k+'lo').value=$(k+'loN').value=+lo.toFixed(4);$(k+'hi').value=$(k+'hiN').value=+hi.toFixed(4);
 }
-for(const k of['V','T']){
+for(const k of['V','T','G','D']){
  for(const e of['lo','hi']){$(k+e).oninput=()=>syncRange(k,'r');$(k+e+'N').onchange=()=>syncRange(k,'n')}
- const cb=$(k==='V'?'cVon':'cTon'),upd=()=>{cb.closest('.rg').classList.toggle('off',!cb.checked);for(const e of['lo','hi','loN','hiN'])$(k+e).disabled=!cb.checked};cb.onchange=upd;upd();
+ const cb=$('c'+k+'on'),upd=()=>{cb.closest('.rg').classList.toggle('off',!cb.checked);for(const e of['lo','hi','loN','hiN'])$(k+e).disabled=!cb.checked};cb.onchange=upd;upd();
 }
-setDomain('V',DOM.V);setDomain('T',DOM.hunt);
+setDomain('V',DOM.V);setDomain('T',DOM.hunt);setDomain('G',DOM.G);setDomain('D',DOM.D);
 $('tgiM').addEventListener('change',()=>setDomain('T',DOM[$('tgiM').value]));
-function getRange(k){return $(k==='VARI'?'cVon':'cTon').checked?[+$(k[0]+'lo').value,+$(k[0]+'hi').value]:null}
+function getRange(k){const c={VARI:'V',TGI:'T',GEI:'G',DGCI:'D'}[k];if(!c)return null;return $('c'+c+'on').checked?[+$(c+'lo').value,+$(c+'hi').value]:null}
 
 // ---- main run
 $('stop').onclick=()=>{stop=true};
 $('run').onclick=run;
-async function run(){
- if(!rd)return;
- const r0=rd,f=+$('ds').value,ks=want(),hunt=$('tgiM').value==='hunt',vr=getRange('VARI'),tr=getRange('TGI');
+let lastDir=null;
+async function run(opt){
+ if(!rd)return;opt=opt&&opt.reuse?opt:null;
+ const r0=rd,f=+$('ds').value,ks=want(),hunt=$('tgiM').value==='hunt',vr=getRange('VARI'),tr=getRange('TGI'),gr=getRange('GEI'),dr=getRange('DGCI'),cp={h0:+$('gcH0').value,h1:+$('gcH1').value,s0:+$('gcS0').value};
  const ow=Math.floor(r0.W/f),oh=Math.floor(r0.H/f),rps=S/f,dataB=ow*oh*4,nStrips=Math.ceil(oh/rps);
  const PV=+$('pv').value,step=Math.max(1,Math.ceil(Math.max(ow,oh)/PV)),pw=Math.ceil(ow/step),ph=Math.ceil(oh/step);
  const ai=+$('bA').value,samples=[+$('bR').value-1,+$('bG').value-1,+$('bB').value-1];if(ai)samples.push(ai-1);
  let dir=null;
- if(window.showDirectoryPicker){try{dir=await showDirectoryPicker({id:'vegidx',mode:'readwrite'})}catch(e){if(e&&e.name==='AbortError'){$('pmsg').textContent='保存先の選択を取り消しました。';return}dir=null}}
+ if(opt&&lastDir){try{if(await lastDir.requestPermission({mode:'readwrite'})==='granted')dir=lastDir}catch(e){}}
+ if(!dir&&window.showDirectoryPicker){try{dir=await showDirectoryPicker({id:'vegidx',mode:'readwrite'})}catch(e){if(e&&e.name==='AbortError'){$('pmsg').textContent='保存先の選択を取り消しました。';return}dir=null}}
+ if(dir)lastDir=dir;
+ const keepRoi=opt?roi.regions.map(r=>({name:r.name,pts:r.pts})):[];
  const sfx=f>1?`_1-${f}`:'';
  const hdr=new Uint8Array(8);{const v=new DataView(hdr.buffer);v.setUint16(0,0x4949,true);v.setUint16(2,42,true);v.setUint32(4,8+dataB,true)}
  const out={};
- for(const k of ks){const cr=k==='VARI'?vr:tr,rg=cr?[cr[0],cr[1]+1e-9]:k==='VARI'?[-1,1]:hunt?[-60,60]:[-1,1];out[k]={range:cr,name:`${meta.stem}_${k}${sfx}.tif`,parts:[hdr],st:new Stats(rg[0],rg[1]),pv:new Float32Array(pw*ph).fill(NaN),label:k==='TGI'&&!hunt?'TGI(簡易)':k}}
+ for(const k of ks){const cr=k==='VARI'?vr:k==='TGI'?tr:k==='GEI'?gr:k==='DGCI'?dr:null,rg=cr?[cr[0],cr[1]+1e-9]:k==='VARI'?[-1,1]:k==='GEI'?[-1,2]:k==='DGCI'?[-1,2.5]:k==='GC'?[0,1+1e-9]:hunt?[-60,60]:[-1,1];out[k]={range:cr,name:`${meta.stem}_${k}${sfx}.tif`,parts:[hdr],st:new Stats(rg[0],rg[1]),pv:new Float32Array(pw*ph).fill(NaN),label:k==='TGI'&&!hunt?'TGI(簡易)':k==='GC'?'緑被率':k}}
  res=null;stop=false;$('run').disabled=true;$('stop').hidden=false;$('dls').replaceChildren();
  const t0=performance.now();let yo=0;
  try{
   if(dir)for(const k of ks){const o=out[k],fh=await dir.getFileHandle(o.name,{create:true});o.w=await fh.createWritable();await o.w.write(hdr);o.parts=null}
   for(let y=0;y<oh*f;y+=S){
    const rows=Math.min(S,oh*f-y),ras=await r0.readRows(y,rows,samples);
-   const r=compute(ras[0],ras[1],ras[2],ai?ras[3]:null,r0.W,rows,f,ow,meta.sc,r0.nd,!!out.VARI,!!out.TGI,hunt,vr,tr);
-   for(const k of ks){const a=k==='VARI'?r.V:r.T,o=out[k];o.st.add(a);
+   const r=compute(ras[0],ras[1],ras[2],ai?ras[3]:null,r0.W,rows,f,ow,meta.sc,r0.nd,!!out.VARI,!!out.TGI,hunt,vr,tr,!!out.GEI,gr,{doD:!!out.DGCI,dr,doC:!!out.GC,cp});
+   for(const k of ks){const a=idxOf(r,k),o=out[k];o.st.add(a);
     for(let oy=0;oy<r.ro;oy++){const gy=yo+oy;if(gy%step)continue;const py=gy/step;for(let ox=0;ox<ow;ox+=step){const v=a[oy*ow+ox];o.pv[py*pw+ox/step]=v===ND?NaN:v}}
     if(o.w)await o.w.write(a);else o.parts.push(new Blob([a]))}
    yo+=r.ro;
@@ -718,23 +808,42 @@ async function run(){
     [279,4,Array.from({length:nStrips},(_,i)=>ow*Math.min(rps,oh-i*rps)*4)],[284,3,[1]],[339,3,[3]],[42113,2,String(ND)],...geoTags(r0.geo,f)];
    const ifd=buildIFD(8+dataB,tags);o.size=8+dataB+ifd.length;
    if(o.w){await o.w.write(ifd);await o.w.close();o.w=null;o.saved=true}else{o.parts.push(ifd);o.blob=new Blob(o.parts,{type:'image/tiff'});o.parts=null}}
-  res={out,ks,pw,ph,ow,oh,f,step,samples,ai,hunt,vr,tr,src:file.name,stem:meta.stem,secs:(performance.now()-t0)/1000,dir:dir?dir.name:null};
+  res={out,ks,pw,ph,ow,oh,f,step,samples,ai,hunt,vr,tr,gr,dr,cp,src:file.name,stem:meta.stem,secs:(performance.now()-t0)/1000,dir:dir?dir.name:null};
   if(dir){try{const fh=await dir.getFileHandle(res.stem+'_stats.json',{create:true}),w=await fh.createWritable();await w.write(statsJSON());await w.close();res.statsSaved=true}catch(e){}}
   $('pmsg').textContent=`完了 ${res.secs.toFixed(0)}秒(${ow.toLocaleString()} × ${oh.toLocaleString()} px)`;
   showResult();
+  if(opt&&opt.select&&res.ks.includes(opt.select))select(opt.select);
+  for(const k of keepRoi)await roiCompute(k.pts,k.name);
+  if(keepRoi.length){zv={z:1,tx:0,ty:0};zApply()}
  }catch(e){for(const o of Object.values(out))if(o.w)try{await o.w.abort()}catch(_){}
   $('pmsg').textContent=(e.message||String(e));$('pbar').style.width='0'}
  finally{$('stop').hidden=true;estimate()}
 }
 
 // ---- results
+const ALLK=['VARI','TGI','GEI','DGCI','GC'],KNAME={VARI:'VARI',TGI:'TGI',GEI:'GEI',DGCI:'DGCI',GC:'緑被率'},KCB={VARI:'cV',TGI:'cT',GEI:'cG',DGCI:'cD',GC:'cC'};
+const KDESC={VARI:'緑の量(被覆・緑の残り)。水稲・豆類',TGI:'葉色の濃さ(葉緑素の量)。トウモロコシ',GEI:'緑の強さ(生育量)。麦類',DGCI:'芝の葉色の濃さ',GC:'緑の画素の割合(芝の密度・はげ)'};
+// 未計算の指数を追加で計算する
+function askAdd(k){
+ const bar=$('addBar');bar.replaceChildren();bar.hidden=false;
+ const t=document.createElement('span'),go=document.createElement('button'),no=document.createElement('button');
+ if(!rd||!res||file.name!==res.src){t.textContent=`${KNAME[k]}はまだ計算していません。追加で計算するには、同じTIFFを読み込み直してから設定で${KNAME[k]}にチェックを入れて計算してください。`;bar.append(t);return}
+ const sec=res.secs?Math.max(1,Math.round(res.secs*(res.ks.length+(k==='GC'?2:1))/res.ks.length)):null;
+ t.textContent=`${KNAME[k]}(${KDESC[k]})はまだ計算していません。追加で計算しますか? 計算済みの指数も含めて計算し直し${sec?`、約${sec}秒かかります`:'ます'}。${lastDir?`保存先は前回と同じフォルダ「${lastDir.name}」です。`:''}${roi.regions.length?`指定した範囲(${roi.regions.map(r=>r.name).join('・')})は、計算後に自動で計算し直します。`:''}`;
+ go.type=no.type='button';go.className='go';go.style.width='auto';go.textContent=`${KNAME[k]}を追加で計算`;no.textContent='やめる';
+ go.onclick=()=>{$(KCB[k]).checked=true;estimate();if($('run').disabled){t.textContent='この設定では計算できません。設定欄の注意を確認してください。';go.remove();return}bar.hidden=true;run({reuse:true,select:k})};
+ no.onclick=()=>{bar.hidden=true};
+ bar.append(t,go,no);
+}
 function showResult(){
  const tb=$('tabs');tb.replaceChildren();
- for(const k of res.ks){const b=document.createElement('button');b.textContent=res.out[k].label;b.onclick=()=>select(k);b.dataset.k=k;tb.append(b)}
+ for(const k of ALLK){const b=document.createElement('button'),done=res.ks.includes(k);b.textContent=done?res.out[k].label:KNAME[k];b.dataset.k=k;b.title=KNAME[k]+':'+KDESC[k]+(done?'':'(未計算。押すと追加で計算できます)');
+  if(done)b.onclick=()=>{$('addBar').hidden=true;select(k)};else{b.classList.add('pending');b.onclick=()=>askAdd(k)}tb.append(b)}
+ $('addBar').hidden=true;
  zReset();statsTable();select(res.ks[0]);dlButtons();rptOnResult();zInfo();
 }
 const thrMem={};
-function select(k){if(cur&&cur!==k)thrMem[cur]=$('thr').value;if(cur&&cur!==k)$('thr').value=thrMem[k]!==undefined?thrMem[k]:'0';cur=k;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.k===k);draw();drawHist();thr();roiShow()}
+function select(k){if(cur&&cur!==k)thrMem[cur]=$('thr').value;if(cur&&cur!==k)$('thr').value=thrMem[k]!==undefined?thrMem[k]:(k==='GC'?'0.5':k==='DGCI'&&res&&res.out.DGCI&&res.out.DGCI.st.n?String(+res.out.DGCI.st.mean.toFixed(2)):'0');cur=k;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.k===k);draw();drawHist();thr();roiShow()}
 function lerpC(t){t=Math.max(0,Math.min(1,t))*(CMAP.length-1);const i=Math.min(CMAP.length-2,Math.floor(t)),u=t-i,a=CMAP[i],b=CMAP[i+1];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}
 function draw(){
  const o=res.out[cur],st=o.st,cv=$('cv');let lo=st.pct(2),hi=st.pct(98);if(o.range){lo=o.range[0];hi=o.range[1]}if(!(hi>lo)){lo=st.mn;hi=st.mx+1e-9}
@@ -753,7 +862,7 @@ function statsTable(){
  for(const[n,fn]of rows){const tr=t.insertRow();const c0=document.createElement('th');c0.textContent=n;tr.append(c0);for(const k of ks){tr.insertCell().textContent=o[k].st.n?fx(fn(o[k].st)):'—'}}
  const tr=t.insertRow();const c0=document.createElement('th');c0.textContent='有効画素';tr.append(c0);for(const k of ks)tr.insertCell().textContent=o[k].st.n.toLocaleString();
 }
-function thr(){if(!res)return;const st=res.out[cur].st,x=+$('thr').value;$('thrO').textContent=st.n?`${res.out[cur].label} ≥ ${x} の割合: ${(st.frac(x)*100).toFixed(1)}%`:'';rptNow()}
+function thr(){if(!res)return;const st=res.out[cur].st,x=+$('thr').value;$('thrO').textContent=!st.n?'':cur==='GC'?`緑被率(緑の画素の割合): ${(st.mean*100).toFixed(1)}%`:`${res.out[cur].label} ≥ ${x} の割合: ${(st.frac(x)*100).toFixed(1)}%`;rptNow()}
 $('thr').oninput=thr;
 const hs=$('hist');
 function drawHist(){
@@ -796,19 +905,58 @@ const RPT={
   note:'倒伏は指数だけでは見分けにくいため、元のオルソ画像で稲が倒れた模様がないかを目視で併せて確認しています。',
   findPh:'例:圃場の大部分は指数が0.05未満で、黄化が進んでいます。水口に近い北西側0.3haは指数が0.15前後と高く、登熟が遅れていると考えられます。',
   act:['緑が残るエリアで穂を採取し、籾の黄化割合を確認する','黄化が進んだ区画から刈り取り、緑が残る区画は数日後に再確認する','来年の施肥設計の参考として、緑が残った場所を記録しておく'],
+  hi:true,lowW:'緑が薄い',cz:{mB:'登熟の遅れ(水口付近の低温、窒素の効きすぎなど)やヒエなど雑草の残存',mS:'施肥ムラや機械の走行跡、または雑草の列',sB:'倒伏・欠株・病害、または畦畔や裸地',sS:'畦畔や作業道'},
   sum:d=>`しきい値 ${d.thr} 以上(緑が残る)の面積は全体の${d.ab.toFixed(1)}%${d.aAb?`(約${d.aAb})`:''}でした。`+(d.ab<15?'圃場の大部分で緑色が抜けており、登熟はおおむね進んでいます。緑が残る部分で籾の黄化割合を確認してください。':'緑が残る部分がまとまって見られます。該当エリアの籾の黄化割合を確認し、刈り取りの順番を検討してください。')},
- turf:{label:'ゴルフ場芝草管理',varL:'草種',idx:'TGI',zoneT:'ホール・区域別の評価',
-  zoneC:['ホール','区域','平均指数','低い面積割合(%)','前回との差','コメント'],zoneR:[['1','グリーン','','','',''],['1','フェアウェイ','','','','']],
-  lead:'芝草では、指数が周囲より低い場所が「緑が薄れている場所」です。病害や乾燥が目で見て分かる前に、候補地を絞り込むために使います。グリーン・フェアウェイ・ラフは草種や刈高が違うため、同じ区域どうしで比べています。',
-  guide:[['円形・斑点状に低い','病害(ブラウンパッチ、ダラースポットなど)、ドライスポット','病斑の有無、土壌水分'],
+ turf:{label:'ゴルフ場芝草管理',varL:'草種',idx:'DGCI',gc:true,zoneT:'ホール・区域別の評価',
+  zoneC:['ホール','区域','平均DGCI','緑被率(%)','前回との差','コメント'],zoneR:[['1','グリーン','','','',''],['1','フェアウェイ','','','','']],
+  lead:'芝草では、葉色の濃さをDGCI(Dark Green Color Index)で、芝の密度やはげを緑被率で見ます。DGCIは芝の研究のために作られた指数で(Karcher・Richardson、2003年)、写真の色を色相・彩度・明度に変えて計算し、濃い緑ほど1に近くなります。窒素が足りているかの目安にも使われます。指数が周囲より低い場所が「緑が薄れている場所」です。病害や乾燥が目で見て分かる前に、候補地を絞り込むために使います。グリーン・フェアウェイ・ラフは草種や刈高が違うため、同じ区域どうしで比べています。',
+  guide:[['緑被率が低い','はげ、踏圧による傷み、病害の跡、刈り込みの削り取り','芝の密度、根の状態'],
+   ['円形・斑点状に低い','病害(ブラウンパッチ、ダラースポットなど)、ドライスポット','病斑の有無、土壌水分'],
    ['スプリンクラーの間や外周で低い','散水ムラ','散水範囲、ヘッドの不具合'],
    ['法面・マウンドの頂部で低い','乾燥、刈り込みの削り取り','土壌水分、刈高'],
    ['一部だけ高い・色が違う','施肥の重なり、雑草の混入','施肥記録、草種'],
    ['影の形に低い','木や建物の影(日陰の影響または撮影時の影)','元のオルソ画像で影かどうか']],
-  note:'刈り込み方向による縞模様(ストライプ)は、芝の張りではなく光の反射の違いで指数に現れます。またコウライシバなどの暖地型芝は冬に休眠して黄色くなるため、冬場に指数が低いのは異常ではありません。',
+  note:'刈り込み方向による縞模様(ストライプ)は、芝の張りではなく光の反射の違いで指数に現れます。またコウライシバなどの暖地型芝は冬に休眠して黄色くなるため、冬場に指数が低いのは異常ではありません。DGCIはカメラのホワイトバランスや露出で値が変わるため、比べる写真は同じ設定で撮ってください。',
   findPh:'例:5番グリーン奥に直径約7mの範囲で、指数がグリーン平均より低い円形の区域があります。前回の撮影では見られなかったため、病害またはドライスポットの初期の可能性があります。',
-  act:['要確認エリアで病斑の有無と土壌水分を確認する','指数が低い外周部のスプリンクラーの散水範囲を点検する','数週間後に同じ時間帯・同じ高度で撮影し、変化を比較する'],
-  sum:d=>`しきい値 ${d.thr} 未満(緑が薄い)の面積は全体の${(100-d.ab).toFixed(1)}%${d.aBe?`(約${d.aBe})`:''}でした。バンカー・池・カート道など芝以外の部分も含むため、要確認エリアの表で芝の区域に絞った結果を確認してください。`}
+  act:['要確認エリアで病斑の有無と土壌水分を確認する','緑被率が低い場所で、はげや踏圧の傷みを確認し、目土・補植の要否を判断する','指数が低い外周部のスプリンクラーの散水範囲を点検する','数週間後に同じ時間帯・同じ高度で撮影し、変化を比較する'],
+  lowW:'緑が薄い',cz:{mB:'病害(ブラウンパッチ、ダラースポットなど)やドライスポット',mS:'散水ムラや刈り込み・機械の跡',sB:'施肥の重なりや雑草の混入',sS:'施肥の重なりや雑草の混入'},
+  sum:d=>`しきい値 ${d.thr} 未満(緑が薄い)の面積は全体の${(100-d.ab).toFixed(1)}%${d.aBe?`(約${d.aBe})`:''}でした。バンカー・池・カート道など芝以外の部分も含むため、要確認エリアの表で芝の区域に絞った結果を確認してください。`},
+ wheat:{label:'麦類(小麦・大麦)',varL:'品種',idx:'GEI',lowW:'生育量が少ない',zoneT:'区画別の評価',
+  zoneC:['区画','平均指数','生育量が少ない面積割合(%)','判定','追肥の考え方'],zoneR:[['A区','','','',''],['B区','','','','']],
+  lead:'麦類では、指数が高いほど茎数や葉の量(生育量)が多く、低いほど少ないことを示します。茎立期前後の追肥を考える材料として、ほ場内の生育ムラを把握するのに使います。埼玉県は、RGBカメラで算出できるGEI(緑色過剰指標)がNDVIと同様に小麦の生育診断に使えることを確認しています。ただし追肥量を決める数値は、品種・時期・カメラごとに実測との関係を作って決める必要があり、本レポートの値をそのまま追肥量に換算することはできません。',
+  guide:[['周囲より指数が低い','生育量の不足(湿害、出芽不良、播種ムラなど)','茎数・草丈、排水の状態'],
+   ['周囲より指数が高い','生育過剰(窒素の効きすぎ)、雑草の繁茂','倒伏の危険、雑草の有無'],
+   ['筋状・格子状の模様','播種機や施肥機のムラ、排水溝沿いの湿害','作業記録との照合'],
+   ['極端に低い','裸地、水たまり、枕地、影','解析の対象外として扱う']],
+  note:'出穂後は穂の色、成熟期は黄化で値が下がるため、生育量の比較は茎立期前後に行うのが基本です。麦踏みや霜で葉が傷んだ直後も色が変わります。',
+  findPh:'例:ほ場の大部分はGEIが0.25〜0.35ですが、排水溝に近い北東側0.2haは0.15前後と低く、湿害による生育不足の可能性があります。',
+  act:['指数が低いエリアで茎数・草丈を確認し、原因(湿害・播種ムラなど)を見極める','生育量に応じて追肥量を調整する(品種ごとの追肥基準に従う)','排水不良が疑われる場所は明きょ・排水溝を点検する'],
+  cz:{mB:'生育量の不足(湿害、出芽不良、播種ムラなど)',mS:'播種機や施肥機のムラ、または排水溝沿いの湿害',sB:'生育過剰(窒素の効きすぎ)や雑草の繁茂',sS:'施肥の重なり'},
+  sum:d=>`しきい値 ${d.thr} 未満(生育量が少ない)の面積は全体の${(100-d.ab).toFixed(1)}%${d.aBe?`(約${d.aBe})`:''}でした。枕地・畦畔など麦以外の部分も含むため、要確認エリアの表で麦の部分に絞った結果を確認してください。`},
+ corn:{label:'トウモロコシ',varL:'品種',idx:'TGI',lowW:'葉色が薄い',zoneT:'区画別の評価',
+  zoneC:['区画','平均指数','葉色が薄い面積割合(%)','判定','対応'],zoneR:[['A区','','','',''],['B区','','','','']],
+  lead:'トウモロコシでは、葉が茂った後のTGIは主に葉のクロロフィル量(葉色の濃さ)を反映するとされ、窒素が足りているかの目安に使えます。TGIは、開発者のHuntらがトウモロコシの窒素施肥試験のデータをもとに作った指数です。葉が少ない時期は土の色の影響を受けるため、葉が地面を覆ってから比べるのが基本です。',
+  guide:[['周囲より指数が低い','窒素不足、生育の遅れ、湿害・干ばつ','葉色(SPAD値など)、下位葉の黄化'],
+   ['周囲より指数が高い','施肥の重なり、雑草の繁茂','施肥記録、雑草の有無'],
+   ['筋状・格子状の模様','施肥や播種のムラ、畝間の土の見え方','作業記録との照合、葉の茂り具合'],
+   ['極端に低い','裸地、通路、影','解析の対象外として扱う']],
+  note:'雄穂が出た後や、登熟に向かって葉が黄化する時期は、葉色の変化が生育の良し悪しと一致しません。強風で葉が裏返ると色が変わることもあります。',
+  findPh:'例:ほ場の西側1/3でTGIが全体平均より低く、下位葉の黄化が見られれば窒素不足の可能性があります。',
+  act:['指数が低いエリアで葉色(SPAD値など)と下位葉の黄化を確認する','窒素不足が確認されれば追肥を検討する','葉が地面を覆う前の画像では、畝間の土の影響を割り引いて読む'],
+  cz:{mB:'窒素不足や生育の遅れ、湿害・干ばつの影響',mS:'施肥や播種のムラ、または畝間の土の見え方の違い(葉が茂る前)',sB:'施肥の重なりや雑草の繁茂',sS:'施肥の重なり'},
+  sum:d=>`しきい値 ${d.thr} 未満(葉色が薄い)の面積は全体の${(100-d.ab).toFixed(1)}%${d.aBe?`(約${d.aBe})`:''}でした。通路や枕地など作物以外の部分も含むため、要確認エリアの表で作付け部分に絞った結果を確認してください。`},
+ bean:{label:'豆類(大豆など)',varL:'品種',idx:'VARI',lowW:'生育量が少ない',zoneT:'区画別の評価',
+  zoneC:['区画','平均指数','生育量が少ない面積割合(%)','判定','対応'],zoneR:[['A区','','','',''],['B区','','','','']],
+  lead:'豆類では、指数が高いほど葉の量(生育量)が多いことを示します。RGB画像から計算した指数で地上部の生育量(バイオマス)を推定した研究があり、ほ場内の生育ムラの把握に使えます。葉が畝間をふさぐ前は土の影響を受けるため、時期をそろえて比べてください。',
+  guide:[['周囲より指数が低い','出芽不良・欠株、湿害、病害虫','株立ち、湿害の有無'],
+   ['周囲より指数が高い','雑草の繁茂、生育過剰(つるぼけ)','雑草の有無'],
+   ['筋状・格子状の模様','播種ムラ、畝間の土の見え方','作業記録との照合、葉の茂り具合'],
+   ['極端に低い','裸地、通路、水たまり','解析の対象外として扱う']],
+  note:'成熟に向かって葉が黄色くなる時期(黄葉期)には値が下がるため、生育量の比較には使えません。紫色の葉などの品種でも、色の違いを生育の差と取り違えやすくなります。',
+  findPh:'例:ほ場の南側で指数が低い区域がまとまっており、湿害による出芽不良の可能性があります。',
+  act:['指数が低いエリアで株立ちと湿害の有無を確認する','雑草が疑われる場所は除草の要否を判断する','開花前など時期をそろえて撮影し、生育の推移を比べる'],
+  cz:{mB:'出芽不良・欠株、湿害、病害虫による生育量の不足',mS:'播種ムラ、または畝間の土の見え方の違い(葉が茂る前)',sB:'雑草の繁茂や生育過剰(つるぼけ)',sS:'雑草の列'},
+  sum:d=>`しきい値 ${d.thr} 未満(生育量が少ない)の面積は全体の${(100-d.ab).toFixed(1)}%${d.aBe?`(約${d.aBe})`:''}でした。通路や畦畔など作物以外の部分も含むため、要確認エリアの表で作付け部分に絞った結果を確認してください。`}
 };
 const RDISC=['本レポートの指数は可視光(RGB)画像から計算したもので、マルチスペクトルカメラで測るNDVIの代わりにはなりません。',
  '指数の値は天候・撮影時刻・カメラ設定で変わります。同じ画像の中での相対比較に使い、別の日の画像とは数値をそのまま比べないでください。',
@@ -882,7 +1030,7 @@ function rBuild(){
  const sum=v('r-sum')||(d.ab!=null?T.sum(d):''),kv=(k,x)=>x?`<tr><th>${rEsc(k)}</th><td>${rEsc(x)}</td></tr>`:'';
  const tbl=(h,rows)=>rows.length?`<table><thead><tr>${h.map(x=>`<th>${rEsc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${rEsc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="muted">該当なし</p>';
  const nl=s=>rEsc(s).replace(/\n/g,'<br>');
- const formula=cur==='VARI'?'VARI = (G − R) / (G + R − B)':tgiHunt?'TGI = −0.5 × [190 × (R − G) − 120 × (R − B)]':'TGI(簡易版) = G − 0.39R − 0.61B';
+ const formula=cur==='DGCI'?'DGCI = [(H − 60)/60 + (1 − S) + (1 − B)] / 3(H:色相 0〜360°、S:彩度、B:明度。濃い緑ほど1に近い)':cur==='GC'?`緑被率 = 緑と判定した画素の割合(色相 ${res.cp.h0}〜${res.cp.h1}°、彩度 ${res.cp.s0} 以上を緑とする)`:cur==='GEI'?'GEI = 2g − r − b(r = R/(R+G+B)、g = G/(R+G+B)、b = B/(R+G+B))':cur==='VARI'?'VARI = (G − R) / (G + R − B)':tgiHunt?'TGI = −0.5 × [190 × (R − G) − 120 × (R − B)]':'TGI(簡易版) = G − 0.39R − 0.61B';
  const rng=d.o.range?`${d.o.range[0]} 〜 ${d.o.range[1]}`:'未設定(配色は2〜98パーセンタイルの範囲)';
  const map=rMapURL(),hist=rHistURL(),acts=v('r-act').split('\n').map(s=>s.trim()).filter(Boolean),find=v('r-find');
  const sv=[['有効画素数',st.n.toLocaleString()],['平均',fx(st.mean)],['中央値',fx(st.pct(50))],['標準偏差',fx(st.sd)],['5%',fx(st.pct(5))],['25%',fx(st.pct(25))],['75%',fx(st.pct(75))],['95%',fx(st.pct(95))],['最小',fx(st.mn)],['最大',fx(st.mx)]];
@@ -982,6 +1130,7 @@ function rCheck(forReport,scope){
    if(ab<=0.5||ab>=99.5)warn.push(`しきい値:現在の値(${$('thr').value})では${ab>=99.5?'ほぼ全面が以上':'ほぼ全面が未満'}になり、面積の割合が意味を持ちません。分布(平均 ${fx(st.mean)}、中央値 ${fx(st.pct(50))})を見て「統計」欄で設定し直してください。`);
    if(rTarget&&res.ks.includes(RPT[rTarget].idx)&&cur!==RPT[rTarget].idx)warn.push(`使用指数:${RPT[rTarget].label}では${RPT[rTarget].idx}を推奨していますが、現在は${o.label}が選ばれています。`);
    else if(rTarget&&!res.ks.includes(RPT[rTarget].idx))warn.push(`使用指数:${RPT[rTarget].label}向けの${RPT[rTarget].idx}を計算していません。設定で${RPT[rTarget].idx}にチェックを入れて再計算すると、より適した所見になります。`);
+   if(rTarget&&RPT[rTarget].gc&&!res.ks.includes('GC'))warn.push('緑被率:芝の密度やはげの程度も所見に入れるには、設定で「緑被率」にチェックを入れて再計算してください。');
    if(!rd||!rd.hasGeo)warn.push('座標情報:入力画像に座標がないため、方位(北西など)は「画像の上を北」とみなして書きます。');
   }
  }
@@ -1051,7 +1200,7 @@ function rAutoFind(){
  const scope=rScope(),c=rCheck(false,scope);
  if(c.need.length){rShowCheck(c,'所見を自動作成');return}
  const rg=scope==='roi'?roi.regions[roi.act]:null,nm=rg?rg.name:'';
- const T=RPT[rTarget],d=rData(),rice=rTarget==='rice',thrV=+$('thr').value,lab=d.o.label;
+ const T=RPT[rTarget],d=rData(),rice=!!T.hi,thrV=+$('thr').value,lab=d.o.label;
  const fa=m=>m>=10000?(m/10000).toFixed(2)+' ha':Math.round(m).toLocaleString()+' m²';
  let S;
  if(scope==='roi'){
@@ -1065,11 +1214,12 @@ function rAutoFind(){
  if(!R){c.need.push(scope==='roi'?'範囲の大きさ:指定した範囲が小さすぎて(区画が9未満)、場所ごとの比較ができません。範囲を広げて指定し直してください。':'有効な区画:有効な画素が少なすぎて(区画が9未満)、場所ごとの比較ができません。対象範囲が写っているか、αバンドの設定を確認してください。');rShowCheck(c,'所見を自動作成');return}
  const area=px=>S.ppa?'約'+fa(px*S.ppa):`${S.whole}の約${(px/R.nv*100).toFixed(1)}%`;
  const areaNum=px=>S.ppa?String(Math.round(px*S.ppa)):'';
- const L=[],abS=(rice?R.ab:100-R.ab).toFixed(1),thrTxt=`しきい値 ${thrV} ${rice?'以上(緑が残る)':'未満(緑が薄い)'}`;
+ const L=[],abS=(rice?R.ab:100-R.ab).toFixed(1),thrTxt=`しきい値 ${thrV} ${rice?'以上(緑が残る)':`未満(${T.lowW})`}`;
  if(scope==='roi'){const r=roi.res,s=r.st[cur];
   L.push(`範囲${nm}(頂点${r.npts}点${r.polyM2?`、約${fa(r.polyM2)}`:''})について述べます。範囲${nm}内の${lab}の平均は${fx(s.mean)}、中央値は${fx(rMedian(S.pv))}で、${thrTxt}の面積は範囲${nm}の${abS}%です。`);
   L.push(`データ全体の平均(${fx(d.st.mean)})と比べると、範囲${nm}内は${Math.abs(s.mean-d.st.mean)<R.mad*0.5?'ほぼ同じ水準':s.mean>d.st.mean?'指数が高め':'指数が低め'}です。`);
  }else L.push(`${lab}の中央値は${fx(d.st.pct(50))}、${thrTxt}の面積は全体の${abS}%です。`);
+ if(T.gc&&res.ks.includes('GC')&&cur!=='GC'){const gst=scope==='roi'?rg.res.st.GC:res.out.GC.st,cov=gst&&gst.n?gst.mean:NaN;if(cov===cov)L.push(`緑被率(芝の緑の画素の割合)は${scope==='roi'?`範囲${nm}`:'全体'}で${(cov*100).toFixed(1)}%です。`)}
  // 方位ごとの比較
  const zs=R.zone.map((z,i)=>({name:DIR9[Math.floor(i/3)][i%3],v:z.n?z.s/z.n:NaN})).filter(z=>z.v===z.v);
  if(zs.length>=4){zs.sort((a,b)=>b.v-a.v);const hi=zs[0],lo=zs[zs.length-1];
@@ -1081,8 +1231,7 @@ function rAutoFind(){
  const where=b=>`${S.pre}${rDir(b.x,b.y,R.W,R.H)}付近`;
  const desc=b=>`${where(b)}の${area(b.px)}(平均${fx(b.mean)})`;
  const main=rice?ups:dns,sub=rice?dns:ups;
- const cause=(b,primary)=>rice?(primary?(b.el>=3||b.fill<0.35?'施肥ムラや機械の走行跡、または雑草の列':'登熟の遅れ(水口付近の低温、窒素の効きすぎなど)やヒエなど雑草の残存'):(b.el>=3||b.fill<0.35?'畦畔や作業道':'倒伏・欠株・病害、または畦畔や裸地'))
-  :(primary?(b.el>=3||b.fill<0.35?'散水ムラや刈り込み・機械の跡':'病害(ブラウンパッチ、ダラースポットなど)やドライスポット'):'施肥の重なりや雑草の混入');
+  const cause=(b,primary)=>T.cz[(primary?'m':'s')+(b.el>=3||b.fill<0.35?'S':'B')];
  const around=scope==='roi'?`範囲${nm}内で周囲より`:'周囲より';
  if(main.length){const b=main[0];
   L.push(`${around}指数が${rice?'高い':'低い'}まとまりが${main.length}か所あります。最も大きいのは${desc(b)}で、${shape(b)}形をしています。${cause(b,true)}の可能性があります。`);
@@ -1158,8 +1307,8 @@ async function zDetail(){
   const chunk=dd*Math.max(1,Math.floor(512/dd)),yEnd=sy0+ch*dd;let oy=0;
   for(let y=sy0;y<yEnd;y+=chunk){
    const rows=Math.min(chunk,yEnd-y),ras=await rd.readRows(y,rows,res.samples),sub=r=>r.subarray(sx0);
-   const r=compute(sub(ras[0]),sub(ras[1]),sub(ras[2]),res.ai?sub(ras[3]):null,rd.W,rows,dd,cw,meta.sc,rd.nd,!!out.VARI,!!out.TGI,res.hunt,res.vr,res.tr);
-   for(const kk of res.ks){const src=kk==='VARI'?r.V:r.T,dst=out[kk];for(let i=0;i<src.length;i++)dst[oy*cw+i]=src[i]===ND?NaN:src[i]}
+   const r=compute(sub(ras[0]),sub(ras[1]),sub(ras[2]),res.ai?sub(ras[3]):null,rd.W,rows,dd,cw,meta.sc,rd.nd,!!out.VARI,!!out.TGI,res.hunt,res.vr,res.tr,!!out.GEI,res.gr,{doD:!!out.DGCI,dr:res.dr,doC:!!out.GC,cp:res.cp});
+   for(const kk of res.ks){const src=idxOf(r,kk),dst=out[kk];for(let i=0;i<src.length;i++)dst[oy*cw+i]=src[i]===ND?NaN:src[i]}
    oy+=r.ro;zInfo(`元の解像度で計算中… ${Math.round(oy/ch*100)}%`);await new Promise(z=>setTimeout(z,0));
   }
   zD=out;zDrawD();zInfo();
@@ -1263,8 +1412,8 @@ async function rgnRead(sx0,sy0,sx1,sy1,msg){
  const chunk=dd*Math.max(1,Math.floor(512/dd)),yEnd=sy0+ch*dd;let oy=0;
  for(let y=sy0;y<yEnd;y+=chunk){
   const rows=Math.min(chunk,yEnd-y),ras=await rd.readRows(y,rows,res.samples),sub=r=>r.subarray(sx0);
-  const r=compute(sub(ras[0]),sub(ras[1]),sub(ras[2]),res.ai?sub(ras[3]):null,rd.W,rows,dd,cw,meta.sc,rd.nd,!!out.VARI,!!out.TGI,res.hunt,res.vr,res.tr);
-  for(const kk of res.ks){const src=kk==='VARI'?r.V:r.T,dst=out[kk];for(let i=0;i<src.length;i++)dst[oy*cw+i]=src[i]===ND?NaN:src[i]}
+  const r=compute(sub(ras[0]),sub(ras[1]),sub(ras[2]),res.ai?sub(ras[3]):null,rd.W,rows,dd,cw,meta.sc,rd.nd,!!out.VARI,!!out.TGI,res.hunt,res.vr,res.tr,!!out.GEI,res.gr,{doD:!!out.DGCI,dr:res.dr,doC:!!out.GC,cp:res.cp});
+  for(const kk of res.ks){const src=idxOf(r,kk),dst=out[kk];for(let i=0;i<src.length;i++)dst[oy*cw+i]=src[i]===ND?NaN:src[i]}
   oy+=r.ro;zInfo(`${msg} ${Math.round(oy/ch*100)}%`);await new Promise(z=>setTimeout(z,0));
  }
  return out;
@@ -1309,7 +1458,7 @@ function roiTable(){
  const allHi=st.n?st.frac(allMean)*100:NaN,all={name:'データ全体',color:'#888',mean:allMean,n:st.n,lo:st.n?st.n*(1-allHi/100):0,hi:st.n?st.n*allHi/100:0,thr:st.n?st.frac(t)*100:NaN,area:opa?st.n*opa:null,loA:opa?st.n*(1-allHi/100)*opa:null,hiA:opa?st.n*allHi/100*opa:null,d:1};
  const C=[...cols,all],pc=x=>x===x?x.toFixed(1)+' %':'—';
  const rows=[
-  ['平均指数',C.map(c=>c.n?fx(c.mean):'—')],
+  [cur==='GC'?'緑被率':'平均指数',C.map(c=>c.n?(cur==='GC'?(c.mean*100).toFixed(1)+' %':fx(c.mean)):'—')],
   ['データ全体の平均との差',C.map(c=>c===all?'—':c.n?(c.mean-allMean>=0?'+':'')+fx(c.mean-allMean):'—')],
   [`しきい値 ${t} 以上の割合`,C.map(c=>pc(c.thr))],
   ['その範囲の平均より低い面積の割合',C.map(c=>c.n?pc(c.lo/c.n*100):'—')],
