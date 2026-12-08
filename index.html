@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- RGB植生指数ツール ver 1.5.0 (2026-12-07) -->
+<!-- RGB植生指数ツール ver 1.6.0 (2026-12-08) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -134,7 +134,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
 <body>
 <header class="top">
  <h1>RGB植生指数ツール</h1>
- <p class="ver">ver 1.5.0 ・ 更新日 2026年12月7日</p>
+ <p class="ver">ver 1.6.0 ・ 更新日 2026年12月8日</p>
  <p>可視光オルソ画像(TIFF)から VARI・TGI・GEI・DGCI・緑被率 を計算し、水稲・芝・麦類・トウモロコシ・豆類向けの解析レポートも出力できます。画像は送信しない(広告の表示のみ通信する)。インストール不要・無料、PCのChrome/Edge向け。<a href="#guide" style="color:#f2c230">使い方と指数の解説</a></p>
 </header>
 
@@ -474,7 +474,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
   <details><summary>無料で使えますか?</summary><p>はい。広告の収益で運営しているため、無料でお使いいただけます。</p></details>
   <details><summary>スマートフォンで使えますか?</summary><p>大きな画像を扱うため、パソコンのChromeまたはEdgeでのご利用をおすすめします。スマートフォンでは小さな画像しか処理できないことがあります。</p></details>
   <details><summary>計算した結果をGISソフトで使えますか?</summary><p>はい。出力するGeoTIFFは32bit浮動小数で、入力画像の座標を引き継ぎます。QGISなどでそのまま開けます(nodataは−9999)。</p></details>
-  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 1.5.0)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
+  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 1.6.0)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
   <details><summary>計算結果は正しいと保証されますか?</summary><p>指数は計算式どおりに求めていますが、撮影条件で値が変わるため、生育状態や病害を診断するものではありません。判断の際は必ず現地で確認してください。</p></details>
  </section>
 </article>
@@ -896,7 +896,7 @@ function statsJSON(){const j={source:file.name,output_size:[res.ow,res.oh],downs
 const rEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RPT={
  rice:{label:'水稲(収穫期)',varL:'品種',idx:'VARI',zoneT:'区画別の評価',
-  zoneC:['区画','平均指数','緑が残る面積割合(%)','判定','刈り取り順'],zoneR:[['A区','','','',''],['B区','','','','']],
+  zoneC:['範囲','平均指数','緑が残る面積割合(%)','判定','刈り取り順'],zoneR:[],
   lead:'収穫期の水稲では、指数が高い場所は籾や葉に緑が残っている場所を示します。この解析は、籾の黄化の進み具合が圃場内でどれだけばらついているかを示し、サンプリングする場所と刈り取りの順番を決める材料になります。収穫適期の最終判断は、従来どおり籾の黄化割合(一般に85〜90%が適期の目安)で行ってください。',
   guide:[['周囲より指数が高い(緑が残る)','登熟の遅れ(遅く出た穂、窒素の効きすぎ、水口付近の低温)、ヒエなど雑草の残存','籾の黄化割合、雑草か稲か'],
    ['周囲より指数が低い','登熟が早い、倒伏、病害、欠株','倒伏の有無、籾の状態'],
@@ -908,7 +908,7 @@ const RPT={
   hi:true,lowW:'緑が薄い',cz:{mB:'登熟の遅れ(水口付近の低温、窒素の効きすぎなど)やヒエなど雑草の残存',mS:'施肥ムラや機械の走行跡、または雑草の列',sB:'倒伏・欠株・病害、または畦畔や裸地',sS:'畦畔や作業道'},
   sum:d=>`しきい値 ${d.thr} 以上(緑が残る)の面積は全体の${d.ab.toFixed(1)}%${d.aAb?`(約${d.aAb})`:''}でした。`+(d.ab<15?'圃場の大部分で緑色が抜けており、登熟はおおむね進んでいます。緑が残る部分で籾の黄化割合を確認してください。':'緑が残る部分がまとまって見られます。該当エリアの籾の黄化割合を確認し、刈り取りの順番を検討してください。')},
  turf:{label:'ゴルフ場芝草管理',varL:'草種',idx:'DGCI',gc:true,zoneT:'ホール・区域別の評価',
-  zoneC:['ホール','区域','平均DGCI','緑被率(%)','前回との差','コメント'],zoneR:[['1','グリーン','','','',''],['1','フェアウェイ','','','','']],
+  zoneC:['範囲','ホール・区域','平均指数','緑被率(%)','前回との差','コメント'],zoneR:[],
   lead:'芝草では、葉色の濃さをDGCI(Dark Green Color Index)で、芝の密度やはげを緑被率で見ます。DGCIは芝の研究のために作られた指数で(Karcher・Richardson、2003年)、写真の色を色相・彩度・明度に変えて計算し、濃い緑ほど1に近くなります。窒素が足りているかの目安にも使われます。指数が周囲より低い場所が「緑が薄れている場所」です。病害や乾燥が目で見て分かる前に、候補地を絞り込むために使います。グリーン・フェアウェイ・ラフは草種や刈高が違うため、同じ区域どうしで比べています。',
   guide:[['緑被率が低い','はげ、踏圧による傷み、病害の跡、刈り込みの削り取り','芝の密度、根の状態'],
    ['円形・斑点状に低い','病害(ブラウンパッチ、ダラースポットなど)、ドライスポット','病斑の有無、土壌水分'],
@@ -922,7 +922,7 @@ const RPT={
   lowW:'緑が薄い',cz:{mB:'病害(ブラウンパッチ、ダラースポットなど)やドライスポット',mS:'散水ムラや刈り込み・機械の跡',sB:'施肥の重なりや雑草の混入',sS:'施肥の重なりや雑草の混入'},
   sum:d=>`しきい値 ${d.thr} 未満(緑が薄い)の面積は全体の${(100-d.ab).toFixed(1)}%${d.aBe?`(約${d.aBe})`:''}でした。バンカー・池・カート道など芝以外の部分も含むため、要確認エリアの表で芝の区域に絞った結果を確認してください。`},
  wheat:{label:'麦類(小麦・大麦)',varL:'品種',idx:'GEI',lowW:'生育量が少ない',zoneT:'区画別の評価',
-  zoneC:['区画','平均指数','生育量が少ない面積割合(%)','判定','追肥の考え方'],zoneR:[['A区','','','',''],['B区','','','','']],
+  zoneC:['範囲','平均指数','生育量が少ない面積割合(%)','判定','追肥の考え方'],zoneR:[],
   lead:'麦類では、指数が高いほど茎数や葉の量(生育量)が多く、低いほど少ないことを示します。茎立期前後の追肥を考える材料として、ほ場内の生育ムラを把握するのに使います。埼玉県は、RGBカメラで算出できるGEI(緑色過剰指標)がNDVIと同様に小麦の生育診断に使えることを確認しています。ただし追肥量を決める数値は、品種・時期・カメラごとに実測との関係を作って決める必要があり、本レポートの値をそのまま追肥量に換算することはできません。',
   guide:[['周囲より指数が低い','生育量の不足(湿害、出芽不良、播種ムラなど)','茎数・草丈、排水の状態'],
    ['周囲より指数が高い','生育過剰(窒素の効きすぎ)、雑草の繁茂','倒伏の危険、雑草の有無'],
@@ -934,7 +934,7 @@ const RPT={
   cz:{mB:'生育量の不足(湿害、出芽不良、播種ムラなど)',mS:'播種機や施肥機のムラ、または排水溝沿いの湿害',sB:'生育過剰(窒素の効きすぎ)や雑草の繁茂',sS:'施肥の重なり'},
   sum:d=>`しきい値 ${d.thr} 未満(生育量が少ない)の面積は全体の${(100-d.ab).toFixed(1)}%${d.aBe?`(約${d.aBe})`:''}でした。枕地・畦畔など麦以外の部分も含むため、要確認エリアの表で麦の部分に絞った結果を確認してください。`},
  corn:{label:'トウモロコシ',varL:'品種',idx:'TGI',lowW:'葉色が薄い',zoneT:'区画別の評価',
-  zoneC:['区画','平均指数','葉色が薄い面積割合(%)','判定','対応'],zoneR:[['A区','','','',''],['B区','','','','']],
+  zoneC:['範囲','平均指数','葉色が薄い面積割合(%)','判定','対応'],zoneR:[],
   lead:'トウモロコシでは、葉が茂った後のTGIは主に葉のクロロフィル量(葉色の濃さ)を反映するとされ、窒素が足りているかの目安に使えます。TGIは、開発者のHuntらがトウモロコシの窒素施肥試験のデータをもとに作った指数です。葉が少ない時期は土の色の影響を受けるため、葉が地面を覆ってから比べるのが基本です。',
   guide:[['周囲より指数が低い','窒素不足、生育の遅れ、湿害・干ばつ','葉色(SPAD値など)、下位葉の黄化'],
    ['周囲より指数が高い','施肥の重なり、雑草の繁茂','施肥記録、雑草の有無'],
@@ -946,7 +946,7 @@ const RPT={
   cz:{mB:'窒素不足や生育の遅れ、湿害・干ばつの影響',mS:'施肥や播種のムラ、または畝間の土の見え方の違い(葉が茂る前)',sB:'施肥の重なりや雑草の繁茂',sS:'施肥の重なり'},
   sum:d=>`しきい値 ${d.thr} 未満(葉色が薄い)の面積は全体の${(100-d.ab).toFixed(1)}%${d.aBe?`(約${d.aBe})`:''}でした。通路や枕地など作物以外の部分も含むため、要確認エリアの表で作付け部分に絞った結果を確認してください。`},
  bean:{label:'豆類(大豆など)',varL:'品種',idx:'VARI',lowW:'生育量が少ない',zoneT:'区画別の評価',
-  zoneC:['区画','平均指数','生育量が少ない面積割合(%)','判定','対応'],zoneR:[['A区','','','',''],['B区','','','','']],
+  zoneC:['範囲','平均指数','生育量が少ない面積割合(%)','判定','対応'],zoneR:[],
   lead:'豆類では、指数が高いほど葉の量(生育量)が多いことを示します。RGB画像から計算した指数で地上部の生育量(バイオマス)を推定した研究があり、ほ場内の生育ムラの把握に使えます。葉が畝間をふさぐ前は土の影響を受けるため、時期をそろえて比べてください。',
   guide:[['周囲より指数が低い','出芽不良・欠株、湿害、病害虫','株立ち、湿害の有無'],
    ['周囲より指数が高い','雑草の繁茂、生育過剰(つるぼけ)','雑草の有無'],
@@ -971,7 +971,7 @@ function rSetTarget(t){
  rTarget=t;const T=RPT[t];
  for(const b of document.querySelectorAll('[data-rt]'))b.setAttribute('aria-pressed',b.dataset.rt===t);
  $('rptBody').hidden=false;$('r-varL').textContent=T.varL;$('r-zoneH').textContent=T.zoneT;$('r-find').placeholder=T.findPh;
- const z=$('r-zone');z.tHead.innerHTML='<tr>'+T.zoneC.map(c=>`<th>${rEsc(c)}</th>`).join('')+'</tr>';z.tBodies[0].replaceChildren();T.zoneR.forEach(r=>rAddRow('r-zone',r));
+ const z=$('r-zone');z.tHead.innerHTML='<tr>'+T.zoneC.map(c=>`<th>${rEsc(c)}</th>`).join('')+'</tr>';z.tBodies[0].replaceChildren();rZoneAuto();for(let i=0;i<2;i++)rAddRow('r-zone');
  if(!rActTouched)$('r-act').value=T.act.join('\n');
  if(res&&res.ks.includes(T.idx)&&cur!==T.idx)select(T.idx);
  rptNow();
@@ -1025,6 +1025,7 @@ function rHistURL(){const s=$('hist');if(!s.innerHTML)return'';const w=s.clientW
  return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)}
 
 function rBuild(){
+ rZoneAuto();
  const T=RPT[rTarget],d=rData(),st=d.st,v=id=>$(id).value.trim(),tgiHunt=$('tgiM').value==='hunt';
  const day=v('r-date')||new Date().toISOString().slice(0,10),title=`${v('r-site')||'(圃場名未入力)'} 植生指数解析レポート`;
  const sum=v('r-sum')||(d.ab!=null?T.sum(d):''),kv=(k,x)=>x?`<tr><th>${rEsc(k)}</th><td>${rEsc(x)}</td></tr>`:'';
@@ -1089,7 +1090,7 @@ ${rCompareHTML()}
 ${tbl(['マップ上の状態','考えられる原因','現地で確認すること'],T.guide)}
 <p class="sub">${rEsc(T.note)}</p>
 <h3>${rEsc(T.zoneT)}</h3>
-${tbl(T.zoneC,rRows('r-zone'))}
+${tbl(T.zoneC,rRows('r-zone'))}${roi.regions.length?'<p class="sub">範囲A〜Cの行は、指定した範囲から自動で作成しています。判定はデータ全体の平均との比較で、標準偏差の半分以上の差を「高い・低い」としています。面積割合は、しきい値を基準にした値です。</p>':''}
 ${find?`<h3>所見</h3><p>${nl(find)}</p>`:''}
 <h2>7. 推奨アクション</h2>
 ${acts.length?'<ul>'+acts.map(a=>`<li>${rEsc(a)}</li>`).join('')+'</ul>':'<p class="muted">(未記入)</p>'}
@@ -1258,6 +1259,37 @@ $('r-auto').onclick=rAutoFind;
 function rGate(){const c=rCheck(true);rShowCheck(c,'レポートを出力','r-msg');if(!c.need.length&&!c.warn.length)$('r-msg').hidden=true;return!c.need.length}
 function rCompareHTML(){const T=roiTable();if(!T)return'';
  return`<h3>指定した範囲の比較(${rEsc(T.lab)})</h3><table class="num"><thead><tr><th></th>${T.C.map(c=>`<th style="color:${c.color}">${rEsc(c.name)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(([a,vs])=>`<tr><th style="text-align:left">${rEsc(a)}</th>${vs.map(v=>`<td>${rEsc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>${T.sum?`<p>${rEsc(T.sum)}</p>`:''}<p class="sub">範囲の位置は図1の色付きの線(A・B・C)です。範囲は元の解像度で計算しています。「その範囲の平均より低い・高い」はそれぞれの範囲の平均が基準です。</p>`}
+// ---- 区画別の評価:範囲A〜Cから自動で行を作る(手で書き換えた行は上書きしない)
+function thrFor(k){if(k===cur)return+$('thr').value;if(thrMem[k]!==undefined)return+thrMem[k];if(k==='GC')return 0.5;if(k==='DGCI'&&res.out.DGCI&&res.out.DGCI.st.n)return+res.out.DGCI.st.mean.toFixed(2);return 0}
+function rZoneAuto(){
+ const tb=$('r-zone').tBodies[0];if(!tb||!rTarget)return;
+ const keep=new Set();
+ for(const tr of[...tb.rows]){if(tr.dataset.roi){if(tr.dataset.edited&&roi.regions.some(r=>r.name===tr.dataset.roi))keep.add(tr.dataset.roi);else tr.remove()}}
+ if(!res||!roi.regions.length)return;
+ const T=RPT[rTarget],k=res.ks.includes(T.idx)?T.idx:cur,all=res.out[k].st,thr=thrFor(k),sd=all.sd||1e-9,hi=!!T.hi;
+ const gcAll=res.ks.includes('GC')?res.out.GC.st.mean:NaN;
+ const info=roi.regions.map(r=>{const s=r.res.st[k],D=r.data[k];let n=0,a=0;for(let i=0;i<D.length;i++){const v=D[i];if(v===v){n++;if(v>=thr)a++}}
+  const z=s.n?(s.mean-all.mean)/sd:0,gs=r.res.st.GC;
+  return{name:r.name,mean:s.mean,n:s.n,ab:n?a/n*100:NaN,z,lev:z>0.5?1:z<-0.5?-1:0,gc:gs&&gs.n?gs.mean*100:NaN}});
+ const order=[...info].filter(x=>x.n).sort((a,b)=>a.mean-b.mean).map(x=>x.name); // 指数が低い順
+ const m=x=>x.n?`${fx(x.mean)}(${k==='GC'?'緑被率':k})`:'—',pc=v=>v===v?v.toFixed(1):'—';
+ const rows=info.map(x=>{
+  const share=pc(hi?x.ab:100-x.ab);
+  switch(rTarget){
+   case'rice':return[`範囲${x.name}`,m(x),share,x.lev>0?'緑が多く残る(登熟が遅い可能性)':x.lev<0?'黄化が進んでいる':'全体と同程度',x.n?String(order.indexOf(x.name)+1):'—'];
+   case'turf':{const low=x.lev<0||(x.gc===x.gc&&gcAll===gcAll&&x.gc<gcAll*100-10);
+    const c=x.lev<0?'葉色が全体より薄い。病斑・土壌水分・踏圧を確認':x.lev>0?'葉色が全体より濃い。施肥の重なり・雑草を確認':'全体と同程度';
+    return[`範囲${x.name}`,'',m(x),pc(x.gc),'',c+(x.gc===x.gc&&gcAll===gcAll&&x.gc<gcAll*100-10?'。緑被率が全体より低く、はげ・傷みを確認':'')]}
+   case'wheat':return[`範囲${x.name}`,m(x),share,x.lev<0?'生育量が全体より少ない':x.lev>0?'生育量が全体より多い':'全体と同程度',x.lev<0?'追肥を多めに検討(品種の基準に従う)':x.lev>0?'追肥を控えめに検討(倒伏に注意)':'標準的な追肥を検討'];
+   case'corn':return[`範囲${x.name}`,m(x),share,x.lev<0?'葉色が全体より薄い':x.lev>0?'葉色が全体より濃い':'全体と同程度',x.lev<0?'葉色(SPAD値など)を確認し、窒素不足なら追肥を検討':x.lev>0?'施肥の重なり・雑草を確認':'経過観察'];
+   default:return[`範囲${x.name}`,m(x),share,x.lev<0?'生育量が全体より少ない':x.lev>0?'生育量が全体より多い':'全体と同程度',x.lev<0?'株立ち・湿害を確認':x.lev>0?'雑草の有無を確認':'経過観察'];
+  }});
+ // 範囲の行を表の先頭に(A→B→C)
+ let at=0;
+ info.forEach((x,i)=>{if(keep.has(x.name)){const tr=[...tb.rows].find(r=>r.dataset.roi===x.name);if(tr){tb.insertBefore(tr,tb.rows[at]||null);at++}return}
+  const tr=rAddRow('r-zone',rows[i]);tr.dataset.roi=x.name;tb.insertBefore(tr,tb.rows[at]||null);at++});
+}
+$('r-zone').addEventListener('input',e=>{const tr=e.target.closest('tr');if(tr&&tr.dataset.roi)tr.dataset.edited=1});
 function rMsg(m){$('r-msg').textContent=m;$('r-msg').hidden=!m}
 $('r-open').onclick=()=>{if(!rGate())return;const w=window.open('','_blank');if(!w){rMsg('ポップアップがブロックされました。ブラウザで許可するか、「HTMLで保存」を使ってください。');return}w.document.open();w.document.write(rBuild());w.document.close()};
 $('r-save').onclick=()=>{if(!rGate())return;const nm=(($('r-site').value.trim()||res.stem)+'_'+(rTarget==='rice'?'水稲':'芝')+'_レポート.html').replace(/[\\/:*?"<>|]/g,'_');saveLink(nm,new Blob([rBuild()],{type:'text/html'}))};
@@ -1377,7 +1409,7 @@ function roiUI(){
 function roiStart(){if(!res)return;if(!roi.mode&&!roiNext())return;roi.mode=!roi.mode;roi.pts=[];roi.cur=null;roiUI();roiDraw();if(!roi.mode)zInfo()}
 function roiHideD(){if(zD&&zD.roi){zD=null;cvd.hidden=true}roi.shown=null}
 // 範囲をすべて消す(silent:新しい計算のとき)
-function roiClear(silent){roi.pts=[];roi.regions=[];roi.act=null;roi.res=null;roi.cur=null;roiHideD();rScopeUI();$('roiRes').hidden=true;
+function roiClear(silent){roi.pts=[];roi.regions=[];roi.act=null;roi.res=null;roi.cur=null;roiHideD();rScopeUI();rZoneAuto();$('roiRes').hidden=true;
  if(!silent){roi.mode=false;roiUI();roiDraw();zInfo()}else{roi.mode=false;roiDraw()}}
 function roiRemove(name){const i=roi.regions.findIndex(r=>r.name===name);if(i<0)return;roi.regions.splice(i,1);if(roi.shown===name)roiHideD();rScopeUI();roiUI();roiShow();zInfo()}
 function roiClick(lx,ly){
@@ -1471,7 +1503,7 @@ function roiTable(){
  return{lab,C,rows,sum,anyPm,opa};
 }
 function roiShow(){
- roiDraw();
+ roiDraw();rZoneAuto();
  const box=$('roiRes'),T=roiTable();if(!T){box.hidden=true;return}
  box.replaceChildren();
  const h=document.createElement('h3');h.textContent=`指定した範囲の比較(${T.lab})`;box.append(h);
