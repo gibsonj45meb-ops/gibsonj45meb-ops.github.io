@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- RGB植生指数ツール ver 1.6.0 (2026-12-08) -->
+<!-- RGB植生指数ツール ver 1.7.0 (2026-12-08) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -134,7 +134,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
 <body>
 <header class="top">
  <h1>RGB植生指数ツール</h1>
- <p class="ver">ver 1.6.0 ・ 更新日 2026年12月8日</p>
+ <p class="ver">ver 1.7.0 ・ 更新日 2026年12月8日</p>
  <p>可視光オルソ画像(TIFF)から VARI・TGI・GEI・DGCI・緑被率 を計算し、水稲・芝・麦類・トウモロコシ・豆類向けの解析レポートも出力できます。画像は送信しない(広告の表示のみ通信する)。インストール不要・無料、PCのChrome/Edge向け。<a href="#guide" style="color:#f2c230">使い方と指数の解説</a></p>
 </header>
 
@@ -248,6 +248,10 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
     <p id="rptNow">計算後に、ここへ使用する結果が表示されます。</p>
     <p class="note">統計・しきい値・指数マップ・分布は、画面上の現在の値をそのまま使います。しきい値は「統計」欄で変更してください。</p>
 
+    <h3>前回との比較</h3>
+    <div class="row" style="margin:0"><button type="button" id="recSave">解析記録を保存</button><button type="button" id="recLoadBtn">前回の解析記録を読み込む</button><input type="file" id="recLoad" accept=".json,application/json" hidden><button type="button" id="recClr" hidden>前回の記録を外す</button></div>
+    <p class="note" id="recMsg" aria-live="polite">座標情報のある画像(RTKでの撮影を前提)で使えます。範囲A〜Cを指定して「解析記録を保存」しておくと、次回、同じ場所の画像を計算したあとに読み込むだけで、同じ範囲を当てはめて前回との差をレポートに入れます。</p>
+
     <h3>案件情報</h3>
     <div class="rgrid">
      <label>圃場名/コース名<input type="text" id="r-site"></label>
@@ -336,6 +340,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
    <li><b>計算する</b>:「計算する」を押すと、保存先のフォルダを選ぶ画面が開きます(Chrome/Edge)。計算しながら指数のGeoTIFFと統計JSONをそのフォルダへ直接書き込むため、1GB前後の画像でもメモリをほとんど使いません。</li>
    <li><b>結果を見る</b>:色分けされた指数マップ、統計(平均・中央値・パーセンタイル)、分布グラフが表示されます。マップ右上のボタンで指数を切り替えます。点線のボタンはまだ計算していない指数で、押すと追加で計算できます。マップはホイールで拡大、ドラッグで移動でき、「この範囲を元の解像度で」を押すと拡大した範囲を細かく計算し直します。「範囲Aを指定」を押してマップに3点以上の点を打つと、その範囲だけを拡大表示し、範囲内の平均指数、平均より低い・高い面積の割合、座標情報があれば面積(m²)を表示します。範囲はA・B・Cの3か所まで指定でき、平均指数などを並べて比較できます。</li>
    <li><b>しきい値で面積を見る</b>:「しきい値」に値を入れると、その値以上になる面積の割合が出ます。</li>
+   <li><b>前回と比べる</b>:座標情報のある画像(RTKでの撮影を推奨)では、範囲A〜Cを指定して「解析記録を保存」しておくと、次回同じ場所の画像を計算したあと「前回の解析記録を読み込む」だけで、同じ範囲を当てはめて前回との差を表示します。差は、単純な差と、各回のデータ全体の平均を基準にした差の2通りで出します。</li>
    <li><b>レポートを作る</b>:「水稲」か「芝」を選び、案件情報を入れて「レポートを表示・印刷」を押すと、A4のレポートが開きます。印刷画面で「PDFに保存」を選ぶとPDFになります。「画像から所見を自動作成」を押すと、マップから周囲と違うまとまりを探して所見の文章を作ります。</li>
   </ol>
   <p class="callout"><b>画像は送信しない(広告の表示のみ通信する)</b><br>読み込んだ画像の計算はすべてお使いのブラウザの中で行い、画像や計算結果をサーバーへ送ることはありません。このページが行う通信は、ページそのものの読み込みと広告の表示だけです。</p>
@@ -474,7 +479,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
   <details><summary>無料で使えますか?</summary><p>はい。広告の収益で運営しているため、無料でお使いいただけます。</p></details>
   <details><summary>スマートフォンで使えますか?</summary><p>大きな画像を扱うため、パソコンのChromeまたはEdgeでのご利用をおすすめします。スマートフォンでは小さな画像しか処理できないことがあります。</p></details>
   <details><summary>計算した結果をGISソフトで使えますか?</summary><p>はい。出力するGeoTIFFは32bit浮動小数で、入力画像の座標を引き継ぎます。QGISなどでそのまま開けます(nodataは−9999)。</p></details>
-  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 1.6.0)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
+  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 1.7.0)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
   <details><summary>計算結果は正しいと保証されますか?</summary><p>指数は計算式どおりに求めていますが、撮影条件で値が変わるため、生育状態や病害を診断するものではありません。判断の際は必ず現地で確認してください。</p></details>
  </section>
 </article>
@@ -782,7 +787,7 @@ async function run(opt){
  if(opt&&lastDir){try{if(await lastDir.requestPermission({mode:'readwrite'})==='granted')dir=lastDir}catch(e){}}
  if(!dir&&window.showDirectoryPicker){try{dir=await showDirectoryPicker({id:'vegidx',mode:'readwrite'})}catch(e){if(e&&e.name==='AbortError'){$('pmsg').textContent='保存先の選択を取り消しました。';return}dir=null}}
  if(dir)lastDir=dir;
- const keepRoi=opt?roi.regions.map(r=>({name:r.name,pts:r.pts})):[];
+ const keepRoi=opt?roi.regions.map(r=>({name:r.name,pts:r.pts,fp:r.fp})):[];
  const sfx=f>1?`_1-${f}`:'';
  const hdr=new Uint8Array(8);{const v=new DataView(hdr.buffer);v.setUint16(0,0x4949,true);v.setUint16(2,42,true);v.setUint32(4,8+dataB,true)}
  const out={};
@@ -813,7 +818,7 @@ async function run(opt){
   $('pmsg').textContent=`完了 ${res.secs.toFixed(0)}秒(${ow.toLocaleString()} × ${oh.toLocaleString()} px)`;
   showResult();
   if(opt&&opt.select&&res.ks.includes(opt.select))select(opt.select);
-  for(const k of keepRoi)await roiCompute(k.pts,k.name);
+  for(const k of keepRoi)await roiCompute(k.pts,k.name,k.fp);
   if(keepRoi.length){zv={z:1,tx:0,ty:0};zApply()}
  }catch(e){for(const o of Object.values(out))if(o.w)try{await o.w.abort()}catch(_){}
   $('pmsg').textContent=(e.message||String(e));$('pbar').style.width='0'}
@@ -990,7 +995,7 @@ function rGSD(g,f,isGeo){let p=null;if(g.ModelPixelScale)p=g.ModelPixelScale[0];
  if(!p||isGeo||p<1e-4)return '';return+(p*f*100).toFixed(2)}
 
 // 計算完了時に呼ばれる
-function rptOnResult(){rFound=null;
+function rptOnResult(){rFound=null;if(prevRec&&prevRec._src!==res.src){prevRec=null;recMsg('新しい画像を計算したため、前回の解析記録を外しました。比べる場合は読み込み直してください。')}
  const g=rd&&rd.geo||{},c=rd&&rd.hasGeo?rCRS(g):{s:'なし',geo:false};
  $('r-file').value=file.name;$('r-size').value=`${rd.W.toLocaleString()} × ${rd.H.toLocaleString()} px`+(res.f>1?`(出力 1/${res.f}: ${res.ow.toLocaleString()} × ${res.oh.toLocaleString()} px)`:'');
  $('r-crs').value=c.s;$('r-gsd').value=rd.hasGeo?rGSD(g,res.f,c.geo):'';
@@ -1258,7 +1263,7 @@ function rAutoFind(){
 $('r-auto').onclick=rAutoFind;
 function rGate(){const c=rCheck(true);rShowCheck(c,'レポートを出力','r-msg');if(!c.need.length&&!c.warn.length)$('r-msg').hidden=true;return!c.need.length}
 function rCompareHTML(){const T=roiTable();if(!T)return'';
- return`<h3>指定した範囲の比較(${rEsc(T.lab)})</h3><table class="num"><thead><tr><th></th>${T.C.map(c=>`<th style="color:${c.color}">${rEsc(c.name)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(([a,vs])=>`<tr><th style="text-align:left">${rEsc(a)}</th>${vs.map(v=>`<td>${rEsc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>${T.sum?`<p>${rEsc(T.sum)}</p>`:''}<p class="sub">範囲の位置は図1の色付きの線(A・B・C)です。範囲は元の解像度で計算しています。「その範囲の平均より低い・高い」はそれぞれの範囲の平均が基準です。</p>`}
+ return`<h3>指定した範囲の比較(${rEsc(T.lab)})</h3><table class="num"><thead><tr><th></th>${T.C.map(c=>`<th style="color:${c.color}">${rEsc(c.name)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(([a,vs])=>`<tr><th style="text-align:left">${rEsc(a)}</th>${vs.map(v=>`<td>${rEsc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>${T.sum?`<p>${rEsc(T.sum)}</p>`:''}${prevRec?`<p class="sub">前回:${rEsc(prevRec.shot||prevRec.saved.slice(0,10))}(${rEsc(prevRec.source)})。「全体平均基準」は、範囲の値から各回のデータ全体の平均を引いてから比べた差で、天気や光の違いによる画像全体のずれを除いた目安です。</p>`:''}<p class="sub">範囲の位置は図1の色付きの線(A・B・C)です。範囲は元の解像度で計算しています。「その範囲の平均より低い・高い」はそれぞれの範囲の平均が基準です。</p>`}
 // ---- 区画別の評価:範囲A〜Cから自動で行を作る(手で書き換えた行は上書きしない)
 function thrFor(k){if(k===cur)return+$('thr').value;if(thrMem[k]!==undefined)return+thrMem[k];if(k==='GC')return 0.5;if(k==='DGCI'&&res.out.DGCI&&res.out.DGCI.st.n)return+res.out.DGCI.st.mean.toFixed(2);return 0}
 function rZoneAuto(){
@@ -1279,7 +1284,7 @@ function rZoneAuto(){
    case'rice':return[`範囲${x.name}`,m(x),share,x.lev>0?'緑が多く残る(登熟が遅い可能性)':x.lev<0?'黄化が進んでいる':'全体と同程度',x.n?String(order.indexOf(x.name)+1):'—'];
    case'turf':{const low=x.lev<0||(x.gc===x.gc&&gcAll===gcAll&&x.gc<gcAll*100-10);
     const c=x.lev<0?'葉色が全体より薄い。病斑・土壌水分・踏圧を確認':x.lev>0?'葉色が全体より濃い。施肥の重なり・雑草を確認':'全体と同程度';
-    return[`範囲${x.name}`,'',m(x),pc(x.gc),'',c+(x.gc===x.gc&&gcAll===gcAll&&x.gc<gcAll*100-10?'。緑被率が全体より低く、はげ・傷みを確認':'')]}
+    return[`範囲${x.name}`,'',m(x),pc(x.gc),prevStr(x.name,k),c+(x.gc===x.gc&&gcAll===gcAll&&x.gc<gcAll*100-10?'。緑被率が全体より低く、はげ・傷みを確認':'')]}
    case'wheat':return[`範囲${x.name}`,m(x),share,x.lev<0?'生育量が全体より少ない':x.lev>0?'生育量が全体より多い':'全体と同程度',x.lev<0?'追肥を多めに検討(品種の基準に従う)':x.lev>0?'追肥を控えめに検討(倒伏に注意)':'標準的な追肥を検討'];
    case'corn':return[`範囲${x.name}`,m(x),share,x.lev<0?'葉色が全体より薄い':x.lev>0?'葉色が全体より濃い':'全体と同程度',x.lev<0?'葉色(SPAD値など)を確認し、窒素不足なら追肥を検討':x.lev>0?'施肥の重なり・雑草を確認':'経過観察'];
    default:return[`範囲${x.name}`,m(x),share,x.lev<0?'生育量が全体より少ない':x.lev>0?'生育量が全体より多い':'全体と同程度',x.lev<0?'株立ち・湿害を確認':x.lev>0?'雑草の有無を確認':'経過観察'];
@@ -1290,6 +1295,68 @@ function rZoneAuto(){
   const tr=rAddRow('r-zone',rows[i]);tr.dataset.roi=x.name;tb.insertBefore(tr,tb.rows[at]||null);at++});
 }
 $('r-zone').addEventListener('input',e=>{const tr=e.target.closest('tr');if(tr&&tr.dataset.roi)tr.dataset.edited=1});
+// ---- 解析記録の保存と、前回の解析記録の読み込み(座標ありの画像のみ)
+let prevRec=null;
+const REC_TYPE='RGB植生指数ツール 解析記録';
+function geoAff(){if(!rd||!rd.hasGeo)return null;const g=rd.geo;
+ if(g.ModelTransformation){const m=g.ModelTransformation;return{a:m[0],b:m[1],c:m[3],d:m[4],e:m[5],f:m[7]}}
+ if(g.ModelPixelScale&&g.ModelTiepoint){const q=g.ModelPixelScale,t=g.ModelTiepoint;return{a:q[0],b:0,c:t[3]-t[0]*q[0],d:0,e:-q[1],f:t[4]+t[1]*q[1]}}return null}
+function pvToMap(px,py,A){const k=res.f*res.step,sx=px*k,sy=py*k;return[A.a*sx+A.b*sy+A.c,A.d*sx+A.e*sy+A.f]}
+function mapToPv(X,Y,A){const k=res.f*res.step,det=A.a*A.e-A.b*A.d,dx=X-A.c,dy=Y-A.f;return[(A.e*dx-A.b*dy)/det/k,(-A.d*dx+A.a*dy)/det/k]}
+function recMsg(t,warn){const m=$('recMsg');m.textContent=t;m.classList.toggle('warn',!!warn);$('recClr').hidden=!prevRec}
+function recReady(){if(!res){recMsg('計算後に使えます。',true);return null}const A=geoAff();if(!A){recMsg('前回との比較は、座標情報のある画像でのみ使えます(RTKでの撮影を前提としています)。この画像には座標情報がありません。',true);return null}return A}
+function recSave(){
+ const A=recReady();if(!A)return;
+ const crs=rCRS(rd.geo).s,whole={};for(const k of res.ks){const s=res.out[k].st;whole[k]={mean:s.mean,sd:s.sd,n:s.n}}
+ const rec={type:REC_TYPE,toolVersion:TOOL_VER,saved:new Date().toISOString(),shot:$('r-shot').value.trim(),site:$('r-site').value.trim(),source:file.name,crs,
+  settings:{hunt:res.hunt,vr:res.vr,tr:res.tr,gr:res.gr,dr:res.dr,cp:res.cp},whole,
+  regions:roi.regions.map(r=>{const st={};for(const k of res.ks){const s=r.res.st[k];st[k]={mean:s.mean,n:s.n}}return{name:r.name,map:r.pts.map(p=>pvToMap(p[0],p[1],A)),areaM2:r.res.polyM2,stats:st}})};
+ const day=(rec.saved.slice(0,10)).replace(/-/g,'');
+ saveLink(`${res.stem}_解析記録_${day}.json`,new Blob([JSON.stringify(rec,null,1)],{type:'application/json'}));
+ recMsg(`解析記録を保存しました(範囲${rec.regions.length?rec.regions.map(r=>r.name).join('・'):'なし'}、指数 ${res.ks.map(k=>res.out[k].label).join('・')})。次回、同じ場所の画像を計算したあとに読み込んでください。`);
+}
+async function recLoad(fileObj){
+ const A=recReady();if(!A)return;
+ let rec;try{rec=JSON.parse(await fileObj.text())}catch(e){recMsg('解析記録ファイルを読み込めませんでした: '+e.message,true);return}
+ if(!rec||rec.type!==REC_TYPE){recMsg('このツールで保存した解析記録ファイルではありません。',true);return}
+ const crs=rCRS(rd.geo).s;
+ if(rec.crs!==crs){recMsg(`座標系が前回(${rec.crs})と今回(${crs})で違うため、比較できません。同じ座標系で書き出したオルソ画像を使ってください。`,true);return}
+ // 設定の違いを確認
+ const w=[],S=rec.settings||{},same=(a,b)=>JSON.stringify(a||null)===JSON.stringify(b||null);
+ if(S.hunt!==res.hunt&&rec.whole.TGI&&res.ks.includes('TGI'))w.push('TGIの式');
+ if(!same(S.vr,res.vr))w.push('VARIの値の範囲');if(!same(S.tr,res.tr))w.push('TGIの値の範囲');if(!same(S.gr,res.gr))w.push('GEIの値の範囲');if(!same(S.dr,res.dr))w.push('DGCIの値の範囲');
+ if(rec.whole.GC&&res.ks.includes('GC')&&!same(S.cp,res.cp))w.push('緑被率の判定条件');
+ const shared=res.ks.filter(k=>rec.whole[k]);
+ if(!shared.length){recMsg('前回と今回で共通して計算した指数がありません。前回と同じ指数にチェックを入れて計算してください。',true);return}
+ // 前回の範囲を今回の画像に当てはめる
+ const regs=(rec.regions||[]).map(r=>({name:r.name,pts:r.map.map(q=>mapToPv(q[0],q[1],A))}));
+ const out=[],use=[];
+ for(const r of regs){const inside=r.pts.filter(p=>p[0]>=0&&p[1]>=0&&p[0]<=res.pw&&p[1]<=res.ph).length;if(!inside)out.push(r.name);else use.push(r)}
+ if(roi.regions.length&&regs.length&&!confirm(`今の範囲(${roi.regions.map(r=>r.name).join('・')})を、前回の範囲で置き換えます。よろしいですか?`)){recMsg('読み込みを取り消しました。');return}
+ prevRec=rec;rec._src=res.src;
+ if(regs.length){roiClear(true);for(const r of use)await roiCompute(r.pts,r.name,true);zv={z:1,tx:0,ty:0};zApply()}
+ roiShow();rZoneAuto();
+ const when=rec.shot||rec.saved.slice(0,10);
+ recMsg(`前回の解析記録(${when}・${rec.source})を読み込みました。`+(use.length?`範囲${use.map(r=>r.name).join('・')}を同じ位置に当てはめ、前回との差を表示しています。`:'前回の記録に範囲がないため、データ全体だけを比べます。')
+  +(out.length?` 範囲${out.join('・')}は今回の画像の外にあるため、比べられません。`:'')
+  +(w.length?` 注意:${w.join('・')}が前回と違います。同じ設定で計算しないと、差が正しく出ません。`:'')
+  +` 共通の指数:${shared.map(k=>k==='GC'?'緑被率':k).join('・')}。`,!!(w.length||out.length));
+}
+function recClear(){prevRec=null;recMsg('前回の解析記録を外しました。');roiShow();rZoneAuto()}
+// 前回との差(単純な差と、全体平均を基準にした差)
+function prevDiff(name,k){
+ if(!prevRec||!res||prevRec._src!==res.src)return null;const pw=prevRec.whole[k];if(!pw)return null;
+ const now=name?roi.regions.find(r=>r.name===name):null,pr=name?(prevRec.regions||[]).find(r=>r.name===name):null;
+ if(name&&(!now||!now.fp||!pr||!pr.stats[k]||!now.res.st[k].n||!pr.stats[k].n))return null;
+ const nm=name?now.res.st[k].mean:res.out[k].st.mean,pm=name?pr.stats[k].mean:pw.mean;
+ return{prev:pm,d:nm-pm,rel:name?(nm-res.out[k].st.mean)-(pm-pw.mean):null};
+}
+function sgn(v,k){return k==='GC'?(v>=0?'+':'')+(v*100).toFixed(1)+'pt':(v>=0?'+':'')+fx(v)}
+function prevStr(name,k){const p=prevDiff(name,k);if(!p){const r=roi.regions.find(x=>x.name===name);return!prevRec?'':r&&!r.fp?'—(前回の範囲ではない)':'前回データなし'}return sgn(p.d,k)+(p.rel!==null?`(全体基準 ${sgn(p.rel,k)})`:'')}
+$('recSave').onclick=recSave;$('recLoadBtn').onclick=()=>$('recLoad').click();
+$('recLoad').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)recLoad(f)};
+$('recClr').onclick=recClear;
+const TOOL_VER='1.7.0';
 function rMsg(m){$('r-msg').textContent=m;$('r-msg').hidden=!m}
 $('r-open').onclick=()=>{if(!rGate())return;const w=window.open('','_blank');if(!w){rMsg('ポップアップがブロックされました。ブラウザで許可するか、「HTMLで保存」を使ってください。');return}w.document.open();w.document.write(rBuild());w.document.close()};
 $('r-save').onclick=()=>{if(!rGate())return;const nm=(($('r-site').value.trim()||res.stem)+'_'+(rTarget==='rice'?'水稲':'芝')+'_レポート.html').replace(/[\\/:*?"<>|]/g,'_');saveLink(nm,new Blob([rBuild()],{type:'text/html'}))};
@@ -1450,7 +1517,7 @@ async function rgnRead(sx0,sy0,sx1,sy1,msg){
  }
  return out;
 }
-async function roiCompute(pts,name){
+async function roiCompute(pts,name,fp){
  if(!rd||file.name!==res.src){zInfo('範囲の計算には元のTIFFが必要です。同じTIFFを読み込み直して計算してから、範囲を指定してください。');roiDraw();return}
  const k=res.f*res.step,S=pts.map(p=>[p[0]*k,p[1]*k]); // 元画像の座標
  const xs=S.map(p=>p[0]),ys=S.map(p=>p[1]);
@@ -1474,7 +1541,7 @@ async function roiCompute(pts,name){
    st[kk]={n:cnt,inside,mean:m,lo,hi};
    const dv=new Float32Array(a);for(let i=0;i<dv.length;i++)if(!mask[i])dv[i]=NaN;disp[kk]=dv}
   const rres={st,d:R.d,pm,pa,polyM2:pm?poly*pm.x*pm.y:null,npts:n,data:disp};
-  roi.regions.push({name,pts,res:rres,data:disp});roi.regions.sort((a,b)=>a.name.localeCompare(b.name));
+  roi.regions.push({name,pts,res:rres,data:disp,fp:!!fp});roi.regions.sort((a,b)=>a.name.localeCompare(b.name));
   rScopeUI();roiView(name);roiShow();zInfo();
  }catch(e){zInfo('範囲を計算できませんでした: '+(e.message||e));roiDraw()}
  finally{roi.busy=false;roiUI()}
@@ -1495,6 +1562,8 @@ function roiTable(){
   [`しきい値 ${t} 以上の割合`,C.map(c=>pc(c.thr))],
   ['その範囲の平均より低い面積の割合',C.map(c=>c.n?pc(c.lo/c.n*100):'—')],
   ['その範囲の平均より高い面積の割合',C.map(c=>c.n?pc(c.hi/c.n*100):'—')]];
+ if(prevRec&&prevRec.whole[cur]){const P=C.map(c=>prevDiff(c.name==='データ全体'?null:c.name.slice(2),cur));
+  rows.push(['前回の平均',P.map(p=>p?(cur==='GC'?(p.prev*100).toFixed(1)+' %':fx(p.prev)):'—')],['前回との差',P.map(p=>p?sgn(p.d,cur):'—')],['前回との差(全体平均基準)',P.map(p=>p&&p.rel!==null?sgn(p.rel,cur):'—')])}
  if(anyPm||opa)rows.push(['面積',C.map(c=>m2(c.area)+(c.approx?'(概算)':''))],['平均より低い面積',C.map(c=>m2(c.loA))],['平均より高い面積',C.map(c=>m2(c.hiA))]);
  rows.push(['有効画素数',C.map(c=>c.n.toLocaleString()+(c.d>1?`(1/${c.d})`:''))]);
  // 平均の大小
