@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- RGB植生指数ツール ver 1.9.0 (2026-12-09) -->
+<!-- RGB植生指数ツール ver 1.9.1 (2026-12-09) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -134,7 +134,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
 <body>
 <header class="top">
  <h1>RGB植生指数ツール</h1>
- <p class="ver">ver 1.9.0 ・ 更新日 2026年12月9日</p>
+ <p class="ver">ver 1.9.1 ・ 更新日 2026年12月9日</p>
  <p>可視光オルソ画像(TIFF)から VARI・TGI・GEI・DGCI・緑被率 を計算し、水稲・芝・麦類・トウモロコシ・豆類・キャベツ・ブロッコリー向けの解析レポートも出力できます。画像は送信しない(広告の表示のみ通信する)。インストール不要・無料、PCのChrome/Edge向け。<a href="#guide" style="color:#f2c230">使い方と指数の解説</a></p>
 </header>
 
@@ -244,6 +244,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
     <button type="button" data-rt="cabbage" aria-pressed="false">キャベツ</button>
     <button type="button" data-rt="broccoli" aria-pressed="false">ブロッコリー</button>
    </div>
+   <p class="note" style="margin:8px 0 0">タマネギ・長ネギは対象にしていません。葉が細い筒状で株を1本ずつ分けられないうえ、食べる部分(タマネギの球、長ネギの白い部分)が土の中や葉の下にあり、上からの写真では大きさを測れないためです。また葉が細いため、地上画素寸法が粗いと葉と土が混ざり、緑の量が実際より少なく出ます。ほ場の生育ムラを見るだけなら、マップと範囲A〜Cの比較で「緑被率」やGEIを確認できます(地上画素寸法1cm/px以下を推奨)。</p>
    <div id="rptBody" hidden>
     <h3>レポートに使う結果</h3>
     <div class="row" style="margin:0 0 8px"><label>指数 <select id="rIdx" style="width:auto"></select></label></div>
@@ -465,6 +466,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
   <ul>
    <li><b>葉が少ない時期</b>:土の色の影響を受けます。VARIは逆に、葉が茂りきると値が頭打ちになりやすい指数です。</li>
    <li><b>緑以外の色が多い時期や品種</b>:黄色い花が咲く時期、紫や斑入りの葉、紅葉・黄葉期などは、色の変化を生育の良し悪しと取り違えやすくなります。</li>
+   <li><b>タマネギ・長ネギ</b>:葉が細い筒状で株を1本ずつ分けられず、食べる部分(球や白い部分)が土の中や葉の下にあるため、株の数や大きさは上からの写真では測れません。ほ場の生育ムラは「緑被率」やGEIで見られますが、葉が細いので地上画素寸法1cm/px以下で撮影してください。このツールのレポートの対象には入れていません。</li>
    <li><b>すき間の多い作物</b>:果樹や畝間の広い野菜は、土や雑草が混ざります。「範囲を指定」で作物の部分に絞って見てください。</li>
    <li><b>数値の基準</b>:作物や品種ごとに実測との関係を作ってから判断に使うのが基本で、ほかの作物の基準をそのまま当てはめることはできません。</li>
   </ul>
@@ -494,7 +496,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
   <details><summary>無料で使えますか?</summary><p>はい。広告の収益で運営しているため、無料でお使いいただけます。</p></details>
   <details><summary>スマートフォンで使えますか?</summary><p>大きな画像を扱うため、パソコンのChromeまたはEdgeでのご利用をおすすめします。スマートフォンでは小さな画像しか処理できないことがあります。</p></details>
   <details><summary>計算した結果をGISソフトで使えますか?</summary><p>はい。出力するGeoTIFFは32bit浮動小数で、入力画像の座標を引き継ぎます。QGISなどでそのまま開けます(nodataは−9999)。</p></details>
-  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 1.9.0)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
+  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 1.9.1)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
   <details><summary>計算結果は正しいと保証されますか?</summary><p>指数は計算式どおりに求めていますが、撮影条件で値が変わるため、生育状態や病害を診断するものではありません。判断の際は必ず現地で確認してください。</p></details>
  </section>
 </article>
@@ -1400,7 +1402,7 @@ function prevStr(name,k){const p=prevDiff(name,k);if(!p){const r=roi.regions.fin
 $('recSave').onclick=recSave;$('recLoadBtn').onclick=()=>$('recLoad').click();
 $('recLoad').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)recLoad(f)};
 $('recClr').onclick=recClear;
-const TOOL_VER='1.9.0';
+const TOOL_VER='1.9.1';
 // ---- キャベツ:株の検出(個数・直径)
 // GEIなどの指数を大津の方法で「葉」と「土」に分け、つながった葉のまとまりを1株として数える
 let plantRes=null;
