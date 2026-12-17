@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- RGB植生指数ツール ver 1.11.0 (2026-12-17) -->
+<!-- RGB植生指数ツール ver 1.13.0 (2026-12-18) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -139,12 +139,13 @@ details.onion{margin:6px 0 0;font-size:13px;color:var(--mute)}details.onion summ
 .foot{max-width:860px;margin:0 auto;padding:12px max(4vw,16px) 40px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 @media(max-width:600px){.toc ol{columns:1}.doc section{padding:14px 16px}}
 .top .ver{margin:4px 0 0;font-size:13px;opacity:.8;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#plantRes table{width:100%;table-layout:fixed}#plantRes th{width:13em;text-align:left;vertical-align:top;white-space:normal}#plantRes td{white-space:normal;overflow-wrap:anywhere;text-align:left}
 </style>
 </head>
 <body>
 <header class="top">
  <h1>RGB植生指数ツール</h1>
- <p class="ver">ver 1.11.0 ・ 更新日 2026年12月17日</p>
+ <p class="ver">ver 1.13.0 ・ 更新日 2026年12月18日</p>
  <p>可視光オルソ画像(TIFF)から VARI・TGI・GEI・DGCI・緑被率 を計算し、水稲・芝・麦類・トウモロコシ・豆類・キャベツ・ブロッコリー向けの解析レポートも出力できます。画像は送信しない(広告の表示のみ通信する)。インストール不要・無料、PCのChrome/Edge向け。<a href="help.html" style="color:#f2c230">使い方・用語の解説</a></p>
 </header>
 
@@ -305,11 +306,17 @@ details.onion{margin:6px 0 0;font-size:13px;color:var(--mute)}details.onion summ
 
     <div id="plantSec" hidden>
     <h3 id="plantH">株の検出(キャベツ)</h3>
-    <p class="note">解析すると自動で検出します。元の画像の色と明るさで葉を判定し、葉の広がりの中心を株の中心として、元の解像度で株を数えます。対象は、下の「所見の対象」で選んだもの(データ全体/範囲A〜C)です。畦や草地を含めずに数えたいときは、範囲で畑を囲んでください。</p>
+    <p class="note">解析すると自動で検出します。元の画像の色と明るさで葉を判定し、元の解像度で株を数えます。キャベツは結球の位置を株の中心とし、上から見える結球の直径も測ります。対象は、下の「所見の対象」で選んだもの(データ全体/範囲A〜C)です。畦や草地を含めずに数えたいときは、範囲で畑を囲んでください。</p>
     <div class="rgrid" hidden><label>葉とみなす明るさの下限(0〜1、空欄で自動)<input type="number" step="0.01" min="0" max="1" id="plantThr"></label><label>最小の株径(cm)<input type="number" id="plantMin" value="10" step="1" min="1"></label></div>
     <div class="row"><button type="button" id="plantRun">株を検出し直す</button><button type="button" id="plantStopBtn" hidden>中止</button></div>
     <p class="note" id="plantMsg" aria-live="polite"></p>
     <div id="plantRes" hidden></div>
+    <div id="khCal" hidden>
+     <p style="margin:12px 0 4px"><b>結球の直径の補正(実測との比)</b></p>
+     <p class="note" style="margin:0 0 6px">畑の中から偏りなく選んだ数株(5株以上を推奨)の結球の直径を実測して入力すると、実測の平均と画像の平均の比(補正係数)で、画像の値を実際の結球の大きさに換算します。結球は真上から見て、いちばん幅の広い所を測ってください。範囲を指定して検出した場合は、その範囲の中の株を測ってください。</p>
+     <div class="rgrid"><label>実測した結球の直径(cm、カンマか空白で区切る)<input type="text" id="khMeas" inputmode="decimal" placeholder="例: 18.5, 20, 19.2, 21, 17.8"></label><label>補正係数(実測がない場合に直接入力)<input type="number" step="0.01" min="0.5" max="3" id="khFac"></label><label>収穫目安の結球径(cm、任意)<input type="number" step="0.5" min="1" id="khTarget"></label></div>
+     <p class="note" id="khCalMsg"></p>
+    </div>
     <p class="note" id="plantGsd">必要な地上画素寸法の目安:株数・平均直径は1〜2cm/px以下、最大・最小の株の比較は1cm/px以下、結球の直径は0.5cm/px以下。</p>
     </div>
 
@@ -885,7 +892,7 @@ function rGSD(g,f,isGeo){let p=null;if(g.ModelPixelScale)p=g.ModelPixelScale[0];
  if(!p||isGeo||p<1e-4)return '';return+(p*f*100).toFixed(2)}
 
 // 計算完了時に呼ばれる
-function rptOnResult(){rFound=null;plantRes=null;$('plantRes').hidden=true;if(prevRec&&prevRec._src!==res.src){prevRec=null;recMsg('新しい画像を計算したため、前回の解析記録を外しました。比べる場合は読み込み直してください。')}
+function rptOnResult(){rFound=null;plantRes=null;$('plantRes').hidden=true;$('khCal').hidden=true;if(prevRec&&prevRec._src!==res.src){prevRec=null;recMsg('新しい画像を計算したため、前回の解析記録を外しました。比べる場合は読み込み直してください。')}
  const g=rd&&rd.geo||{},c=rd&&rd.hasGeo?rCRS(g):{s:'なし',geo:false};
  $('r-file').value=file.name;$('r-size').value=`${rd.W.toLocaleString()} × ${rd.H.toLocaleString()} px`+(res.f>1?`(出力 1/${res.f}: ${res.ow.toLocaleString()} × ${res.oh.toLocaleString()} px)`:'');
  $('r-crs').value=c.s;$('r-gsd').value=rd.hasGeo?rGSD(g,res.f,c.geo):'';
@@ -906,6 +913,17 @@ function rptNow(){
  const d=rData();
  $('rptNow').textContent=d.st.n?`${d.o.label}:平均 ${fx(d.st.mean)}、しきい値 ${d.thr} 以上 ${d.ab.toFixed(1)}%${d.aAb?`(約${d.aAb})`:''}`:`${d.o.label}:有効な画素がありません`;
 }
+// 結球の大きさマップ(収穫の目安):画像を灰色にし、5m四方ごとの結球の平均直径を色で重ねる
+function rKhURL(){const p=plantRes;if(!p||!p.kh)return null;const cv=$('cv');if(cv.hidden||!cv.width)return null;const k=Math.min(1,2400/Math.max(cv.width,cv.height));
+ const c=document.createElement('canvas');c.width=Math.round(cv.width*k);c.height=Math.round(cv.height*k);const x=c.getContext('2d');x.filter='grayscale(1) opacity(.45)';x.drawImage(cv,0,0,c.width,c.height);x.filter='none';
+ const kk=res.f*res.step,cell=500/(p.pixcm*kk),G=new Map();
+ const f=kf(p.kh);for(const m of p.kh.marks){const key=Math.floor(m.x/cell)+','+Math.floor(m.y/cell),g=G.get(key)||[0,0];g[0]+=m.d*f;g[1]++;G.set(key,g)}
+ const ms=[...G.values()].filter(g=>g[1]>=3).map(g=>g[0]/g[1]).sort((a,b)=>a-b);if(!ms.length)return null;
+ const lo=ms[Math.floor(ms.length*.05)],hi=ms[Math.min(ms.length-1,Math.floor(ms.length*.95))],step=(hi-lo)/5||1,cls=v=>Math.max(0,Math.min(4,Math.floor((v-lo)/step)));
+ for(const[key,g]of G){if(g[1]<3)continue;const[i,j]=key.split(',').map(Number);x.fillStyle=KHC[cls(g[0]/g[1])];x.globalAlpha=.9;x.fillRect(i*cell*k,j*cell*k,Math.ceil(cell*k),Math.ceil(cell*k))}
+ x.globalAlpha=1;
+ for(const r of roi.regions){x.beginPath();r.pts.forEach((q,i)=>x[i?'lineTo':'moveTo'](q[0]*k,q[1]*k));x.closePath();x.lineWidth=Math.max(3,Math.round(c.width/500));x.strokeStyle=ROI_COL[r.name];x.stroke()}
+ return{url:c.toDataURL('image/png'),edges:[0,1,2,3,4,5].map(i=>lo+i*step)}}
 // 指数マップを長辺2400px以内のPNGに
 function rMapURL(){const cv=$('cv');if(cv.hidden||!cv.width)return'';const k=Math.min(1,2400/Math.max(cv.width,cv.height));
  const c=document.createElement('canvas');c.width=Math.round(cv.width*k);c.height=Math.round(cv.height*k);const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(cv,0,0,c.width,c.height);
@@ -914,7 +932,7 @@ function rMapURL(){const cv=$('cv');if(cv.hidden||!cv.width)return'';const k=Mat
  if(rFound&&rFound.poly&&rFound.poly.length>2){x.beginPath();rFound.poly.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*k,p[1]*k));x.closePath();x.lineWidth=Math.max(3,Math.round(c.width/500));x.strokeStyle='#f2c230';x.setLineDash([12,6]);x.stroke();x.setLineDash([]);x.lineWidth=1}
  if(rFound&&rFound.k===cur){const r=Math.max(12,Math.round(Math.max(c.width,c.height)/60));x.font=`bold ${Math.round(r*1.1)}px sans-serif`;x.textAlign='center';x.textBaseline='middle';
   for(const m of rFound.marks){const px=m.x*k,py=m.y*k;x.beginPath();x.arc(px,py,r,0,7);x.fillStyle='rgba(255,255,255,.9)';x.fill();x.lineWidth=Math.max(2,r/6);x.strokeStyle='#1e4d2f';x.stroke();x.fillStyle='#1e4d2f';x.fillText(String(m.no),px,py+1)}}
- if(plantRes&&plantRes.k===cur)for(const m of[...plantRes.marks,...(plantRes.head?plantRes.head.marks:[])]){if(!PLM[m.t])continue;const px=m.x*k,py=m.y*k,r=Math.max(10,m.r*k);x.beginPath();x.arc(px,py,r,0,7);x.lineWidth=Math.max(3,Math.round(c.width/400));x.strokeStyle=PLM[m.t][0];x.stroke();x.font=`bold ${Math.max(14,Math.round(c.width/70))}px sans-serif`;x.textAlign='center';x.textBaseline='bottom';x.lineWidth=4;x.strokeStyle='#fff';x.strokeText(PLM[m.t][1],px,py-r-4);x.fillStyle=PLM[m.t][0];x.fillText(PLM[m.t][1],px,py-r-4)}
+ if(plantRes&&plantRes.k===cur)for(const m of plantMarks(plantRes)){if(m.t.startsWith('kh'))continue;if(!PLM[m.t])continue;const px=m.x*k,py=m.y*k,r=Math.max(10,m.r*k);x.beginPath();x.arc(px,py,r,0,7);x.lineWidth=Math.max(3,Math.round(c.width/400));x.strokeStyle=PLM[m.t][0];x.stroke();x.font=`bold ${Math.max(14,Math.round(c.width/70))}px sans-serif`;x.textAlign='center';x.textBaseline='bottom';x.lineWidth=4;x.strokeStyle='#fff';x.strokeText(PLM[m.t][1],px,py-r-4);x.fillStyle=PLM[m.t][0];x.fillText(PLM[m.t][1],px,py-r-4)}
  return c.toDataURL('image/png')}
 function rHistURL(){const s=$('hist');if(!s.innerHTML)return'';const w=s.clientWidth,h=s.clientHeight;
  const x=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="color:#333;font-family:sans-serif">${s.innerHTML.replace(/currentColor/g,'#333')}</svg>`;
@@ -947,7 +965,7 @@ th{background:#f1f5f1;font-weight:600}
 .formula{font-family:"Cambria Math","Times New Roman",serif;font-size:12pt;background:#fafafa;border:1px solid #eee;padding:2mm 4mm;display:inline-block}
 figure{margin:3mm 0;text-align:center;break-inside:avoid}
 figure img{max-width:100%;max-height:150mm;border:1px solid #ccc}
-figcaption{font-size:9.5pt;color:#555}
+.klg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:11px;margin:4px 0}.klg i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-2px;border:1px solid #999}figcaption{font-size:9.5pt;color:#555}
 .lg{display:flex;align-items:center;gap:2mm;justify-content:center;font-size:9.5pt;margin-top:1mm}
 .lg i{display:inline-block;width:60mm;height:3mm;background:linear-gradient(90deg,#a50026,#d73027,#f46d43,#fdae61,#fee08b,#ffffbf,#d9ef8b,#a6d96a,#66bd63,#1a9850,#006837)}
 .muted{color:#888}
@@ -987,7 +1005,7 @@ ${tbl(['マップ上の状態','考えられる原因','現地で確認するこ
 <p class="sub">${rEsc(T.note)}</p>
 <h3>${rEsc(T.zoneT)}</h3>
 ${tbl(T.zoneC,rRows('r-zone'))}${roi.regions.length?'<p class="sub">範囲A〜Cの行は、指定した範囲から自動で作成しています。判定はデータ全体の平均との比較で、標準偏差の半分以上の差を「高い・低い」としています。面積割合は、しきい値を基準にした値です。</p>':''}
-${(rTarget==='cabbage'||rTarget==='broccoli')&&plantRes?`<h3>${rTarget==='broccoli'?'株と花蕾の検出結果':'株の検出結果'}</h3>${tbl(['項目','結果'],plantRows(plantRes))}<p class="sub">${rEsc(gsdNote(plantRes))} 直径は、上から見た葉の面積を同じ面積の円に置き換えた値(外葉を含む株の広がり)です。隣の株と葉が接している場合は、葉の広がりの中心を株の中心とみなし、葉を近い方の株に分けて面積を出しています。図1の赤い円が最大の株、青い円が最小の株です。${plantRes.head&&plantRes.head.n?'紫の円が最大の花蕾、緑の円が最小の花蕾です。花蕾の直径は、株の中心付近にある葉より暗い部分の面積から換算した簡易的な推定値です。':''}</p>`:''}
+${(rTarget==='cabbage'||rTarget==='broccoli')&&plantRes?`<h3>${rTarget==='broccoli'?'株と花蕾の検出結果':'株の検出結果'}</h3>${tbl(['項目','結果'],plantRows(plantRes))}<p class="sub">${rEsc(gsdNote(plantRes))} 直径は、上から見た葉の面積を同じ面積の円に置き換えた値(外葉を含む株の広がり)です。株の中心は、キャベツでは結球の位置(結球が見えない株とブロッコリーでは葉の広がりの中心)とし、隣の株と葉が接している部分は近い方の株に分けて面積を出しています。図1の赤い円が最大の株、青い円が最小の株です。${plantRes.head&&plantRes.head.n?'紫の円が最大の花蕾、緑の円が最小の花蕾です。花蕾の直径は、株の中心付近にある葉より暗い部分の面積から換算した簡易的な推定値です。':''}${plantRes.kh?rEsc(khNote(plantRes.kh)):''}</p>${(()=>{const q=rKhURL();return q?`<figure><img src="${q.url}" alt="結球の大きさマップ"><div class="klg">${KHC.map((c,i)=>`<span><i style="background:${c}"></i>${q.edges[i].toFixed(1)}〜${q.edges[i+1].toFixed(1)}cm</span>`).join('')}</div><figcaption>図 結球の大きさ(${plantRes.kh.cal?'補正後の推定の結球径':'上から見える結球の直径'}の5m四方ごとの平均。結球を3株以上測れた区画のみ。赤い区画ほど結球が大きく、収穫が近い目安)</figcaption></figure>`:''})()}`:''}
 ${find?`<h3>所見</h3><p>${nl(find)}</p>`:''}
 <h2>7. 推奨アクション</h2>
 ${acts.length?'<ul>'+acts.map(a=>`<li>${rEsc(a)}</li>`).join('')+'</ul>':'<p class="muted">(未記入)</p>'}
@@ -1137,6 +1155,7 @@ function rAutoFind(){
  else L.push(`${around}指数が${rice?'高い':'低い'}まとまりは見つかりませんでした。`);
  if(sub.length){const b=sub[0];L.push(`反対に${around}${rice?'低い':'高い'}まとまりが${sub.length}か所あり、最も大きいのは${desc(b)}です。${cause(b,false)}の可能性があります。`)}
  if((rTarget==='cabbage'||rTarget==='broccoli')&&plantRes)L.push(`株の検出(${plantRes.scope})では${plantRes.count}株を数え、平均直径は${plantRes.mean.toFixed(1)}cm${plantRes.max&&plantRes.min?`(最大${plantRes.max.d.toFixed(1)}cm・最小${plantRes.min.d.toFixed(1)}cm)`:''}でした(実効の地上画素寸法 ${plantRes.pixcm.toFixed(2)}cm/px)。`);
+ if(rTarget==='cabbage'&&plantRes&&plantRes.kh){const h=plantRes.kh,f=kf(h),c=h.cells.filter(g=>g.m===g.m).sort((a,b)=>b.m-a.m),nt=h.target?h.marks.filter(m=>m.d*f>=h.target).length:0;L.push(`結球の${h.cal?'直径(実測による補正後の推定)':'上から見える部分の直径'}は、測れた${h.n}株で平均${(h.mean*f).toFixed(1)}cm(中央値${(h.p50*f).toFixed(1)}cm、大きい方から1割の株は${(h.p90*f).toFixed(1)}cm以上)でした。`+(h.target?`収穫目安の${h.target}cm以上の株は、測れた株の${(nt/h.n*100).toFixed(0)}%です。`:'')+(c.length>=2&&(c[0].m-c[c.length-1].m)*f>=1?`場所では${c[0].n}側が大きく(平均${(c[0].m*f).toFixed(1)}cm)、${c[c.length-1].n}側が小さい(平均${(c[c.length-1].m*f).toFixed(1)}cm)ため、${c[0].n}側から収穫が適期に近づくと考えられます。`:'場所による結球の大きさの差は小さく、ほぼそろっています。'))}
  if(rTarget==='broccoli'&&plantRes&&plantRes.head)L.push(plantRes.head.n?`花蕾は${plantRes.head.n}株で検出し、平均直径は${plantRes.head.mean.toFixed(1)}cm(最大${plantRes.head.max.toFixed(1)}cm・最小${plantRes.head.min.toFixed(1)}cm)でした。`:'花蕾は検出できませんでした。花蕾が未発達か、葉との明るさの差が小さい可能性があります。');
  L.push('以上は指数マップから自動で抽出した候補です。番号の場所を元のオルソ画像と現地で確認してください。');
  // 要確認エリア表と地図の番号
@@ -1205,7 +1224,7 @@ function recSave(){
  const crs=rCRS(rd.geo).s,whole={};for(const k of res.ks){const s=res.out[k].st;whole[k]={mean:s.mean,sd:s.sd,n:s.n}}
  const rec={type:REC_TYPE,toolVersion:TOOL_VER,saved:new Date().toISOString(),shot:$('r-shot').value.trim(),site:$('r-site').value.trim(),source:file.name,crs,
   settings:{hunt:res.hunt,vr:res.vr,tr:res.tr,gr:res.gr,dr:res.dr,cp:res.cp},whole,
-  regions:roi.regions.map(r=>{const st={};for(const k of res.ks){const s=r.res.st[k];st[k]={mean:s.mean,n:s.n}}return{name:r.name,map:r.pts.map(p=>pvToMap(p[0],p[1],A)),areaM2:r.res.polyM2,stats:st}})};
+  khCal:plantRes&&plantRes.kh&&plantRes.kh.cal?{f:plantRes.kh.cal.f,src:plantRes.kh.cal.src}:undefined,regions:roi.regions.map(r=>{const st={};for(const k of res.ks){const s=r.res.st[k];st[k]={mean:s.mean,n:s.n}}return{name:r.name,map:r.pts.map(p=>pvToMap(p[0],p[1],A)),areaM2:r.res.polyM2,stats:st}})};
  const day=(rec.saved.slice(0,10)).replace(/-/g,'');
  saveLink(`${res.stem}_解析記録_${day}.json`,new Blob([JSON.stringify(rec,null,1)],{type:'application/json'}));
  recMsg(`解析記録を保存しました(範囲${rec.regions.length?rec.regions.map(r=>r.name).join('・'):'なし'}、指数 ${res.ks.map(k=>res.out[k].label).join('・')})。次回、同じ場所の画像を計算したあとに読み込んでください。`);
@@ -1229,13 +1248,14 @@ async function recLoad(fileObj){
  for(const r of regs){const inside=r.pts.filter(p=>p[0]>=0&&p[1]>=0&&p[0]<=res.pw&&p[1]<=res.ph).length;if(!inside)out.push(r.name);else use.push(r)}
  if(roi.regions.length&&regs.length&&!confirm(`今の範囲(${roi.regions.map(r=>r.name).join('・')})を、前回の範囲で置き換えます。よろしいですか?`)){recMsg('読み込みを取り消しました。');return}
  prevRec=rec;rec._src=res.src;
+ const kc=rec.khCal&&rec.khCal.f>0&&!$('khMeas').value.trim()&&!$('khFac').value?rec.khCal.f:0;if(kc){$('khFac').value=kc.toFixed(2);$('khFac').dataset.src=`前回の解析記録(${rec.shot||rec.saved.slice(0,10)})の値`;if(plantRes&&plantRes.kh)plantShow()}
  if(regs.length){roiClear(true);for(const r of use)await roiCompute(r.pts,r.name,true);zv={z:1,tx:0,ty:0};zApply()}
  roiShow();rZoneAuto();
  const when=rec.shot||rec.saved.slice(0,10);
  recMsg(`前回の解析記録(${when}・${rec.source})を読み込みました。`+(use.length?`範囲${use.map(r=>r.name).join('・')}を同じ位置に当てはめ、前回との差を表示しています。`:'前回の記録に範囲がないため、データ全体だけを比べます。')
   +(out.length?` 範囲${out.join('・')}は今回の画像の外にあるため、比べられません。`:'')
   +(w.length?` 注意:${w.join('・')}が前回と違います。同じ設定で計算しないと、差が正しく出ません。`:'')
-  +` 共通の指数:${shared.map(k=>k==='GC'?'緑被率':k).join('・')}。`,!!(w.length||out.length));
+  +` 共通の指数:${shared.map(k=>k==='GC'?'緑被率':k).join('・')}。`+(kc?` 前回の結球の補正係数 ${kc.toFixed(2)} を入れました。生育が進むと見え方が変わるため、今回も実測するとより正確です。`:''),!!(w.length||out.length));
 }
 function recClear(){prevRec=null;recMsg('前回の解析記録を外しました。');roiShow();rZoneAuto()}
 // 前回との差(単純な差と、全体平均を基準にした差)
@@ -1251,7 +1271,7 @@ function prevStr(name,k){const p=prevDiff(name,k);if(!p){const r=roi.regions.fin
 $('recSave').onclick=recSave;$('recLoadBtn').onclick=()=>$('recLoad').click();
 $('recLoad').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)recLoad(f)};
 $('recClr').onclick=recClear;
-const TOOL_VER='1.11.0';
+const TOOL_VER='1.13.0';
 // ---- キャベツ・ブロッコリー:株の検出(個数・直径)
 let plantRes=null;
 function otsu(a){
@@ -1283,27 +1303,50 @@ function gsdNote(p){
  const lv=g<=0.5?'結球の直径まで含め、最大・最小を比べられる細かさです。':g<=1?'株数・平均直径・最大・最小(株の広がり)を出せる細かさです。結球の直径を測るには0.5cm以下が必要です。':g<=2?'株数と平均直径の目安には使えますが、最大・最小は誤差が大きくなります(1cm以下を推奨)。':'粗いため、株どうしが分かれにくく、株数も過小になりやすい細かさです(2cm以下、できれば1cm以下を推奨)。';
  return`実効の地上画素寸法 ${g.toFixed(2)} cm/px:${lv}`;
 }
+const kf=h=>h&&h.cal?h.cal.f:1;
+// 補正係数と収穫目安を、入力欄から結果に当てはめる
+function khApply(h){
+ const ms=$('khMeas').value.split(/[\s,、，]+/).map(Number).filter(v=>v>0&&v<100);let f=0,src='';
+ if(ms.length){const mm=ms.reduce((a,b)=>a+b,0)/ms.length;f=mm/h.mean;src=`実測 ${ms.length}株の平均 ${mm.toFixed(1)}cm ÷ 画像の平均 ${h.mean.toFixed(1)}cm`}
+ else{const v=+$('khFac').value;if(v>0){f=v;src=$('khFac').dataset.src||'直接入力'}}
+ h.cal=f?{f,src,n:ms.length}:null;const t=+$('khTarget').value;h.target=t>0?t:null;
+ $('khCalMsg').textContent=h.cal?`補正係数 ${f.toFixed(2)}(${src})。表・マップ・レポート・所見の結球の直径は、補正後の推定値です。`+(ms.length&&ms.length<5?' 実測が少ないため、5株以上を推奨します。':'')+(ms.length&&$('khFac').value?' 実測値があるため、直接入力した補正係数は使っていません。':''):'実測値か補正係数を入れると、補正後の推定値を表示します。';
+}
+for(const id of['khMeas','khFac','khTarget'])$(id).addEventListener('input',()=>{if(id==='khFac')delete $('khFac').dataset.src;if(plantRes&&plantRes.kh)plantShow()});
+function khNote(h){return(h.cal?`結球の直径は、上から見える結球の頭(明るい黄緑の円)の直径に、実測との比(補正係数 ${h.cal.f.toFixed(2)})を掛けた推定値です。`:'結球の直径は、上から見える結球の頭(明るい黄緑の円)の直径です。外側の葉に隠れた部分は含まないため、実際の結球の直径より小さく出ます。数株を実測して「結球の直径の補正」に入れると、実際の大きさに換算できます。')+'同じ畑の中で大きさを比べたり、前回からの伸びを見たりする目安に使ってください。結球の輪郭がはっきり写った株だけを測っています。'}
+function khRows(h){const f=kf(h),c=v=>(v*f).toFixed(1)+' cm',ds=h.marks.map(m=>m.d*f),bins={};for(const d of ds){const b=Math.floor(d/2)*2;bins[b]=(bins[b]||0)+1}const b=Object.keys(bins).map(Number).sort((a,b)=>a-b);
+ const lab=h.cal?'結球の直径(補正後の推定)':'結球の直径(上から見える部分)';
+ return[['結球を測れた株',`${h.n.toLocaleString()} 株(結球を見つけた${h.of.toLocaleString()}株のうち ${(h.n/h.of*100).toFixed(0)}%)`],[lab,`平均 ${c(h.mean)}(標準偏差 ${(h.sd*f).toFixed(1)} cm)`]]
+  .concat(h.cal?[['補正',`補正係数 ${h.cal.f.toFixed(2)}(${h.cal.src})。補正前の平均 ${h.mean.toFixed(1)} cm`]]:[])
+  .concat([[lab.replace('結球の直径','結球の直径の分布'),`小さい方から10%: ${c(h.p10)} / 25%: ${c(h.p25)} / 中央値: ${c(h.p50)} / 75%: ${c(h.p75)} / 90%: ${c(h.p90)}`],
+  ['大きさ別の株数',b.map(k=>`${k}〜${k+2}cm: ${bins[k].toLocaleString()}株`).join('、')],['最大の結球',c(h.max.d)],['最小の結球',c(h.min.d)]])
+  .concat(h.target?[[`収穫目安(${h.target}cm)以上の株`,(()=>{const n=ds.filter(d=>d>=h.target).length;return`${n.toLocaleString()} 株(測れた株の ${(n/ds.length*100).toFixed(0)}%)`+(h.cal?'':'。補正前の値で比べています')})()]]:[])
+  .concat(h.cells.length>=2?[['場所ごとの平均(対象を3×3に分割)',h.cells.map(g=>`${g.n} ${(g.m*f).toFixed(1)}cm`).join('、')]]:[])}
 function plantRows(p){
  const c=v=>v===v?v.toFixed(1)+' cm':'—';
- return[['対象',p.scope],['葉の判定',`緑〜青緑の色で、明るさ ${p.vt.toFixed(2)} 以上の画素を葉とする(${p.auto?'自動':'手入力'})`],['実効の地上画素寸法',p.pixcm.toFixed(2)+' cm/px'],
+ return[['対象',p.scope],['葉の判定',`緑〜青緑の色で、明るさ ${p.vt.toFixed(2)} 以上の画素を葉とする(${p.auto?'自動':'手入力'})`],['実効の地上画素寸法',p.pixcm.toFixed(2)+' cm/px'],...(p.heads?[['株の中心の見つけ方',p.nohead?`結球の位置(${p.heads.toLocaleString()} 株)`:`結球の位置 ${p.heads.toLocaleString()} 株、葉の広がりの中心 ${(p.count-p.heads).toLocaleString()} 株`]]:[]),
   ['株数',`${p.count.toLocaleString()} 株`+(p.per10a===p.per10a?`(10aあたり約 ${Math.round(p.per10a).toLocaleString()} 株)`:'')],
   ['平均直径',c(p.mean)+(p.singles?`(${p.singles.toLocaleString()}株で集計、標準偏差 ${p.sd.toFixed(1)} cm)`:'')],
   ['最大の株',p.max?c(p.max.d):'—'],['最小の株',p.min?c(p.min.d):'—'],
-  ['端で切れた株',p.edges?`${p.edges.toLocaleString()} 株(数には含め、直径の集計から除外)`:'なし'],['除外した小さな緑',p.small?`${p.small.toLocaleString()} か所(雑草などとみなし、数に含めない)`:'なし']].concat(!p.head?[]:p.head.n?[['花蕾を検出した株',`${p.head.n.toLocaleString()} 株(直径を集計した${p.head.of.toLocaleString()}株のうち ${(p.head.n/p.head.of*100).toFixed(0)}%)`],['花蕾の平均直径',c(p.head.mean)+`(標準偏差 ${p.head.sd.toFixed(1)} cm)`],['最大の花蕾',c(p.head.max)],['最小の花蕾',c(p.head.min)]]:[['花蕾','検出できませんでした(未発達、または葉との明るさの差が小さい)']]);
+  ...(p.kh?khRows(p.kh):[]),['端で切れた株',p.edges?`${p.edges.toLocaleString()} 株(数には含め、直径の集計から除外)`:'なし'],...(p.nohead?[['結球のない緑',`${p.nohead.toLocaleString()} か所(結球期の畑とみて、雑草・草地などとみなし、数に含めない)`]]:[]),['除外した小さな緑',p.small?`${p.small.toLocaleString()} か所(雑草などとみなし、数に含めない)`:'なし']].concat(!p.head?[]:p.head.n?[['花蕾を検出した株',`${p.head.n.toLocaleString()} 株(直径を集計した${p.head.of.toLocaleString()}株のうち ${(p.head.n/p.head.of*100).toFixed(0)}%)`],['花蕾の平均直径',c(p.head.mean)+`(標準偏差 ${p.head.sd.toFixed(1)} cm)`],['最大の花蕾',c(p.head.max)],['最小の花蕾',c(p.head.min)]]:[['花蕾','検出できませんでした(未発達、または葉との明るさの差が小さい)']]);
 }
 function plantShow(){
- const p=plantRes,box=$('plantRes');if(!p){box.hidden=true;return}
+ const p=plantRes,box=$('plantRes');$('khCal').hidden=!(p&&p.kh);if(!p){box.hidden=true;return}if(p.kh)khApply(p.kh);
  const t=document.createElement('table');for(const[a,b]of plantRows(p)){const tr=t.insertRow(),th=document.createElement('th');th.textContent=a;tr.append(th);tr.insertCell().textContent=b}
- box.replaceChildren(t);const n=document.createElement('p');n.className='note';n.textContent=gsdNote(p)+' 直径は、上から見た葉の面積を同じ面積の円に置き換えた値(外葉を含む株の広がり)です。隣の株と葉が接している場合は、葉の広がりの中心を株の中心とみなし、葉を近い方の株に分けて面積を出しています。マップでは、最大の株を赤、最小の株を青の円で示しています。'+(p.head&&p.head.n?' 花蕾は紫の円で示し、最大の花蕾に「花蕾最大」、最小に「花蕾最小」を付けています。花蕾の直径は、株の中心付近にある葉より暗い部分の面積から換算した簡易的な推定値です。':'');box.append(n);box.hidden=false;
+ box.replaceChildren(t);const n=document.createElement('p');n.className='note';n.textContent=gsdNote(p)+' 直径は、上から見た葉の面積を同じ面積の円に置き換えた値(外葉を含む株の広がり)です。株の中心は、キャベツでは結球の位置(結球が見えない株とブロッコリーでは葉の広がりの中心)とし、隣の株と葉が接している部分は近い方の株に分けて面積を出しています。マップでは、最大の株を赤、最小の株を青の円で示しています。'+(p.head&&p.head.n?' 花蕾は紫の円で示し、最大の花蕾に「花蕾最大」、最小に「花蕾最小」を付けています。花蕾の直径は、株の中心付近にある葉より暗い部分の面積から換算した簡易的な推定値です。':'')+(p.kh?' '+khNote(p.kh)+' マップでは、結球の大きさを5段階(青:小さい→赤:大きい、株数が同じになるように区切る)で色分けした点で示しています。':'');box.append(n);box.hidden=false;
  $('plantMsg').textContent='';$('plantMsg').classList.remove('warn');
 }
-const PLM={max:['#e53935','最大'],min:['#1e88e5','最小'],hmax:['#6a1b9a','花蕾最大'],hmin:['#00897b','花蕾最小']};
+const PLM={max:['#e53935','最大'],min:['#1e88e5','最小'],hmax:['#6a1b9a','花蕾最大'],hmin:['#00897b','花蕾最小'],kmax:['#b71c1c','結球最大'],kmin:['#0d47a1','結球最小']};
+const KHC=['#2c7bb6','#abd9e9','#ffffbf','#fdae61','#d7191c'];
+const plantMarks=p=>[...p.marks,...(p.head?p.head.marks:[]),...(p.kh?p.kh.marks:[])];
 function plantSvg(){
  if(!plantRes||!res||plantRes.k!==cur)return'';const{s0}=zBase();let g='';
- const col={single:'rgba(255,255,255,.9)',edge:'rgba(255,255,255,.5)',merged:'#ff9800',max:'#e53935',min:'#1e88e5',head:'#ce93d8',hmax:'#6a1b9a',hmin:'#00897b'};
- let L=[...plantRes.marks,...(plantRes.head?plantRes.head.marks:[])];const[va,vb,vc,vd]=zVisible();L=L.filter(m=>PLM[m.t]||(m.x+m.r>=va&&m.x-m.r<=vc&&m.y+m.r>=vb&&m.y-m.r<=vd));if(L.length>4000)L=L.filter(m=>PLM[m.t]||m.t==='merged').slice(0,4000);
+ const col={single:'rgba(255,255,255,.9)',edge:'rgba(255,255,255,.5)',merged:'#ff9800',max:'#e53935',min:'#1e88e5',head:'#ce93d8',hmax:'#6a1b9a',hmin:'#00897b',kmax:'#b71c1c',kmin:'#0d47a1'};KHC.forEach((c,i)=>col['kh'+i]=c);
+ let L=plantMarks(plantRes);const[va,vb,vc,vd]=zVisible();L=L.filter(m=>PLM[m.t]||(m.x+m.r>=va&&m.x-m.r<=vc&&m.y+m.r>=vb&&m.y-m.r<=vd));
+ // 多いときは、結球の大きさの色分け(収穫の目安)を優先して間引いて描く
+ if(L.length>4000){const A=L.filter(m=>PLM[m.t]),B=L.filter(m=>!PLM[m.t]&&m.t.startsWith('kh')),C=B.length?B:L.filter(m=>!PLM[m.t]),st=Math.ceil(C.length/(4000-A.length));L=[...C.filter((m,i)=>i%st===0),...A]}
  for(const m of L){const[x,y]=zFromPv(m.x,m.y),r=Math.max(2,m.r*s0*zv.z),w=PLM[m.t]?3:m.t==='merged'?2:1.2;
-  g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col[m.t]}" stroke-width="${w}"/>`;
+  g+=m.t.startsWith('kh')?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(2.5,r).toFixed(1)}" fill="${col[m.t]}" fill-opacity=".85" stroke="#333" stroke-width=".5"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col[m.t]}" stroke-width="${w}"/>`;
   if(PLM[m.t])g+=`<text x="${x}" y="${y-r-4}" text-anchor="middle" font-size="12" font-weight="700" fill="${col[m.t]}" stroke="#fff" stroke-width="3" paint-order="stroke">${PLM[m.t][1]}</text>`}
  return g;
 }
@@ -1380,17 +1423,17 @@ async function plantDetectFull(p,say,poly,scopeName){
  const hm=wb+2*kc+2*ko+2,haloDT=hm+RM+3*bb+wl+2,SH=Math.max(256,haloDT*2);
  const span=y=>{const yc=y+.5,xc=[];for(let i=0;i<S.length;i++){const a=S[i],b=S[(i+1)%S.length];if((a[1]<=yc)!==(b[1]<=yc))xc.push(a[0]+(yc-a[1])/(b[1]-a[1])*(b[0]-a[0]))}return xc.sort((u,v)=>u-v)};
  // 1行分の画素を判定:有効な画素か、葉の色か(明るさの下限 vt)
- function classify(ras,ra,rows,vt,needV){
-  const n=rows*BW,val=new Uint8Array(n),m=new Uint8Array(n),vv=needV?new Float32Array(n):null;
+ function classify(ras,ra,rows,vt,needV,needF){
+  const n=rows*BW,val=new Uint8Array(n),m=new Uint8Array(n),vv=needV?new Float32Array(n):null,ff=needF?new Float32Array(n):null;
   for(let j=0;j<rows;j++){const gy=ra+j,o=j*BW,q0=j*W,xc=S?span(gy):null;let ti=0;
    for(let x=0;x<BW;x++){const gx=X0+x;
     if(xc){while(ti<xc.length&&xc[ti]<=gx+.5)ti++;if(!(ti&1))continue}
     const q=q0+gx,R=ras[0][q],G=ras[1][q],B=ras[2][q];
     if(R!==R||G!==G||B!==B)continue;if(ai&&ras[3][q]===0)continue;if(R===0&&G===0&&B===0)continue;if(nd!=null&&R===nd&&G===nd&&B===nd)continue;
-    val[o+x]=1;const r=R*is,g=G*is,b=B*is,mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);if(vv)vv[o+x]=Math.min(1,mx);
+    val[o+x]=1;const r=R*is,g=G*is,b=B*is,mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);if(vv)vv[o+x]=Math.min(1,mx);if(ff)ff[o+x]=(r-b)+0.5*(g-0.5);
     if(mx<vt||d<=0||d<0.08*mx)continue;let hu=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hu*=60;
-    if(hu>=70&&hu<=200&&!(hu<100&&d/mx>=0.42))m[o+x]=1}}
-  return{val,m,vv};
+    if(hu>=70&&hu<=165&&!(hu<100&&d/mx>=0.42))m[o+x]=1}}
+  return{val,m,vv,ff};
  }
  // 帯ごとの処理:葉の判定→多数決でならす→クロージング(葉の隙間を埋める)→葉に囲まれた小さな穴(花蕾など)を埋める→オープニング(細かな雑草やノイズを除く)
  function leafMask(c,rows){let m=pdMorph(c.m,BW,rows,wb,2);m=pdMorph(pdMorph(m,BW,rows,kc,0),BW,rows,kc,1);m=pdFill(m,BW,rows,amax);m=pdMorph(pdMorph(m,BW,rows,ko,1),BW,rows,ko,0);for(let i=0;i<m.length;i++)if(!c.val[i])m[i]=0;return m}
@@ -1417,8 +1460,17 @@ async function plantDetectFull(p,say,poly,scopeName){
  // 1回目:距離の地図の山(株の中心の候補)を集める
  let pc=0,PX=new Float64Array(4096),PY=new Float64Array(4096),PD=new Float32Array(4096);
  const addP=(x,y,d)=>{if(pc>=PX.length){const g=(a,T)=>{const b=new T(a.length*2);b.set(a);return b};PX=g(PX,Float64Array);PY=g(PY,Float64Array);PD=g(PD,Float32Array)}PX[pc]=x;PY[pc]=y;PD[pc]=d;pc++};
+ // キャベツ:結球(株の中心にある明るい黄緑の玉)を探す。葉が重なって株の境目が見えない列でも、結球は1株に1つ見える
+ const useHead=!isB,hr1=Math.max(1,Math.round(Math.sqrt(4*(5/p/1.414)**2+1)/2-0.5)),hr2=Math.max(hr1+1,Math.round(Math.sqrt(4*(12.5/p/1.414)**2+1)/2-0.5)),hw=Math.max(1,Math.round(12/p)),hm2=Math.max(2,Math.round(20/p));
+ let hc=0,HX=new Float64Array(4096),HY=new Float64Array(4096),HV=new Float32Array(4096);
+ const addH=(x,y,v)=>{if(hc>=HX.length){const g=(a,T)=>{const b=new T(a.length*2);b.set(a);return b};HX=g(HX,Float64Array);HY=g(HY,Float64Array);HV=g(HV,Float32Array)}HX[hc]=x;HY[hc]=y;HV[hc]=v;hc++};
  await strips(haloDT,(ras,ra,rows,y0,y1)=>{
-  const c=classify(ras,ra,rows,vt,false),m=leafMask(c,rows),D=pdDT(m,BW,rows,RM*4),Ds=pdBlur(D,BW,rows,bb,3);
+  const c=classify(ras,ra,rows,vt,false,useHead),m=leafMask(c,rows),D=pdDT(m,BW,rows,RM*4),Ds=pdBlur(D,BW,rows,bb,3);
+  if(useHead){const G1=pdBlur(c.ff,BW,rows,hr1,3),G2=pdBlur(c.ff,BW,rows,hr2,3),Dg=new Float32Array(BW*rows);for(let i=0;i<Dg.length;i++)Dg[i]=G1[i]-G2[i];
+   const ms=pdSum(m,BW,rows,hm2),mxh=new Float32Array(BW*rows);
+   for(let j=0;j<rows;j++){const o=j*BW;for(let x=0;x<BW;x++){let v=-9;const a=Math.max(0,x-hw),b=Math.min(BW-1,x+hw);for(let t=a;t<=b;t++)if(Dg[o+t]>v)v=Dg[o+t];mxh[o+x]=v}}
+   for(let gy=y0;gy<y1;gy++){const j=gy-ra,o=j*BW,ja=Math.max(0,j-hw),jb=Math.min(rows-1,j+hw),ly=pdLen(j,rows,hm2);
+    for(let x=0;x<BW;x++){const i=o+x,v=Dg[i];if(v<0.02||!c.val[i]||2*ms[i]<ly*pdLen(x,BW,hm2))continue;let ok=true;for(let t=ja;t<=jb&&ok;t++)if(mxh[t*BW+x]>v)ok=false;if(ok)addH(X0+x,gy,v)}}}
   const hx=new Float32Array(BW*rows);
   for(let j=0;j<rows;j++){const o=j*BW;for(let x=0;x<BW;x++){let v=-1;const a=Math.max(0,x-wl),b=Math.min(BW-1,x+wl);for(let t=a;t<=b;t++)if(Ds[o+t]>v)v=Ds[o+t];hx[o+x]=v}}
   for(let gy=y0;gy<y1;gy++){const j=gy-ra,o=j*BW,ja=Math.max(0,j-wl),jb=Math.min(rows-1,j+wl);
@@ -1430,7 +1482,19 @@ async function plantDetectFull(p,say,poly,scopeName){
  for(const i of ord){const cx=Math.floor(PX[i]/G),cy=Math.floor(PY[i]/G);let ok=true;
   for(let dy=-1;dy<=1&&ok;dy++)for(let dx=-1;dx<=1&&ok;dx++){const L=grid.get((cy+dy)*gw+cx+dx);if(!L)continue;for(const j of L){const dd=Math.hypot(PX[i]-PX[j],PY[i]-PY[j]);if(dd<Math.max(PD[i],PD[j])||(PD[i]<0.5*PD[j]&&dd<PD[i]+PD[j])){ok=false;break}}}
   if(ok){keep.push(i);const k=cy*gw+cx;(grid.get(k)||grid.set(k,[]).get(k)).push(i)}}
- const nK=keep.length,KX=new Float64Array(nK),KY=new Float64Array(nK);keep.forEach((i,t)=>{KX[t]=PX[i];KY[t]=PY[i]});
+ // 結球が見つかった場合は結球を株の中心とし、近くに結球のない距離の地図の山(結球のない若い株など)だけを残す
+ const SX=[],SY=[],SR=[];let nHead=0;
+ if(hc){const hh=new Float64Array(64);let lo=Infinity,hi=-Infinity;for(let i=0;i<hc;i++){if(HV[i]<lo)lo=HV[i];if(HV[i]>hi)hi=HV[i]}
+  if(hi>lo){for(let i=0;i<hc;i++)hh[Math.min(63,Math.floor((HV[i]-lo)/(hi-lo)*64))]++;const bi=pdOtsu(hh,64),thrH=Math.min(0.15,Math.max(0.04,0.7*(lo+(bi+1)/64*(hi-lo)))),dmin=30/p;
+   const ordH=Array.from({length:hc},(_,i)=>i).filter(i=>HV[i]>=thrH).sort((a,b)=>HV[b]-HV[a]),gH=new Map(),G0=Math.ceil(dmin);
+   for(const i of ordH){const cx=Math.floor(HX[i]/G0),cy=Math.floor(HY[i]/G0);let ok=true;
+    for(let dy=-1;dy<=1&&ok;dy++)for(let dx=-1;dx<=1&&ok;dx++){const L=gH.get((cy+dy)*1e6+cx+dx);if(L)for(const j of L)if(Math.hypot(HX[i]-HX[j],HY[i]-HY[j])<dmin){ok=false;break}}
+    if(ok){SX.push(HX[i]);SY.push(HY[i]);SR.push(NaN);const k=cy*1e6+cx;(gH.get(k)||gH.set(k,[]).get(k)).push(i)}}
+   nHead=SX.length}}
+ const near=nHead?(()=>{const G0=Math.ceil(60/p),g=new Map();for(let t=0;t<nHead;t++){const k=Math.floor(SY[t]/G0)*1e6+Math.floor(SX[t]/G0);(g.get(k)||g.set(k,[]).get(k)).push(t)}
+  return(x,y,r)=>{const cx=Math.floor(x/G0),cy=Math.floor(y/G0);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const L=g.get((cy+dy)*1e6+cx+dx);if(L)for(const t of L)if(Math.hypot(SX[t]-x,SY[t]-y)<r)return true}return false}})():null;
+ for(const i of keep){if(near&&near(PX[i],PY[i],Math.max(PD[i],30/p)))continue;SX.push(PX[i]);SY.push(PY[i]);SR.push(PD[i]*p)}
+ const nK=SX.length,KX=Float64Array.from(SX),KY=Float64Array.from(SY);
  const cell=Array.from({length:gw*gh},()=>[]);for(let t=0;t<nK;t++)cell[Math.floor(KY[t]/G)*gw+Math.floor(KX[t]/G)].push(t);
  // セルの行ごとに、近くの中心の一覧をまとめておく
  let cyC=-1,cand=null;const candRow=cy=>{if(cy===cyC)return cand;cyC=cy;cand=new Array(gw);for(let cx=0;cx<gw;cx++){const L=[];for(let dy=-1;dy<=1;dy++){const yy=cy+dy;if(yy<0||yy>=gh)continue;for(let dx=-1;dx<=1;dx++){const xx=cx+dx;if(xx<0||xx>=gw)continue;for(const t of cell[yy*gw+xx])L.push(t)}}cand[cx]=Int32Array.from(L)}return cand};
@@ -1438,8 +1502,26 @@ async function plantDetectFull(p,say,poly,scopeName){
  // 2回目:葉の画素を最寄りの中心に割り当てて面積を数える。範囲の外や画像の端に近い株を調べる
  const area=new Float64Array(nK),dmin=new Float64Array(nK).fill(Infinity);let valid=0;const RM2=RM*RM;
  cyC=-1;
- await strips(hm,(ras,ra,rows,y0,y1)=>{
-  const c=classify(ras,ra,rows,vt,false),m=leafMask(c,rows);
+ // キャベツ:結球の上から見える部分(明るい黄緑の円)の直径を株ごとに測る(収穫の目安)
+ const HR=20/p,HD=new Float32Array(nHead).fill(NaN),hHalo=nHead?Math.max(hm,Math.ceil(HR*1.3)+3):hm;
+ function measureHeads(F,val,ra,rows,y0,y1){
+  const Fs=pdBlur(F,BW,rows,1,1),R2=HR*HR,ri=Math.ceil(HR*1.25),vals=[],ring=[];
+  for(let t=0;t<nHead;t++){if(KY[t]<y0||KY[t]>=y1)continue;const cx=Math.round(KX[t]-X0),cy=Math.round(KY[t]-ra);if(cx<0||cx>=BW||!val[cy*BW+cx])continue;
+   vals.length=0;ring.length=0;
+   for(let dy=-ri;dy<=ri;dy++){const y=cy+dy;if(y<0||y>=rows)continue;for(let dx=-ri;dx<=ri;dx++){const x=cx+dx;if(x<0||x>=BW)continue;const i=y*BW+x;if(!val[i])continue;const d2=dx*dx+dy*dy;
+    if(d2<=9)vals.push(Fs[i]);else if(d2>=0.81*R2&&d2<=1.5625*R2)ring.push(Fs[i])}}
+   if(vals.length<5||ring.length<10)continue;vals.sort((a,b)=>a-b);ring.sort((a,b)=>a-b);
+   const fc=vals[Math.floor(vals.length*0.75)],fr=ring[ring.length>>1],th=(fc+fr)/2;if(fc-fr<0.06||Fs[cy*BW+cx]<th)continue;
+   // 中心からつながった明るい部分を広げる(半径HRまで)
+   const seen=new Set([cy*BW+cx]),q=[cy*BW+cx];let A=0,rmax=0;
+   while(q.length){const i=q.pop(),x=i%BW,y=(i-x)/BW;A++;const rr=Math.hypot(x-cx,y-cy);if(rr>rmax)rmax=rr;
+    for(const j of[i-1,i+1,i-BW,i+BW]){if(seen.has(j))continue;const X=j%BW,Y=(j-X)/BW;if(Math.abs(X-x)+Math.abs(Y-y)!==1||Y<0||Y>=rows)continue;if((X-cx)**2+(Y-cy)**2>R2||!val[j]||Fs[j]<th)continue;seen.add(j);q.push(j)}}
+   rmax+=0.5;if(rmax>=0.95*HR||A/(Math.PI*rmax*rmax)<0.5)continue;
+   HD[t]=2*Math.sqrt(A/Math.PI)*p}
+ }
+ await strips(hHalo,(ras,ra,rows,y0,y1)=>{
+  const c=classify(ras,ra,rows,vt,false,nHead>0),m=leafMask(c,rows);
+  if(nHead)measureHeads(c.ff,c.val,ra,rows,y0,y1);
   for(let gy=y0;gy<y1;gy++){const j=gy-ra,o=j*BW;
    for(let x=0;x<BW;x++){const i=o+x,gx=X0+x;
     if(c.val[i]){valid++;if(m[i]){const t=nearest(gx,gy,RM2);if(t>=0)area[t]++}continue}
@@ -1447,7 +1529,10 @@ async function plantDetectFull(p,say,poly,scopeName){
     if((x>0&&c.val[i-1])||(x<BW-1&&c.val[i+1])||(j>0&&c.val[i-BW])||(j<rows-1&&c.val[i+BW])){const L=candRow(Math.floor(gy/G))[Math.floor(gx/G)];for(let u=0;u<L.length;u++){const t=L[u],d=Math.hypot(KX[t]-gx,KY[t]-gy);if(d<dmin[t])dmin[t]=d}}}}
  },++passNo);
  // 株の一覧:小さすぎる緑(雑草など)を除き、端で切れた株を分ける
- const P=[];for(let t=0;t<nK;t++){if(!area[t])continue;const rp=Math.sqrt(area[t]/Math.PI),de=Math.min(dmin[t],KX[t]-X0,X1-1-KX[t],KY[t]-Y0,Y1-1-KY[t]);P.push({i:t,x:KX[t],y:KY[t],area:area[t],rp,d:2*rp*p,edge:de<rp*0.95})}
+ const P=[];for(let t=0;t<nK;t++){if(!area[t])continue;const rp=Math.sqrt(area[t]/Math.PI),de=Math.min(dmin[t],KX[t]-X0,X1-1-KX[t],KY[t]-Y0,Y1-1-KY[t]);P.push({i:t,x:KX[t],y:KY[t],area:area[t],rp,d:2*rp*p,edge:de<rp*0.95,head:t<nHead,hd:t<nHead?HD[t]:NaN})}
+ // 結球期の畑(株の中心の3割以上で結球が見つかる)では、結球のない緑は雑草・草地などとみなして数えない(面積の割り当てには使う)
+ let nohead=0;{const nh=P.filter(c=>c.head).length;if(nh>=20&&nh>=0.3*P.length){nohead=P.length-nh;for(let i=P.length-1;i>=0;i--)if(!P[i].head)P.splice(i,1)}}
+ if(!P.length)return null;
  // 面積で重み付けした中央値(畑の株の代表的な大きさ)の35%未満は、雑草などの小さな緑とみなす
  const inner=P.filter(c=>!c.edge).map(c=>c.d).sort((a,b)=>a-b);let tw=0,cw=0,medD=0;for(const d of inner)tw+=d*d;for(const d of inner){cw+=d*d;if(cw>=tw/2){medD=d;break}}
  const dCut=Math.max(minD,0.35*medD);
@@ -1467,9 +1552,21 @@ async function plantDetectFull(p,say,poly,scopeName){
    const c=singles[s],d=2*Math.sqrt(nd_/Math.PI)*p;hs.push({d,x:c.x/kk,y:c.y/kk,r:d/2/p/kk})}
   head=headStats(hs,nS);
  }
+ // 結球の直径の集計(測れた株のみ)
+ let kh=null;
+ if(nHead){const L=singles.filter(c=>c.hd===c.hd);
+  if(L.length){const v=L.map(c=>c.hd).sort((a,b)=>a-b),q=f=>v[Math.min(v.length-1,Math.floor(f*v.length))],m=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length);
+   const mx=L.reduce((a,c)=>!a||c.hd>a.hd?c:a,null),mn=L.reduce((a,c)=>!a||c.hd<a.hd?c:a,null),qs=[q(.2),q(.4),q(.6),q(.8)];
+   const bins=[];for(const c of L){const b=Math.floor(c.hd/2)*2;bins[b]=(bins[b]||0)+1}
+   // 場所による差:対象の範囲を3×3に分けた平均
+   const gx=(X1-X0)/3,gy=(Y1-Y0)/3,gs=Array.from({length:9},()=>[0,0]);for(const c of L){const k=Math.min(2,Math.floor((c.y-Y0)/gy))*3+Math.min(2,Math.floor((c.x-X0)/gx));gs[k][0]+=c.hd;gs[k][1]++}
+   const NM=['北西','北','北東','西','中央','東','南西','南','南東'],cells=gs.map((g,k)=>({n:NM[k],m:g[1]?g[0]/g[1]:NaN,c:g[1]})).filter(g=>g.c>=Math.max(10,L.length*0.03));
+   kh={n:L.length,of:singles.filter(c=>c.head).length,mean:m,sd,p10:q(.1),p25:q(.25),p50:q(.5),p75:q(.75),p90:q(.9),max:{d:mx.hd,pos:[mx.x/kk,mx.y/kk]},min:{d:mn.hd,pos:[mn.x/kk,mn.y/kk]},bins,cells,
+    marks:L.map(c=>({x:c.x/kk,y:c.y/kk,r:c.hd/2/p/kk,d:c.hd,t:c===mx?'kmax':c===mn?'kmin':'kh'+(c.hd<qs[0]?0:c.hd<qs[1]?1:c.hd<qs[2]?2:c.hd<qs[3]?3:4)}))}}
+ }
  const ds=singles.map(c=>c.d),mean=ds.reduce((s,v)=>s+v,0)/(ds.length||1),sd=Math.sqrt(ds.reduce((s,v)=>s+(v-mean)**2,0)/(ds.length||1));
  const mx=singles.reduce((a,c)=>!a||c.d>a.d?c:a,null),mn=singles.reduce((a,c)=>!a||c.d<a.d?c:a,null),areaM2=valid*(p/100)**2,count=C.length;
- return{method:'dt',k:res.ks.includes('GEI')?'GEI':cur,head,target:rTarget,scope:scopeName,vt,auto:man==='',pixcm:p,count,singles:singles.length,small,edges,mean,sd,
+ return{method:'dt',kh,heads:C.filter(c=>c.head).length,nohead,k:res.ks.includes('GEI')?'GEI':cur,head,target:rTarget,scope:scopeName,vt,auto:man==='',pixcm:p,count,singles:singles.length,small,edges,mean,sd,
   max:mx&&{d:mx.d,pos:[mx.x/kk,mx.y/kk]},min:mn&&{d:mn.d,pos:[mn.x/kk,mn.y/kk]},per10a:areaM2>0?count/areaM2*1000:NaN,areaM2,secs:(performance.now()-t0)/1000,
   marks:C.map(c=>({x:c.x/kk,y:c.y/kk,r:c.rp/kk,t:c===mx?'max':c===mn?'min':c.t}))};
 }
