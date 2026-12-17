@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<!-- RGB植生指数ツール 使い方・用語の解説 / ver 1.11.0 (2026-12-17) -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>使い方・用語の解説|RGB植生指数ツール</title>
+<meta name="description" content="RGB植生指数ツールの使い方、VARI・TGI・GEI・DGCI・緑被率の意味と使い分け、作物ごとの注意点、用語集。">
+<meta property="og:title" content="RGB植生指数ツール">
+<meta property="og:description" content="ドローンのRGB画像からVARI・TGI・GEI・DGCIを無料で計算。画像は送信しない(広告の表示のみ通信する)">
+<meta property="og:type" content="website">
+<!-- ▼AdSense:審査用・広告表示用のコード -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6419276544187096"
+     crossorigin="anonymous"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f3,#0f1511);--panel:light-dark(#ffffff,#16201a);--ink:light-dark(#18211b,#e6ece6);--mute:light-dark(#5b665e,#9aa79d);--line:light-dark(#d9ded6,#2a372e);--leaf:#1e4d2f;--leaf2:light-dark(#2f7a47,#5fb57c);--sun:#f2c230}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif}
+.top{background:var(--leaf);color:#f3f7f1;padding:20px max(4vw,16px)}
+.top h1{margin:0;font-size:clamp(22px,3vw,32px)}.top a{color:#f2c230}.top p{margin:6px 0 0;opacity:.9}
+.top .ver{font-size:13px;opacity:.8}
+/* ---- ウェブ版:解説記事・広告枠 */
+.doc{max-width:860px;margin:0 auto;padding:0 max(4vw,16px) 24px;line-height:1.85}
+.doc section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:20px 0}
+.doc h2{font-size:21px;margin:0 0 10px;padding-left:10px;border-left:5px solid var(--leaf2)}
+.doc a,.foot a{color:var(--leaf2)}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 22px;margin:20px 0}
+.toc ol{margin:6px 0 0;padding-left:22px;columns:2;column-gap:28px}
+.steps li{margin:6px 0}
+.callout{background:color-mix(in srgb,var(--leaf2) 12%,transparent);border-left:4px solid var(--leaf2);border-radius:6px;padding:10px 14px}
+.formula{font-family:"Cambria Math","Times New Roman",serif;font-size:19px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.doc table.spec{font-size:15px;margin:8px 0}
+.doc table.spec th,.doc table.spec td{text-align:left;white-space:normal;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.doc table.spec th{color:var(--mute);font-weight:700;width:9em}
+.doc details{border-bottom:1px solid var(--line);padding:10px 0}.doc summary{cursor:pointer;font-weight:700}
+.doc details p{margin:8px 0 0}
+.ad{max-width:860px;margin:28px auto;padding:0 max(4vw,16px);text-align:center;min-height:100px}
+.ad-label{display:block;font-size:12px;color:var(--mute);text-align:left}
+.ad:not(:has(ins.adsbygoogle)){display:none} /* 広告コードを貼るまでは枠を出さない */
+.foot{max-width:860px;margin:0 auto;padding:12px max(4vw,16px) 40px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:600px){.toc ol{columns:1}.doc section{padding:14px 16px}}
+.top .ver{margin:4px 0 0;font-size:13px;opacity:.8;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+</style>
+</head>
+<body>
+<header class="top">
+ <h1>使い方・用語の解説</h1>
+ <p class="ver">ver 1.11.0 ・ 更新日 2026年12月17日</p>
+ <p><a href="./">← RGB植生指数ツールに戻る</a></p>
+</header>
+<article class="doc" id="guide">
+ <nav class="toc" aria-label="目次">
+  <b>このページの内容</b>
+  <ol>
+   <li><a href="#howto">使い方</a></li>
+   <li><a href="#files">読み込める画像</a></li>
+   <li><a href="#vari">VARIとは</a></li>
+   <li><a href="#tgi">TGIとは</a></li>
+   <li><a href="#gei">GEIとは</a></li>
+   <li><a href="#dgci">芝の状態を見る:DGCIと緑被率</a></li>
+   <li><a href="#choose">指数の使い分け</a></li>
+   <li><a href="#crops">使える作物と向かないケース</a></li>
+   <li><a href="#rgb-ndvi">RGB指数とNDVIの違い</a></li>
+   <li><a href="#shoot">きれいな結果を得る撮影のコツ</a></li>
+   <li><a href="#settings">自動で決まる設定</a></li>
+   <li><a href="#report">レポートの見方</a></li>
+   <li><a href="#glossary">用語集</a></li>
+   <li><a href="#faq">よくある質問</a></li>
+  </ol>
+ </nav>
+
+ <section id="howto">
+  <h2>使い方</h2>
+  <p>ドローンで撮影したオルソ画像(TIFF)を読み込むだけで、植生指数マップと統計を作れます。ソフトのインストールや会員登録は不要です。</p>
+  <ol class="steps">
+   <li><b>画像を選ぶ</b>:「1. 画像を選ぶ」にTIFFファイルをドラッグ&ドロップします。画素数・バンド数・圧縮方式・座標情報の有無が表示されます。</li>
+   <li><b>レポートの作物を選ぶ</b>:「2. レポートの作物を選ぶ」で作物のボタンを押します。その作物向けの書式でレポートを作り、解析に使う指数(おすすめの指数)も自動で決まります。設定を選ぶ手順はありません。</li>
+   <li><b>解析する</b>:「解析する」を押し、結果を保存するフォルダを選びます(Chrome/Edge)。計算しながら指数のGeoTIFFと統計JSONをそのフォルダへ直接書き込むため、1GB前後の画像でもメモリをほとんど使いません。</li>
+   <li><b>自動の処理</b>:解析が終わると、所見の文章が自動で作られます。キャベツ・ブロッコリーでは、続けて画像全体を元の解像度で調べ、株の数・直径(ブロッコリーは花蕾の直径も)を数えます。大きな画像では数分かかります。</li>
+   <li><b>レポートを出す</b>:「レポート作成」に案件情報を入れ、「レポートを表示・印刷」を押すとA4のレポートが開きます。印刷画面で「PDFに保存」を選ぶとPDFになります。</li>
+  </ol>
+  <p>必要に応じて、次の機能も使えます。</p>
+  <ul>
+   <li><b>拡大・値の確認</b>:マップはホイールで拡大、ドラッグで移動できます。「この範囲を元の解像度で」で拡大した範囲を細かく計算し直します。カーソルを置いた場所の値も表示されます。</li>
+   <li><b>指数の切り替え</b>:マップ右上のボタンで指数を切り替えます。点線のボタンはまだ計算していない指数で、押すと追加で計算できます。</li>
+   <li><b>範囲A〜Cの比較</b>:「範囲Aを指定」を押してマップに3点以上の点を打つと、その範囲の平均指数や面積を表示します。3か所まで指定でき、並べて比べられます。</li>
+   <li><b>前回との比較</b>:座標情報のある画像(RTKでの撮影を推奨)では、「解析記録を保存」しておくと、次回「前回の解析記録を読み込む」だけで同じ範囲を当てはめて前回との差を表示します。</li>
+  </ul>
+  <p class="callout"><b>画像は送信しない(広告の表示のみ通信する)</b><br>読み込んだ画像の計算はすべてお使いのブラウザの中で行い、画像や計算結果をサーバーへ送ることはありません。このページが行う通信は、ページそのものの読み込みと広告の表示だけです。</p>
+ </section>
+
+ <section id="files">
+  <h2>読み込める画像</h2>
+  <table class="spec">
+   <tr><th>形式</th><td>TIFF / GeoTIFF / BigTIFF(4GBを超えるファイル)</td></tr>
+   <tr><th>圧縮</th><td>無圧縮、Deflate、LZW、JPEG、PackBits、WebP(ZSTDとLERCは非対応)</td></tr>
+   <tr><th>画素</th><td>8bit・16bit整数、32bit浮動小数など。3バンド(RGB)以上が必要</td></tr>
+   <tr><th>座標</th><td>あり・なしどちらでも可。座標があれば出力のGeoTIFFに引き継ぎます</td></tr>
+   <tr><th>推奨環境</th><td>パソコンのGoogle Chrome または Microsoft Edge</td></tr>
+  </table>
+  <p>Pix4D、Metashape、DJI Terra、WebODM(OpenDroneMap)などで作ったRGBのオルソ画像に対応します。読み込めない場合は、無圧縮かDeflateで書き出し直してください。</p>
+ </section>
+
+ <div class="ad" aria-label="広告">
+  <span class="ad-label">広告</span>
+  <!-- ▼AdSense 広告ユニット2(記事の途中) -->
+ </div>
+
+ <section id="vari">
+  <h2>VARIとは</h2>
+  <p>VARI(Visible Atmospherically Resistant Index)は、可視光の赤・緑・青だけで植物の緑の量を表す指数です。Gitelsonらが2002年に提案しました。</p>
+  <p class="formula">VARI = (G − R) ÷ (G + R − B)</p>
+  <ul>
+   <li>値はおおむね −1〜+1 の範囲で、<b>緑が濃いほど大きく</b>なります。</li>
+   <li>分母に青(B)を入れることで、薄いもやなど大気の影響を受けにくくしています。</li>
+   <li>土や枯れた植物は0前後かマイナス、元気な葉は0.1〜0.4程度になることが多いです(カメラや光の条件で変わります)。</li>
+   <li>G+R−B が0に近い画素(暗い影など)は計算できないため、結果から除いています。</li>
+  </ul>
+  <p>植物が地面をどれだけ覆っているか(被覆)や、緑色がどれだけ残っているかを見るのに向いています。</p>
+ </section>
+
+ <section id="tgi">
+  <h2>TGIとは</h2>
+  <p>TGI(Triangular Greenness Index)は、葉の葉緑素(クロロフィル)の量と関係が深い指数です。Huntらが2011年に提案しました。赤・緑・青の3つの波長の反射を三角形の面積として計算します。</p>
+  <p class="formula">TGI = −0.5 × [190 × (R − G) − 120 × (R − B)]</p>
+  <ul>
+   <li>190と120は、赤(670nm)・緑(550nm)・青(480nm)の波長の差から来ている係数です。</li>
+   <li>値が<b>大きいほど葉緑素が多い</b>(葉色が濃い)ことを示します。VARIと違い、値の大きさは数十になることがあります。</li>
+   <li>このツールでは、一般的なカメラの感度に合わせた簡易版「G − 0.39R − 0.61B」も選べます。</li>
+  </ul>
+  <p>葉色の濃さの違い、つまり肥料の効き方や生育の勢いの差を見るのに向いています。</p>
+ </section>
+
+ <section id="gei">
+  <h2>GEIとは</h2>
+  <p>GEI(緑色過剰指標、Excess Green とも呼ばれます)は、緑が赤や青よりどれだけ強いかを表す指数です。植物の部分と土などを見分けやすく、生育量の目安になります。</p>
+  <p class="formula">GEI = 2g − r − b</p>
+  <ul>
+   <li>r・g・b は、R・G・B をそれぞれ (R+G+B) で割った値です。明るさの違いの影響を受けにくくするためです。</li>
+   <li>値は −1〜+2 の範囲で、<b>緑が強いほど大きく</b>なります。土や枯れた葉は0前後になります。</li>
+   <li>埼玉県は、RGBカメラで算出できるGEIが、NDVIと同じように小麦の生育診断に使えることを確認しています。ただし判断の基準になる値は、品種や時期、カメラごとに実測との関係を作って決める必要があります。</li>
+  </ul>
+  <p>このツールのGEIは、上の一般的な式で計算しています。自治体などの資料の数値と比べるときは、同じ式かどうかを確かめてください。</p>
+ </section>
+
+ <section id="dgci">
+  <h2>芝の状態を見る:DGCIと緑被率</h2>
+  <p>マルチスペクトルカメラを使わずに芝の状態を見るなら、芝の研究で長く使われているDGCIと緑被率の組み合わせがおすすめです。どちらも普通のデジタルカメラやドローンのRGB写真から計算できます。</p>
+  <h3>DGCI(Dark Green Color Index):葉色の濃さ</h3>
+  <p>KarcherとRichardsonが2003年に発表した、芝のための指数です。写真の色を色相(H)・彩度(S)・明度(B)に変えて計算し、人が目で付ける葉色の評価と比べやすい数値にします。</p>
+  <p class="formula">DGCI = [(H − 60)/60 + (1 − S) + (1 − B)] ÷ 3</p>
+  <ul>
+   <li>Hは0〜360°、SとBは0〜1です。値はおおむね0〜1で、<b>濃い緑ほど1に近く</b>なります。</li>
+   <li>窒素が足りているかの判断にも使われます。</li>
+   <li>カメラのホワイトバランスや露出で値が変わるため、比べる写真は同じ設定で撮ってください。</li>
+  </ul>
+  <h3>緑被率:芝の密度・はげ・回復具合</h3>
+  <p>写真の画素を、色相と彩度で「芝の緑」と「それ以外(土や枯れ葉)」に分け、緑の割合を出す方法です。はげ、踏圧の傷み、病気の跡、補修後の回復具合を見るのに向いています。</p>
+  <ul>
+   <li>このツールでは、色相60〜180°・彩度0.15以上を緑とします。判定の範囲は設定で変えられます。</li>
+   <li>黄色っぽい芝や枯れかけの葉は、境目の色相付近にあるため判定が分かれやすくなります。マップと元の写真を見比べて、範囲を調整してください。</li>
+   <li>範囲A・B・Cを指定すると、場所ごとの緑被率を並べて比べられます。</li>
+  </ul>
+  <table class="spec">
+   <tr><th>知りたいこと</th><th>おすすめの指数</th></tr>
+   <tr><th>葉色・窒素が足りているか</th><td>DGCI(またはTGI)</td></tr>
+   <tr><th>芝の密度・はげ・回復具合</th><td>緑被率</td></tr>
+   <tr><th>ドローンで広い範囲を見る</th><td>VARIと緑被率</td></tr>
+  </table>
+  <p>レポートで「芝」を選ぶと、DGCIを中心にした所見の書式になり、緑被率を計算していればその値も所見に入ります。</p>
+ </section>
+
+ <section id="choose">
+  <h2>指数の使い分け</h2>
+  <table class="spec">
+   <tr><th></th><th>VARI</th><th>TGI</th><th>GEI</th></tr>
+   <tr><th>主にわかること</th><td>緑の量(被覆・緑が残っているか)</td><td>葉色の濃さ(葉緑素の量)</td><td>緑の強さ(生育量・被覆)</td></tr>
+   <tr><th>値の範囲</th><td>−1〜+1程度</td><td>数十程度(簡易版は−1〜+1程度)</td><td>−1〜+2</td></tr>
+   <tr><th>向いている例</th><td>水稲の収穫期の登熟ムラ、欠株、雑草の残り、豆類の生育量</td><td>芝の生育ムラ、施肥ムラ、病害の初期の候補探し、トウモロコシの窒素の過不足</td><td>麦類の生育量の把握(追肥の判断材料)</td></tr>
+  </table>
+  <p>迷ったら両方を計算して、タブで切り替えながら見比べるのがおすすめです。どちらも「同じ画像の中で、どこが周りと違うか」を見るのが基本の使い方です。</p>
+ </section>
+
+ <section id="crops">
+  <h2>使える作物と向かないケース</h2>
+  <p>VARI・TGI・GEIは普通のRGBカメラで計算できるため、水稲や芝のほかにも多くの作物で研究や現場での利用例があります。特に、葉が緑一色で地面を面的に覆う作物で使いやすい指数です。</p>
+  <table class="spec">
+   <tr><th>麦類</th><td>事例の多い作物です。生育量の把握や、茎立期前後の追肥の判断材料に使われます(GEIなど)。</td></tr>
+   <tr><th>トウモロコシ</th><td>TGIはトウモロコシの窒素施肥試験のデータをもとに作られた指数で、葉が茂った後の窒素の過不足の目安になります。</td></tr>
+   <tr><th>豆類</th><td>RGB画像の指数で地上部の生育量(バイオマス)を推定した研究があります(VARIなど)。</td></tr>
+   <tr><th>キャベツ</th><td>指数マップはGEIで葉色のむらを見ます。株の検出は、元の画像の色(緑〜青緑)と明るさで葉を判定し、葉の広がりの中心を株の中心として、株数・平均直径・最大と最小の株を自動で数えます。隣の株と葉が接していても、株ごとに分けて数えます。</td></tr>
+   <tr><th>ブロッコリー</th><td>キャベツと同じ方法で株を数え、さらに株の中心付近にある葉より暗い部分を花蕾として、花蕾の直径を簡易的に推定します(地上画素寸法0.5cm/px以下を推奨)。</td></tr>
+  </table>
+  <p><b>キャベツの株を数えるときの地上画素寸法の目安</b>:株数と平均直径は1〜2cm/px以下、最大・最小の株の比較は1cm/px以下、結球の直径は0.5cm/px以下です。たとえば地上画素寸法が「高度÷36.5(cm/px)」のカメラなら、1cm/pxは高度約36m、0.5cm/pxは約18mの撮影に当たります。晴天時は葉が白く反射して葉の面積が不正確になりやすいため、薄曇りの撮影が向いています。</p>
+  <p>次のような場合は、結果の読み方に注意が必要です。</p>
+  <ul>
+   <li><b>葉が少ない時期</b>:土の色の影響を受けます。VARIは逆に、葉が茂りきると値が頭打ちになりやすい指数です。</li>
+   <li><b>緑以外の色が多い時期や品種</b>:黄色い花が咲く時期、紫や斑入りの葉、紅葉・黄葉期などは、色の変化を生育の良し悪しと取り違えやすくなります。</li>
+   <li><b>タマネギ・長ネギ</b>:葉が細い筒状で株を1本ずつ分けられず、食べる部分(球や白い部分)が土の中や葉の下にあるため、株の数や大きさは上からの写真では測れません。ほ場の生育ムラは「緑被率」やGEIで見られますが、葉が細いので地上画素寸法1cm/px以下で撮影してください。このツールのレポートの対象には入れていません。</li>
+   <li><b>すき間の多い作物</b>:果樹や畝間の広い野菜は、土や雑草が混ざります。「範囲を指定」で作物の部分に絞って見てください。</li>
+   <li><b>数値の基準</b>:作物や品種ごとに実測との関係を作ってから判断に使うのが基本で、ほかの作物の基準をそのまま当てはめることはできません。</li>
+  </ul>
+  <p>このツールのレポートは、水稲・芝・麦類・トウモロコシ・豆類・キャベツ・ブロッコリーの7つの対象に合わせた所見の書式で出力できます。芝はDGCIと緑被率、麦類・キャベツ・ブロッコリーはGEI、トウモロコシはTGI、豆類はVARIを推奨指数にしています。</p>
+ </section>
+
+ <section id="rgb-ndvi">
+  <h2>RGB指数とNDVIの違い</h2>
+  <p>よく使われるNDVIは、近赤外線と赤の反射から計算するため、近赤外線を撮れるマルチスペクトルカメラが必要です。VARIやTGIは、一般的なドローンのカメラで撮った普通の写真(RGB)から計算できるのが利点です。</p>
+  <p>一方で、近赤外線を使わないぶん、光の当たり方やカメラの色の設定の影響を受けやすく、<b>NDVIの代わりにはなりません</b>。日付の違う画像どうしで数値をそのまま比べるのではなく、同じ画像の中での相対的な違いを見る用途に向いています。</p>
+ </section>
+
+ <section id="shoot">
+  <h2>きれいな結果を得る撮影のコツ</h2>
+  <ul>
+   <li><b>天気をそろえる</b>:薄曇りが理想です。晴れなら太陽が高い10時〜14時ごろに撮ると、影が短くなります。雲が流れて日なたと日陰が混ざる日は避けてください。</li>
+   <li><b>カメラの設定を固定する</b>:ホワイトバランス・露出・ISOを手動で固定すると、写真ごとの色の差が小さくなります。</li>
+   <li><b>芝は刈り込みのタイミングもそろえる</b>:刈った直後や、葉が露で濡れているときは値がずれます。</li>
+   <li><b>同じ条件で撮り直す</b>:時期を変えて比べるときは、同じ時刻・同じ高度・同じ設定で撮影します。</li>
+   <li><b>オルソ画像は色の補正を控えめに</b>:作成ソフトで強い色の調整をかけると、指数の値も変わります。</li>
+  </ul>
+ </section>
+
+
+ <section id="settings">
+  <h2>自動で決まる設定</h2>
+  <p>設定を選ぶ手順はありません。次の内容は、画像と選んだ作物から自動で決まります。</p>
+  <table class="spec">
+   <tr><th>色の並び(バンド)</th><td>1番目を赤、2番目を緑、3番目を青として使います。4番目がある場合は透明度(写っていない部分)として扱います。</td></tr>
+   <tr><th>計算する指数</th><td>作物ごとのおすすめの指数です(水稲・豆類:VARI、芝:DGCIと緑被率、麦類・キャベツ・ブロッコリー:GEI、トウモロコシ:TGI)。ほかの指数も、マップ右上のボタンからあとで計算できます。</td></tr>
+   <tr><th>出力解像度・表示の細かさ</th><td>画像の大きさに合わせて決めます。大きな画像では、書き出すGeoTIFFが1/2などの細かさになります。株の検出は、常に元の解像度で行います。</td></tr>
+   <tr><th>株の検出</th><td>葉とみなす明るさは、画像から自動で決めます。平均的な株の大きさに比べてかなり小さな緑は、雑草などとして数えません。</td></tr>
+  </table>
+ </section>
+
+ <section id="report">
+  <h2>レポートの見方</h2>
+  <ul>
+   <li><b>結論サマリー</b>:しきい値で分けた面積の割合から、自動で文を作ります。書き換えもできます。</li>
+   <li><b>解析結果</b>:指数マップ、統計(平均・中央値・パーセンタイル)、値の分布、しきい値で分けた面積です。</li>
+   <li><b>指定した範囲の比較</b>:範囲A〜Cを指定した場合に、範囲ごとの平均や面積、前回との差を並べます。</li>
+   <li><b>所見</b>:マップの中で周りと値が違うまとまりを探し、場所・面積・形から考えられる原因を書きます。地図の番号と要確認エリアの表が対応しています。</li>
+   <li><b>区画別の評価</b>:範囲A〜Cから自動で作ります。判定はデータ全体の平均との比較です。</li>
+   <li><b>株の検出結果</b>(キャベツ・ブロッコリー):株数、10aあたりの株数、平均直径、最大と最小の株、花蕾の直径(ブロッコリー)です。</li>
+  </ul>
+  <p>所見や判定は指数から推定した候補で、診断ではありません。必ず現地で確認してください。</p>
+ </section>
+
+ <section id="glossary">
+  <h2>用語集</h2>
+  <table class="spec">
+   <tr><th>オルソ画像</th><td>ドローンで撮った多数の写真をつなぎ合わせ、真上から見た形にゆがみを直した1枚の画像。</td></tr>
+   <tr><th>GeoTIFF</th><td>画像の各画素が地図上のどこに当たるか(座標)を記録したTIFF画像。</td></tr>
+   <tr><th>座標系(EPSG番号)</th><td>座標の表し方の種類。日本では「JGD2011 平面直角座標系」やUTMがよく使われます。前回と比べるときは同じ座標系で書き出す必要があります。</td></tr>
+   <tr><th>地上画素寸法(GSD)</th><td>画像の1画素が地上で何cmに当たるか。小さいほど細かく写ります。撮影高度が低いほど小さくなります。</td></tr>
+   <tr><th>RTK</th><td>補正情報を使って、ドローンの位置を数cmの精度で測る仕組み。撮影のたびの位置のずれが小さくなります。</td></tr>
+   <tr><th>植生指数</th><td>画像の色から、植物の量や葉色の濃さを数値にしたもの。</td></tr>
+   <tr><th>VARI</th><td>緑の量を表す指数。値が大きいほど緑が濃い。</td></tr>
+   <tr><th>TGI</th><td>葉緑素の量と関係が深い指数。葉色の濃さを見るのに向いています。</td></tr>
+   <tr><th>GEI</th><td>緑色過剰指標。緑が赤や青よりどれだけ強いか。葉と土を分けるのに向いています。</td></tr>
+   <tr><th>DGCI</th><td>芝のために作られた、葉色の濃さを表す指数。濃い緑ほど1に近い。</td></tr>
+   <tr><th>緑被率</th><td>緑と判定した画素の割合。芝の密度や、はげの程度を見ます。</td></tr>
+   <tr><th>NDVI</th><td>近赤外線を使う代表的な植生指数。マルチスペクトルカメラが必要で、このツールでは計算しません。</td></tr>
+   <tr><th>しきい値</th><td>値を「以上」と「未満」に分ける境目。分けた面積の割合をレポートに使います。</td></tr>
+   <tr><th>パーセンタイル</th><td>値を小さい順に並べたときの位置。95パーセンタイルは、下から95%の位置の値です。</td></tr>
+   <tr><th>標準偏差</th><td>値のばらつきの大きさ。</td></tr>
+   <tr><th>距離の地図</th><td>葉の各画素から、いちばん近い葉以外の画素までの距離を表した地図。株の中心ほど値が大きくなるため、接している株の中心を見分けるのに使います。</td></tr>
+   <tr><th>大津の方法</th><td>値の分布から、2つのグループ(葉と土など)を最もよく分ける境目を自動で決める方法。</td></tr>
+   <tr><th>範囲A〜C</th><td>マップに点を打って指定する、比べたい区域。3か所まで指定できます。</td></tr>
+   <tr><th>解析記録</th><td>範囲の位置と結果を保存したファイル(JSON)。次回読み込むと前回との差を出せます。</td></tr>
+   <tr><th>投影葉面積</th><td>真上から見たときの葉の面積。キャベツなどの株の大きさの目安です。</td></tr>
+   <tr><th>花蕾</th><td>ブロッコリーの食べる部分(つぼみの集まり)。</td></tr>
+  </table>
+ </section>
+
+ <section id="faq">
+  <h2>よくある質問</h2>
+  <details><summary>本当に画像はアップロードされませんか?</summary><p>はい。画像の読み込みと計算は、お使いのブラウザの中だけで行います。このページが通信するのは、ページの読み込みと広告の表示だけです。ブラウザの開発者ツールの「ネットワーク」タブで、画像が送られていないことを確認できます。</p></details>
+  <details><summary>無料で使えますか?</summary><p>はい。広告の収益で運営しているため、無料でお使いいただけます。</p></details>
+  <details><summary>スマートフォンで使えますか?</summary><p>大きな画像を扱うため、パソコンのChromeまたはEdgeでのご利用をおすすめします。スマートフォンでは小さな画像しか処理できないことがあります。</p></details>
+  <details><summary>計算した結果をGISソフトで使えますか?</summary><p>はい。出力するGeoTIFFは32bit浮動小数で、入力画像の座標を引き継ぎます。QGISなどでそのまま開けます(nodataは−9999)。</p></details>
+  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 1.11.0)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
+  <details><summary>計算結果は正しいと保証されますか?</summary><p>指数は計算式どおりに求めていますが、撮影条件で値が変わるため、生育状態や病害を診断するものではありません。判断の際は必ず現地で確認してください。</p></details>
+ </section>
+</article>
+
+<div class="ad ad-wide" aria-label="広告">
+ <span class="ad-label">広告</span>
+ <!-- ▼AdSense 広告ユニット(解説ページ下) -->
+</div>
+
+<footer class="foot">
+ <p><a href="./">ツールに戻る</a> ・ <a href="privacy.html">プライバシーポリシー</a> ・ 運営:RGB分析ツールくん ・ <a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a></p>
+ <p>本ツールの計算結果は参考情報です。利用により生じた損害について、運営者は責任を負いません。</p>
+</footer>
+</body>
+</html>

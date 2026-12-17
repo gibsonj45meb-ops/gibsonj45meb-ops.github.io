@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- RGB植生指数ツール ver 1.9.1 (2026-12-09) -->
+<!-- RGB植生指数ツール ver 1.11.0 (2026-12-17) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -108,6 +108,16 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
 .radd{min-height:34px;font-size:14px;margin-top:6px}
 #r-chk,#r-msg{border:1px solid var(--line);border-radius:6px;padding:6px 12px;margin:6px 0}#r-chk ul,#r-msg ul{margin:2px 0 6px;padding-left:20px}#r-chk p,#r-msg p{margin:4px 0;font-weight:700}
 #rptNow{font-size:14px;background:color-mix(in srgb,var(--leaf2) 10%,transparent);border-radius:6px;padding:8px 10px;margin:0}
+/* ---- かんたん操作 */
+.steps h2{display:flex;align-items:center;gap:8px;margin:16px 0 10px}.steps h2:first-child{margin-top:0}
+.sn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--leaf2);color:#fff;font-size:15px}
+a.hlp{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border:1px solid var(--line);border-radius:11px;font-size:13px;color:var(--mute);text-decoration:none;font-weight:600}
+a.hlp:hover{color:var(--leaf2);border-color:var(--leaf2)}
+.steps .rpt-target{grid-template-columns:repeat(auto-fit,minmax(5.6em,1fr))}
+.steps .rpt-target button{min-height:48px;font-size:15px}
+details.onion{margin:6px 0 0;font-size:13px;color:var(--mute)}details.onion summary{cursor:pointer}
+#doneBar{margin-top:10px;border-left:4px solid var(--leaf2);background:color-mix(in srgb,var(--leaf2) 10%,transparent);border-radius:6px;padding:8px 12px;font-size:14px}
+#doneBar button{min-height:36px;font-size:14px;margin-top:6px}
 /* ---- ウェブ版:解説記事・広告枠 */
 .doc{max-width:860px;margin:0 auto;padding:0 max(4vw,16px) 24px;line-height:1.85}
 .doc section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:20px 0}
@@ -134,22 +144,41 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
 <body>
 <header class="top">
  <h1>RGB植生指数ツール</h1>
- <p class="ver">ver 1.9.1 ・ 更新日 2026年12月9日</p>
- <p>可視光オルソ画像(TIFF)から VARI・TGI・GEI・DGCI・緑被率 を計算し、水稲・芝・麦類・トウモロコシ・豆類・キャベツ・ブロッコリー向けの解析レポートも出力できます。画像は送信しない(広告の表示のみ通信する)。インストール不要・無料、PCのChrome/Edge向け。<a href="#guide" style="color:#f2c230">使い方と指数の解説</a></p>
+ <p class="ver">ver 1.11.0 ・ 更新日 2026年12月17日</p>
+ <p>可視光オルソ画像(TIFF)から VARI・TGI・GEI・DGCI・緑被率 を計算し、水稲・芝・麦類・トウモロコシ・豆類・キャベツ・ブロッコリー向けの解析レポートも出力できます。画像は送信しない(広告の表示のみ通信する)。インストール不要・無料、PCのChrome/Edge向け。<a href="help.html" style="color:#f2c230">使い方・用語の解説</a></p>
 </header>
 
 <div class="wrap">
  <aside>
-  <div class="card">
-   <h2>1. 画像を選ぶ</h2>
+  <div class="card steps">
+   <h2><span class="sn">1</span>画像を選ぶ <a class="hlp" href="help.html#howto" target="_blank" rel="noopener" title="使い方">?</a></h2>
    <div id="drop" tabindex="0" role="button" aria-label="TIFFファイルを選択"><b>TIFFをここにドロップ</b><small>またはクリックして選択(.tif / .tiff)</small></div>
    <input type="file" id="fi" accept=".tif,.tiff,image/tiff">
    <dl class="info" id="info" hidden></dl>
    <p class="note warn" id="ferr" hidden></p>
+   <h2><span class="sn">2</span>レポートの作物を選ぶ <a class="hlp" href="help.html#crops" target="_blank" rel="noopener" title="作物と指数">?</a></h2>
+   <div class="rpt-target">
+    <button type="button" data-rt="rice" aria-pressed="false">水稲</button>
+    <button type="button" data-rt="turf" aria-pressed="false">芝</button>
+    <button type="button" data-rt="wheat" aria-pressed="false">麦類</button>
+    <button type="button" data-rt="corn" aria-pressed="false">トウモロコシ</button>
+    <button type="button" data-rt="bean" aria-pressed="false">豆類</button>
+    <button type="button" data-rt="cabbage" aria-pressed="false">キャベツ</button>
+    <button type="button" data-rt="broccoli" aria-pressed="false">ブロッコリー</button>
+   </div>
+   <p class="note" id="cropIdx">選んだ作物向けの書式でレポートを作ります。解析に使う指数や設定は自動で決まります。</p>
+   <details class="onion"><summary>タマネギ・長ネギについて</summary><p class="note">タマネギ・長ネギは対象にしていません。葉が細い筒状で株を1本ずつ分けられないうえ、食べる部分(タマネギの球、長ネギの白い部分)が土の中や葉の下にあり、上からの写真では大きさを測れないためです。また葉が細いため、地上画素寸法が粗いと葉と土が混ざり、緑の量が実際より少なく出ます。ほ場の生育ムラを見るだけなら、マップと範囲A〜Cの比較で「緑被率」やGEIを確認できます(地上画素寸法1cm/px以下を推奨)。</p></details>
+   <h2><span class="sn">3</span>解析する</h2>
+   <p class="note" id="est"></p>
+   <div class="row"><button class="go" id="run" disabled>解析する</button></div>
+   <div class="row" style="margin:0"><button id="stop" hidden>中止</button></div>
+   <div class="bar"><i id="pbar"></i></div>
+   <div id="pmsg"></div>
+   <div id="doneBar" hidden></div>
   </div>
-
-  <div class="card" style="margin-top:16px">
-   <h2>2. 設定</h2>
+  <div class="card" id="setCard" hidden style="margin-top:16px">
+   <h2>詳細設定</h2>
+   <p class="note" style="margin:0 0 6px">ふつうは変更不要です。作物を選ぶと、計算する指数は自動で設定されます。</p>
    <div class="row bands">
     <label>R <select id="bR"></select></label>
     <label>G <select id="bG"></select></label>
@@ -190,12 +219,8 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
     </select></label>
     <label>プレビュー長辺 <select id="pv"><option>2000</option><option selected>4000</option><option>8000</option></select></label>
    </div>
-   <p class="note" id="est"></p>
-   <div class="row"><button class="go" id="run" disabled>計算する</button></div>
-   <div class="row" style="margin:0"><button id="stop" hidden>中止</button></div>
-   <div class="bar"><i id="pbar"></i></div>
-   <div id="pmsg"></div>
   </div>
+
  </aside>
 
  <main id="main">
@@ -205,7 +230,7 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
     <div class="tabs" id="tabs"></div>
    </div>
    <div id="addBar" hidden aria-live="polite"></div>
-   <div class="map" id="mapbox"><div id="zw"><canvas id="cv" hidden></canvas><canvas id="cvd" hidden></canvas></div><svg id="roiSvg" aria-hidden="true"></svg><div id="zrect"></div><div id="zbar" hidden><button type="button" id="zin" aria-label="拡大">＋</button><button type="button" id="zout" aria-label="縮小">−</button><button type="button" id="zfit">全体</button><button type="button" id="zdet">この範囲を元の解像度で</button><button type="button" id="roiBtn" aria-pressed="false">範囲を指定</button><button type="button" id="roiUndo" hidden>1点戻す</button><button type="button" id="roiOk" hidden>確定</button><button type="button" id="roiClr" hidden>範囲をすべて消す</button></div><div class="empty" id="empty">TIFFを読み込んで「計算する」を押すと、ここに指数マップが表示されます。</div></div>
+   <div class="map" id="mapbox"><div id="zw"><canvas id="cv" hidden></canvas><canvas id="cvd" hidden></canvas></div><svg id="roiSvg" aria-hidden="true"></svg><div id="zrect"></div><div id="zbar" hidden><button type="button" id="zin" aria-label="拡大">＋</button><button type="button" id="zout" aria-label="縮小">−</button><button type="button" id="zfit">全体</button><button type="button" id="zdet">この範囲を元の解像度で</button><button type="button" id="roiBtn" aria-pressed="false">範囲を指定</button><button type="button" id="roiUndo" hidden>1点戻す</button><button type="button" id="roiOk" hidden>確定</button><button type="button" id="roiClr" hidden>範囲をすべて消す</button></div><div class="empty" id="empty">TIFFを読み込んで「解析する」を押すと、ここに指数マップが表示されます。</div></div>
    <div class="legend" id="leg" hidden><span id="lmin"></span><i></i><span id="lmax"></span></div>
    <div class="row" style="margin:6px 0 0;justify-content:space-between"><span class="note" id="zinfo" style="margin:0"></span><span id="zval" style="font-size:14px;font-variant-numeric:tabular-nums"></span></div>
    <div id="roiRes" hidden aria-live="polite"></div>
@@ -228,23 +253,13 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
   </div>
 
   <div class="card" style="margin-top:20px">
-   <h2>3. ダウンロード</h2>
+   <h2>ダウンロード</h2>
    <div class="dls" id="dls"><span class="note" style="margin:0">計算後に表示されます。</span></div>
    <p class="note">指数TIFFは float32・nodata=−9999・無圧縮。入力に座標情報があれば引き継ぎます。Chrome/Edgeでは計算前に選んだフォルダへ直接保存します(統計JSONも同時に保存)。</p>
   </div>
   <div class="card" style="margin-top:20px" id="rptCard">
-   <h2>4. レポート作成</h2>
-   <p class="note" style="margin:0 0 10px">レポートの対象を選んでください。対象に合わせて入力欄と所見の書式が切り替わります。</p>
-   <div class="rpt-target">
-    <button type="button" data-rt="rice" aria-pressed="false">水稲</button>
-    <button type="button" data-rt="turf" aria-pressed="false">芝</button>
-    <button type="button" data-rt="wheat" aria-pressed="false">麦類</button>
-    <button type="button" data-rt="corn" aria-pressed="false">トウモロコシ</button>
-    <button type="button" data-rt="bean" aria-pressed="false">豆類</button>
-    <button type="button" data-rt="cabbage" aria-pressed="false">キャベツ</button>
-    <button type="button" data-rt="broccoli" aria-pressed="false">ブロッコリー</button>
-   </div>
-   <p class="note" style="margin:8px 0 0">タマネギ・長ネギは対象にしていません。葉が細い筒状で株を1本ずつ分けられないうえ、食べる部分(タマネギの球、長ネギの白い部分)が土の中や葉の下にあり、上からの写真では大きさを測れないためです。また葉が細いため、地上画素寸法が粗いと葉と土が混ざり、緑の量が実際より少なく出ます。ほ場の生育ムラを見るだけなら、マップと範囲A〜Cの比較で「緑被率」やGEIを確認できます(地上画素寸法1cm/px以下を推奨)。</p>
+   <h2>レポート作成</h2>
+   <p class="note" style="margin:0 0 10px">作物は左の「2. レポートの作物を選ぶ」で選びます。案件情報を入れて「レポートを表示・印刷」を押すと、レポートが開きます。<a class="hlp" href="help.html#report" target="_blank" rel="noopener">レポートの見方</a></p>
    <div id="rptBody" hidden>
     <h3>レポートに使う結果</h3>
     <div class="row" style="margin:0 0 8px"><label>指数 <select id="rIdx" style="width:auto"></select></label></div>
@@ -290,9 +305,9 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
 
     <div id="plantSec" hidden>
     <h3 id="plantH">株の検出(キャベツ)</h3>
-    <p class="note">GEI(計算していなければ表示中の指数)で葉と土を分け、つながった葉のまとまりを1株として数えます。対象は、下の「所見の対象」で選んだもの(データ全体/範囲A〜C)です。範囲を指定すると元の解像度で検出するため、より正確です。</p>
-    <div class="rgrid"><label>葉と土の境目(空欄で自動)<input type="number" step="any" id="plantThr"></label><label>最小の株径(cm)<input type="number" id="plantMin" value="5" step="1" min="1"></label></div>
-    <div class="row"><button type="button" id="plantRun">株を検出</button></div>
+    <p class="note">解析すると自動で検出します。元の画像の色と明るさで葉を判定し、葉の広がりの中心を株の中心として、元の解像度で株を数えます。対象は、下の「所見の対象」で選んだもの(データ全体/範囲A〜C)です。畦や草地を含めずに数えたいときは、範囲で畑を囲んでください。</p>
+    <div class="rgrid" hidden><label>葉とみなす明るさの下限(0〜1、空欄で自動)<input type="number" step="0.01" min="0" max="1" id="plantThr"></label><label>最小の株径(cm)<input type="number" id="plantMin" value="10" step="1" min="1"></label></div>
+    <div class="row"><button type="button" id="plantRun">株を検出し直す</button><button type="button" id="plantStopBtn" hidden>中止</button></div>
     <p class="note" id="plantMsg" aria-live="polite"></p>
     <div id="plantRes" hidden></div>
     <p class="note" id="plantGsd">必要な地上画素寸法の目安:株数・平均直径は1〜2cm/px以下、最大・最小の株の比較は1cm/px以下、結球の直径は0.5cm/px以下。</p>
@@ -326,180 +341,13 @@ table.rin td input{border:none!important;min-height:32px!important;background:tr
  <script>(adsbygoogle=window.adsbygoogle||[]).push({});</script> -->
 </div>
 
-<article class="doc" id="guide">
- <nav class="toc" aria-label="目次">
-  <b>このページの内容</b>
-  <ol>
-   <li><a href="#howto">使い方</a></li>
-   <li><a href="#files">読み込める画像</a></li>
-   <li><a href="#vari">VARIとは</a></li>
-   <li><a href="#tgi">TGIとは</a></li>
-   <li><a href="#gei">GEIとは</a></li>
-   <li><a href="#dgci">芝の状態を見る:DGCIと緑被率</a></li>
-   <li><a href="#choose">指数の使い分け</a></li>
-   <li><a href="#crops">使える作物と向かないケース</a></li>
-   <li><a href="#rgb-ndvi">RGB指数とNDVIの違い</a></li>
-   <li><a href="#shoot">きれいな結果を得る撮影のコツ</a></li>
-   <li><a href="#faq">よくある質問</a></li>
-  </ol>
- </nav>
-
- <section id="howto">
-  <h2>使い方</h2>
-  <p>ドローンで撮影したオルソ画像(TIFF)を読み込むだけで、植生指数マップと統計を作れます。ソフトのインストールや会員登録は不要です。</p>
-  <ol class="steps">
-   <li><b>画像を選ぶ</b>:「1. 画像を選ぶ」にTIFFファイルをドラッグ&ドロップします。画素数・バンド数・圧縮方式・座標情報の有無が表示されます。</li>
-   <li><b>設定する</b>:計算する指数(VARI・TGI・GEI・DGCI・緑被率)を選びます。R・G・Bのバンド番号は通常そのままで構いません。外れ値を抑えたい場合は「値の範囲」で下限と上限を決めます。大きな画像は「出力解像度」を1/2〜1/16にすると速くなります。</li>
-   <li><b>計算する</b>:「計算する」を押すと、保存先のフォルダを選ぶ画面が開きます(Chrome/Edge)。計算しながら指数のGeoTIFFと統計JSONをそのフォルダへ直接書き込むため、1GB前後の画像でもメモリをほとんど使いません。</li>
-   <li><b>結果を見る</b>:色分けされた指数マップ、統計(平均・中央値・パーセンタイル)、分布グラフが表示されます。マップ右上のボタンで指数を切り替えます。点線のボタンはまだ計算していない指数で、押すと追加で計算できます。マップはホイールで拡大、ドラッグで移動でき、「この範囲を元の解像度で」を押すと拡大した範囲を細かく計算し直します。「範囲Aを指定」を押してマップに3点以上の点を打つと、その範囲だけを拡大表示し、範囲内の平均指数、平均より低い・高い面積の割合、座標情報があれば面積(m²)を表示します。範囲はA・B・Cの3か所まで指定でき、平均指数などを並べて比較できます。</li>
-   <li><b>しきい値で面積を見る</b>:「しきい値」に値を入れると、その値以上になる面積の割合が出ます。</li>
-   <li><b>前回と比べる</b>:座標情報のある画像(RTKでの撮影を推奨)では、範囲A〜Cを指定して「解析記録を保存」しておくと、次回同じ場所の画像を計算したあと「前回の解析記録を読み込む」だけで、同じ範囲を当てはめて前回との差を表示します。差は、単純な差と、各回のデータ全体の平均を基準にした差の2通りで出します。</li>
-   <li><b>レポートを作る</b>:「水稲」か「芝」を選び、案件情報を入れて「レポートを表示・印刷」を押すと、A4のレポートが開きます。印刷画面で「PDFに保存」を選ぶとPDFになります。「画像から所見を自動作成」を押すと、マップから周囲と違うまとまりを探して所見の文章を作ります。</li>
-  </ol>
-  <p class="callout"><b>画像は送信しない(広告の表示のみ通信する)</b><br>読み込んだ画像の計算はすべてお使いのブラウザの中で行い、画像や計算結果をサーバーへ送ることはありません。このページが行う通信は、ページそのものの読み込みと広告の表示だけです。</p>
+<section class="doc" id="about">
+ <section>
+  <h2>このツールについて</h2>
+  <p>ドローンで撮影した可視光(RGB)のオルソ画像から、植物の緑の量や葉色の濃さを表す植生指数を計算し、作物ごとの解析レポートを作るツールです。<b>画像は送信しない(広告の表示のみ通信する)</b>ため、ほ場の画像を外に出さずに解析できます。</p>
+  <p>使い方の手順、指数の意味、用語の説明は<a href="help.html">使い方・用語の解説</a>のページにまとめています。</p>
  </section>
-
- <section id="files">
-  <h2>読み込める画像</h2>
-  <table class="spec">
-   <tr><th>形式</th><td>TIFF / GeoTIFF / BigTIFF(4GBを超えるファイル)</td></tr>
-   <tr><th>圧縮</th><td>無圧縮、Deflate、LZW、JPEG、PackBits、WebP(ZSTDとLERCは非対応)</td></tr>
-   <tr><th>画素</th><td>8bit・16bit整数、32bit浮動小数など。3バンド(RGB)以上が必要</td></tr>
-   <tr><th>座標</th><td>あり・なしどちらでも可。座標があれば出力のGeoTIFFに引き継ぎます</td></tr>
-   <tr><th>推奨環境</th><td>パソコンのGoogle Chrome または Microsoft Edge</td></tr>
-  </table>
-  <p>Pix4D、Metashape、DJI Terra、WebODM(OpenDroneMap)などで作ったRGBのオルソ画像に対応します。読み込めない場合は、無圧縮かDeflateで書き出し直してください。</p>
- </section>
-
- <div class="ad" aria-label="広告">
-  <span class="ad-label">広告</span>
-  <!-- ▼AdSense 広告ユニット2(記事の途中) -->
- </div>
-
- <section id="vari">
-  <h2>VARIとは</h2>
-  <p>VARI(Visible Atmospherically Resistant Index)は、可視光の赤・緑・青だけで植物の緑の量を表す指数です。Gitelsonらが2002年に提案しました。</p>
-  <p class="formula">VARI = (G − R) ÷ (G + R − B)</p>
-  <ul>
-   <li>値はおおむね −1〜+1 の範囲で、<b>緑が濃いほど大きく</b>なります。</li>
-   <li>分母に青(B)を入れることで、薄いもやなど大気の影響を受けにくくしています。</li>
-   <li>土や枯れた植物は0前後かマイナス、元気な葉は0.1〜0.4程度になることが多いです(カメラや光の条件で変わります)。</li>
-   <li>G+R−B が0に近い画素(暗い影など)は計算できないため、結果から除いています。</li>
-  </ul>
-  <p>植物が地面をどれだけ覆っているか(被覆)や、緑色がどれだけ残っているかを見るのに向いています。</p>
- </section>
-
- <section id="tgi">
-  <h2>TGIとは</h2>
-  <p>TGI(Triangular Greenness Index)は、葉の葉緑素(クロロフィル)の量と関係が深い指数です。Huntらが2011年に提案しました。赤・緑・青の3つの波長の反射を三角形の面積として計算します。</p>
-  <p class="formula">TGI = −0.5 × [190 × (R − G) − 120 × (R − B)]</p>
-  <ul>
-   <li>190と120は、赤(670nm)・緑(550nm)・青(480nm)の波長の差から来ている係数です。</li>
-   <li>値が<b>大きいほど葉緑素が多い</b>(葉色が濃い)ことを示します。VARIと違い、値の大きさは数十になることがあります。</li>
-   <li>このツールでは、一般的なカメラの感度に合わせた簡易版「G − 0.39R − 0.61B」も選べます。</li>
-  </ul>
-  <p>葉色の濃さの違い、つまり肥料の効き方や生育の勢いの差を見るのに向いています。</p>
- </section>
-
- <section id="gei">
-  <h2>GEIとは</h2>
-  <p>GEI(緑色過剰指標、Excess Green とも呼ばれます)は、緑が赤や青よりどれだけ強いかを表す指数です。植物の部分と土などを見分けやすく、生育量の目安になります。</p>
-  <p class="formula">GEI = 2g − r − b</p>
-  <ul>
-   <li>r・g・b は、R・G・B をそれぞれ (R+G+B) で割った値です。明るさの違いの影響を受けにくくするためです。</li>
-   <li>値は −1〜+2 の範囲で、<b>緑が強いほど大きく</b>なります。土や枯れた葉は0前後になります。</li>
-   <li>埼玉県は、RGBカメラで算出できるGEIが、NDVIと同じように小麦の生育診断に使えることを確認しています。ただし判断の基準になる値は、品種や時期、カメラごとに実測との関係を作って決める必要があります。</li>
-  </ul>
-  <p>このツールのGEIは、上の一般的な式で計算しています。自治体などの資料の数値と比べるときは、同じ式かどうかを確かめてください。</p>
- </section>
-
- <section id="dgci">
-  <h2>芝の状態を見る:DGCIと緑被率</h2>
-  <p>マルチスペクトルカメラを使わずに芝の状態を見るなら、芝の研究で長く使われているDGCIと緑被率の組み合わせがおすすめです。どちらも普通のデジタルカメラやドローンのRGB写真から計算できます。</p>
-  <h3>DGCI(Dark Green Color Index):葉色の濃さ</h3>
-  <p>KarcherとRichardsonが2003年に発表した、芝のための指数です。写真の色を色相(H)・彩度(S)・明度(B)に変えて計算し、人が目で付ける葉色の評価と比べやすい数値にします。</p>
-  <p class="formula">DGCI = [(H − 60)/60 + (1 − S) + (1 − B)] ÷ 3</p>
-  <ul>
-   <li>Hは0〜360°、SとBは0〜1です。値はおおむね0〜1で、<b>濃い緑ほど1に近く</b>なります。</li>
-   <li>窒素が足りているかの判断にも使われます。</li>
-   <li>カメラのホワイトバランスや露出で値が変わるため、比べる写真は同じ設定で撮ってください。</li>
-  </ul>
-  <h3>緑被率:芝の密度・はげ・回復具合</h3>
-  <p>写真の画素を、色相と彩度で「芝の緑」と「それ以外(土や枯れ葉)」に分け、緑の割合を出す方法です。はげ、踏圧の傷み、病気の跡、補修後の回復具合を見るのに向いています。</p>
-  <ul>
-   <li>このツールでは、色相60〜180°・彩度0.15以上を緑とします。判定の範囲は設定で変えられます。</li>
-   <li>黄色っぽい芝や枯れかけの葉は、境目の色相付近にあるため判定が分かれやすくなります。マップと元の写真を見比べて、範囲を調整してください。</li>
-   <li>範囲A・B・Cを指定すると、場所ごとの緑被率を並べて比べられます。</li>
-  </ul>
-  <table class="spec">
-   <tr><th>知りたいこと</th><th>おすすめの指数</th></tr>
-   <tr><th>葉色・窒素が足りているか</th><td>DGCI(またはTGI)</td></tr>
-   <tr><th>芝の密度・はげ・回復具合</th><td>緑被率</td></tr>
-   <tr><th>ドローンで広い範囲を見る</th><td>VARIと緑被率</td></tr>
-  </table>
-  <p>レポートで「芝」を選ぶと、DGCIを中心にした所見の書式になり、緑被率を計算していればその値も所見に入ります。</p>
- </section>
-
- <section id="choose">
-  <h2>指数の使い分け</h2>
-  <table class="spec">
-   <tr><th></th><th>VARI</th><th>TGI</th><th>GEI</th></tr>
-   <tr><th>主にわかること</th><td>緑の量(被覆・緑が残っているか)</td><td>葉色の濃さ(葉緑素の量)</td><td>緑の強さ(生育量・被覆)</td></tr>
-   <tr><th>値の範囲</th><td>−1〜+1程度</td><td>数十程度(簡易版は−1〜+1程度)</td><td>−1〜+2</td></tr>
-   <tr><th>向いている例</th><td>水稲の収穫期の登熟ムラ、欠株、雑草の残り、豆類の生育量</td><td>芝の生育ムラ、施肥ムラ、病害の初期の候補探し、トウモロコシの窒素の過不足</td><td>麦類の生育量の把握(追肥の判断材料)</td></tr>
-  </table>
-  <p>迷ったら両方を計算して、タブで切り替えながら見比べるのがおすすめです。どちらも「同じ画像の中で、どこが周りと違うか」を見るのが基本の使い方です。</p>
- </section>
-
- <section id="crops">
-  <h2>使える作物と向かないケース</h2>
-  <p>VARI・TGI・GEIは普通のRGBカメラで計算できるため、水稲や芝のほかにも多くの作物で研究や現場での利用例があります。特に、葉が緑一色で地面を面的に覆う作物で使いやすい指数です。</p>
-  <table class="spec">
-   <tr><th>麦類</th><td>事例の多い作物です。生育量の把握や、茎立期前後の追肥の判断材料に使われます(GEIなど)。</td></tr>
-   <tr><th>トウモロコシ</th><td>TGIはトウモロコシの窒素施肥試験のデータをもとに作られた指数で、葉が茂った後の窒素の過不足の目安になります。</td></tr>
-   <tr><th>豆類</th><td>RGB画像の指数で地上部の生育量(バイオマス)を推定した研究があります(VARIなど)。</td></tr>
-   <tr><th>キャベツ</th><td>GEIで葉と土を分け、株ごとの葉の広がりを見ます。このツールでは株数・平均直径・最大と最小の株も自動で数えます。</td></tr>
-   <tr><th>ブロッコリー</th><td>キャベツと同じ方法で株を数え、さらに株の中心にある葉より暗い部分を花蕾として、花蕾の直径を簡易的に推定します(地上画素寸法0.5cm/px以下を推奨)。</td></tr>
-  </table>
-  <p><b>キャベツの株を数えるときの地上画素寸法の目安</b>:株数と平均直径は1〜2cm/px以下、最大・最小の株の比較は1cm/px以下、結球の直径は0.5cm/px以下です。たとえば地上画素寸法が「高度÷36.5(cm/px)」のカメラなら、1cm/pxは高度約36m、0.5cm/pxは約18mの撮影に当たります。晴天時は葉が白く反射して葉の面積が不正確になりやすいため、薄曇りの撮影が向いています。</p>
-  <p>次のような場合は、結果の読み方に注意が必要です。</p>
-  <ul>
-   <li><b>葉が少ない時期</b>:土の色の影響を受けます。VARIは逆に、葉が茂りきると値が頭打ちになりやすい指数です。</li>
-   <li><b>緑以外の色が多い時期や品種</b>:黄色い花が咲く時期、紫や斑入りの葉、紅葉・黄葉期などは、色の変化を生育の良し悪しと取り違えやすくなります。</li>
-   <li><b>タマネギ・長ネギ</b>:葉が細い筒状で株を1本ずつ分けられず、食べる部分(球や白い部分)が土の中や葉の下にあるため、株の数や大きさは上からの写真では測れません。ほ場の生育ムラは「緑被率」やGEIで見られますが、葉が細いので地上画素寸法1cm/px以下で撮影してください。このツールのレポートの対象には入れていません。</li>
-   <li><b>すき間の多い作物</b>:果樹や畝間の広い野菜は、土や雑草が混ざります。「範囲を指定」で作物の部分に絞って見てください。</li>
-   <li><b>数値の基準</b>:作物や品種ごとに実測との関係を作ってから判断に使うのが基本で、ほかの作物の基準をそのまま当てはめることはできません。</li>
-  </ul>
-  <p>このツールのレポートは、水稲・芝・麦類・トウモロコシ・豆類・キャベツ・ブロッコリーの7つの対象に合わせた所見の書式で出力できます。芝はDGCIと緑被率、麦類・キャベツ・ブロッコリーはGEI、トウモロコシはTGI、豆類はVARIを推奨指数にしています。</p>
- </section>
-
- <section id="rgb-ndvi">
-  <h2>RGB指数とNDVIの違い</h2>
-  <p>よく使われるNDVIは、近赤外線と赤の反射から計算するため、近赤外線を撮れるマルチスペクトルカメラが必要です。VARIやTGIは、一般的なドローンのカメラで撮った普通の写真(RGB)から計算できるのが利点です。</p>
-  <p>一方で、近赤外線を使わないぶん、光の当たり方やカメラの色の設定の影響を受けやすく、<b>NDVIの代わりにはなりません</b>。日付の違う画像どうしで数値をそのまま比べるのではなく、同じ画像の中での相対的な違いを見る用途に向いています。</p>
- </section>
-
- <section id="shoot">
-  <h2>きれいな結果を得る撮影のコツ</h2>
-  <ul>
-   <li><b>天気をそろえる</b>:薄曇りが理想です。晴れなら太陽が高い10時〜14時ごろに撮ると、影が短くなります。雲が流れて日なたと日陰が混ざる日は避けてください。</li>
-   <li><b>カメラの設定を固定する</b>:ホワイトバランス・露出・ISOを手動で固定すると、写真ごとの色の差が小さくなります。</li>
-   <li><b>芝は刈り込みのタイミングもそろえる</b>:刈った直後や、葉が露で濡れているときは値がずれます。</li>
-   <li><b>同じ条件で撮り直す</b>:時期を変えて比べるときは、同じ時刻・同じ高度・同じ設定で撮影します。</li>
-   <li><b>オルソ画像は色の補正を控えめに</b>:作成ソフトで強い色の調整をかけると、指数の値も変わります。</li>
-  </ul>
- </section>
-
- <section id="faq">
-  <h2>よくある質問</h2>
-  <details><summary>本当に画像はアップロードされませんか?</summary><p>はい。画像の読み込みと計算は、お使いのブラウザの中だけで行います。このページが通信するのは、ページの読み込みと広告の表示だけです。ブラウザの開発者ツールの「ネットワーク」タブで、画像が送られていないことを確認できます。</p></details>
-  <details><summary>無料で使えますか?</summary><p>はい。広告の収益で運営しているため、無料でお使いいただけます。</p></details>
-  <details><summary>スマートフォンで使えますか?</summary><p>大きな画像を扱うため、パソコンのChromeまたはEdgeでのご利用をおすすめします。スマートフォンでは小さな画像しか処理できないことがあります。</p></details>
-  <details><summary>計算した結果をGISソフトで使えますか?</summary><p>はい。出力するGeoTIFFは32bit浮動小数で、入力画像の座標を引き継ぎます。QGISなどでそのまま開けます(nodataは−9999)。</p></details>
-  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 1.9.1)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
-  <details><summary>計算結果は正しいと保証されますか?</summary><p>指数は計算式どおりに求めていますが、撮影条件で値が変わるため、生育状態や病害を診断するものではありません。判断の際は必ず現地で確認してください。</p></details>
- </section>
-</article>
+</section>
 
 <div class="ad ad-wide" aria-label="広告">
  <span class="ad-label">広告</span>
@@ -769,7 +617,7 @@ function estimate(){
  const f=+$('ds').value,ow=Math.floor(rd.W/f),oh=Math.floor(rd.H/f),b=ow*oh*4,k=want().length;
  const el=$('est');el.classList.toggle('warn',b>MAXB||k===0);
  el.textContent=k===0?'指数を1つ以上選んでください。':b>MAXB?`出力が1枚 ${fmtB(b)} になり上限(4GB)を超えます。解像度を下げてください。`
-  :`出力 ${ow.toLocaleString()} × ${oh.toLocaleString()} px、1指数あたり約 ${fmtB(b)}(計 ${fmtB(b*k)})。`+(window.showDirectoryPicker?' 「計算する」を押すと保存先フォルダを選ぶ画面が開き、計算しながら直接書き込みます。':(b*k>5e8?' このブラウザでは結果をメモリに保持するため、大きい出力は失敗することがあります。Chrome/Edgeを推奨します。':''));
+  :`出力 ${ow.toLocaleString()} × ${oh.toLocaleString()} px、1指数あたり約 ${fmtB(b)}(計 ${fmtB(b*k)})。`+(window.showDirectoryPicker?' 「解析する」を押すと保存先フォルダを選ぶ画面が開き、計算しながら直接書き込みます。':(b*k>5e8?' このブラウザでは結果をメモリに保持するため、大きい出力は失敗することがあります。Chrome/Edgeを推奨します。':''));
  $('run').disabled=!rd||b>MAXB||k===0;
 }
 for(const id of['ds','cV','cT','cG','cD','cC'])$(id).onchange=estimate;
@@ -837,6 +685,7 @@ async function run(opt){
   if(opt&&opt.select&&res.ks.includes(opt.select))select(opt.select);
   for(const k of keepRoi)await roiCompute(k.pts,k.name,k.fp);
   if(keepRoi.length){zv={z:1,tx:0,ty:0};zApply()}
+  if(typeof onAnalyzed==='function')onAnalyzed(opt);
  }catch(e){for(const o of Object.values(out))if(o.w)try{await o.w.abort()}catch(_){}
   $('pmsg').textContent=(e.message||String(e));$('pbar').style.width='0'}
  finally{$('stop').hidden=true;estimate()}
@@ -1138,7 +987,7 @@ ${tbl(['マップ上の状態','考えられる原因','現地で確認するこ
 <p class="sub">${rEsc(T.note)}</p>
 <h3>${rEsc(T.zoneT)}</h3>
 ${tbl(T.zoneC,rRows('r-zone'))}${roi.regions.length?'<p class="sub">範囲A〜Cの行は、指定した範囲から自動で作成しています。判定はデータ全体の平均との比較で、標準偏差の半分以上の差を「高い・低い」としています。面積割合は、しきい値を基準にした値です。</p>':''}
-${(rTarget==='cabbage'||rTarget==='broccoli')&&plantRes?`<h3>${rTarget==='broccoli'?'株と花蕾の検出結果':'株の検出結果'}</h3>${tbl(['項目','結果'],plantRows(plantRes))}<p class="sub">${rEsc(gsdNote(plantRes))} 直径は、上から見た葉の面積を同じ面積の円に置き換えた値(外葉を含む株の広がり)です。図1の赤い円が最大の株、青い円が最小の株です。${plantRes.head&&plantRes.head.n?'紫の円が最大の花蕾、緑の円が最小の花蕾です。花蕾の直径は、株の中心にある葉より暗い部分の面積から換算した簡易的な推定値です。':''}</p>`:''}
+${(rTarget==='cabbage'||rTarget==='broccoli')&&plantRes?`<h3>${rTarget==='broccoli'?'株と花蕾の検出結果':'株の検出結果'}</h3>${tbl(['項目','結果'],plantRows(plantRes))}<p class="sub">${rEsc(gsdNote(plantRes))} 直径は、上から見た葉の面積を同じ面積の円に置き換えた値(外葉を含む株の広がり)です。隣の株と葉が接している場合は、葉の広がりの中心を株の中心とみなし、葉を近い方の株に分けて面積を出しています。図1の赤い円が最大の株、青い円が最小の株です。${plantRes.head&&plantRes.head.n?'紫の円が最大の花蕾、緑の円が最小の花蕾です。花蕾の直径は、株の中心付近にある葉より暗い部分の面積から換算した簡易的な推定値です。':''}</p>`:''}
 ${find?`<h3>所見</h3><p>${nl(find)}</p>`:''}
 <h2>7. 推奨アクション</h2>
 ${acts.length?'<ul>'+acts.map(a=>`<li>${rEsc(a)}</li>`).join('')+'</ul>':'<p class="muted">(未記入)</p>'}
@@ -1154,7 +1003,7 @@ function rDir(x,y,w,h){return DIR9[Math.min(2,Math.floor(3*y/h))][Math.min(2,Mat
 // 不足・注意事項を調べる。need:必須(書けない)、warn:書けるが精度や表現が落ちる
 function rCheck(forReport,scope){
  const need=[],warn=[];
- if(!res)need.push('解析結果:TIFFを読み込んで「計算する」を実行してください。');
+ if(!res)need.push('解析結果:TIFFを読み込んで「解析する」を実行してください。');
  if(!rTarget)need.push('レポートの対象:「水稲」か「芝」を選んでください。');
  if(res&&scope==='roi'){
   const o=res.out[cur];
@@ -1402,9 +1251,8 @@ function prevStr(name,k){const p=prevDiff(name,k);if(!p){const r=roi.regions.fin
 $('recSave').onclick=recSave;$('recLoadBtn').onclick=()=>$('recLoad').click();
 $('recLoad').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)recLoad(f)};
 $('recClr').onclick=recClear;
-const TOOL_VER='1.9.1';
-// ---- キャベツ:株の検出(個数・直径)
-// GEIなどの指数を大津の方法で「葉」と「土」に分け、つながった葉のまとまりを1株として数える
+const TOOL_VER='1.11.0';
+// ---- キャベツ・ブロッコリー:株の検出(個数・直径)
 let plantRes=null;
 function otsu(a){
  const v=[];for(let i=0;i<a.length;i+=a.length>4e6?4:1){const x=a[i];if(x===x)v.push(x)}
@@ -1417,52 +1265,17 @@ function otsu(a){
 async function plantDetect(){
  const box=$('plantMsg');const say=(t,w)=>{box.textContent=t;box.classList.toggle('warn',!!w)};
  if(!res){say('計算後に使えます。',true);return}
- const scope=rScope(),k=res.ks.includes('GEI')?'GEI':cur;
- let arr,W,H,pixcm,toPv,scopeName;
- if(scope==='roi'){const r=roi.regions[roi.act];if(!r){say('範囲を選んでください。',true);return}
-  if(!r.res.pm){say('座標情報がないため、株の大きさ(cm)を出せません。',true);return}
-  const D=r.data,kk=res.f*res.step;arr=D[k];W=D.cw;H=D.ch;pixcm=Math.sqrt(r.res.pa)*100;toPv=(x,y)=>[(D.x0+x*D.d)/kk,(D.y0+y*D.d)/kk];scopeName='範囲'+r.name;
- }else{const g=+$('r-gsd').value;if(!(g>0)){say('地上解像度(cm/px)が分からないため、株の大きさを出せません。座標情報のある画像を使うか、「入力データ・撮影条件」の地上解像度を入力してください。',true);return}
-  arr=res.out[k].pv;W=res.pw;H=res.ph;pixcm=g*(res.ow/res.pw);toPv=(x,y)=>[x,y];scopeName='データ全体';}
- // しきい値
- const man=$('plantThr').value.trim(),thr=man!==''?+man:otsu(arr);
- if(!(thr===thr)){say('葉と土の境目を自動で決められませんでした。「葉と土の境目」に値を入れてください。',true);return}
- const n=W*H,m0=new Uint8Array(n);let valid=0;
- for(let i=0;i<n;i++){const v=arr[i];if(v===v){valid++;if(v>=thr)m0[i]=1}}
- // 小さなノイズを除く(3×3で収縮→膨張)
- const er=new Uint8Array(n),m=new Uint8Array(n);
- for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(m0[i]&&m0[i-1]&&m0[i+1]&&m0[i-W]&&m0[i+W]&&m0[i-W-1]&&m0[i-W+1]&&m0[i+W-1]&&m0[i+W+1])er[i]=1}
- for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(er[i]||er[i-1]||er[i+1]||er[i-W]||er[i+W]||er[i-W-1]||er[i-W+1]||er[i+W-1]||er[i+W+1])m[i]=m0[i]}
- // つながった葉のまとまりを数える(8近傍)
- const lab=new Int32Array(n),comps=[];let st=new Int32Array(1<<16);
- for(let i0=0;i0<n;i0++){if(!m[i0]||lab[i0])continue;const id=comps.length+1;let sp=0,area=0,sx=0,sy=0,edge=false,x0=W,x1=0,y0=H,y1=0;st[sp++]=i0;lab[i0]=id;
-  while(sp){const i=st[--sp],x=i%W,y=(i-x)/W;area++;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
-   if(x<=1||y<=1||x>=W-2||y>=H-2)edge=true;else{const a=arr[i-1],b=arr[i+1],c=arr[i-W],d=arr[i+W];if(a!==a||b!==b||c!==c||d!==d)edge=true}
-   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X;if(m[j]&&!lab[j]){lab[j]=id;if(sp>=st.length){const t=new Int32Array(st.length*2);t.set(st);st=t}st[sp++]=j}}}
-  const bw=x1-x0+1,bh=y1-y0+1;comps.push({area,x:sx/area,y:sy/area,edge,asp:Math.max(bw,bh)/Math.min(bw,bh),fill:area/(bw*bh),id,x0,x1,y0,y1})}
- const minD=+$('plantMin').value||5,minA=Math.PI*(minD/2)**2/(pixcm*pixcm);
- const C=comps.filter(c=>c.area>=minA);
- if(!C.length){say(`${scopeName}で株を見つけられませんでした(しきい値 ${fx(thr)})。「葉と土の境目」や「最小の株径」を見直してください。`,true);plantRes=null;roiDraw();return}
- const inner=C.filter(c=>!c.edge).map(c=>c.area).sort((a,b)=>a-b),med=inner.length?inner[inner.length>>1]:C.map(c=>c.area).sort((a,b)=>a-b)[C.length>>1];
- let count=0,merged=0,mergedEst=0,edges=0;const singles=[];
- for(const c of C){const dcm=2*Math.sqrt(c.area/Math.PI)*pixcm;c.d=dcm;
-  if(c.edge){c.t='edge';edges++;count++;continue}
-  if(c.area>3*med||(c.area>1.3*med&&(c.asp>1.35||c.fill<0.68))){const e=Math.max(2,Math.round(c.area/med));c.t='merged';c.est=e;merged++;mergedEst+=e;count+=e;continue}
-  c.t='single';singles.push(c);count++}
- const ds=singles.map(c=>c.d),mean=ds.reduce((s,v)=>s+v,0)/(ds.length||1),sd=Math.sqrt(ds.reduce((s,v)=>s+(v-mean)**2,0)/(ds.length||1));
- const mx=singles.reduce((a,c)=>!a||c.d>a.d?c:a,null),mn=singles.reduce((a,c)=>!a||c.d<a.d?c:a,null);
- const areaM2=valid*(pixcm/100)**2;
- let head=null,hw='';
- if(rTarget==='broccoli'){
-  if(!rd||file.name!==res.src)hw='花蕾の検出には元のTIFFが必要です。同じTIFFを読み込み直して計算してください。';
-  else if(W*H>16e6)hw='対象が大きすぎるため、花蕾は検出していません。範囲を指定して検出してください。';
-  else{const g=scope==='roi'?roi.regions[roi.act].data:{x0:0,y0:0,d:res.f*res.step};const rgb=await readRGB(g.x0,g.y0,g.d,W,H);
-   head=headStats(findHeads(singles,lab,rgb,W,pixcm,toPv,scope==='roi'?g.d/(res.f*res.step):1),singles.length)}
- }
- plantRes={k,head,target:rTarget,scope:scopeName,thr,auto:man==='',pixcm,count,singles:singles.length,merged,mergedEst,edges,mean,sd,
-  max:mx&&{d:mx.d,pos:toPv(mx.x,mx.y)},min:mn&&{d:mn.d,pos:toPv(mn.x,mn.y)},per10a:areaM2>0?count/areaM2*1000:NaN,areaM2,
-  marks:C.map(c=>{const[px,py]=toPv(c.x,c.y);return{x:px,y:py,r:c.d/2/pixcm*(scope==='roi'?roi.regions[roi.act].data.d/(res.f*res.step):1),t:c===mx?'max':c===mn?'min':c.t}})};
- plantShow();roiDraw();if(hw)say(hw,true);
+ if(!rd||file.name!==res.src){say('株の検出には元のTIFFが必要です。同じTIFFを読み込み直して計算してください。',true);return}
+ const scope=rScope();let poly=null,name='データ全体(元の解像度)';
+ if(scope==='roi'){const r=roi.regions[roi.act];if(!r){say('範囲を選んでください。',true);return}poly=r.pts;name=`範囲${r.name}(元の解像度)`}
+ const pm=roiPixM(),g=+$('r-gsd').value,pc=pm?Math.sqrt(pm.x*pm.y)*100:g>0?g/res.f:0;
+ if(!pc){say('地上解像度(cm/px)が分からないため、株の大きさを出せません。座標情報のある画像を使うか、「入力データ・撮影条件」の地上解像度を入力してください。',true);return}
+ plantStop=false;$('plantRun').disabled=true;$('plantStopBtn').hidden=false;
+ try{const r=await plantDetectFull(pc,say,poly,name);
+  if(!r){say(`${name}で株を見つけられませんでした。「葉とみなす明るさの下限」や「最小の株径」を見直してください。`,true);plantRes=null;roiDraw();return}
+  plantRes=r;plantShow();roiDraw();say(`${name}で株を検出しました(${r.secs.toFixed(0)}秒)。`);plantDone()}
+ catch(e){say(e.message==='中止しました'?'株の検出を中止しました。':'株を検出できませんでした: '+(e.message||e),true)}
+ finally{$('plantRun').disabled=false;$('plantStopBtn').hidden=true}
 }
 // 地上画素寸法の判定
 function gsdNote(p){
@@ -1472,72 +1285,196 @@ function gsdNote(p){
 }
 function plantRows(p){
  const c=v=>v===v?v.toFixed(1)+' cm':'—';
- return[['対象',p.scope],['使った指数・境目',`${p.k==='GC'?'緑被率':p.k} ${fx(p.thr)} 以上を葉とする(${p.auto?'自動':'手入力'})`],['実効の地上画素寸法',p.pixcm.toFixed(2)+' cm/px'],
+ return[['対象',p.scope],['葉の判定',`緑〜青緑の色で、明るさ ${p.vt.toFixed(2)} 以上の画素を葉とする(${p.auto?'自動':'手入力'})`],['実効の地上画素寸法',p.pixcm.toFixed(2)+' cm/px'],
   ['株数',`${p.count.toLocaleString()} 株`+(p.per10a===p.per10a?`(10aあたり約 ${Math.round(p.per10a).toLocaleString()} 株)`:'')],
-  ['平均直径',c(p.mean)+(p.singles?`(${p.singles}株で集計、標準偏差 ${p.sd.toFixed(1)} cm)`:'')],
+  ['平均直径',c(p.mean)+(p.singles?`(${p.singles.toLocaleString()}株で集計、標準偏差 ${p.sd.toFixed(1)} cm)`:'')],
   ['最大の株',p.max?c(p.max.d):'—'],['最小の株',p.min?c(p.min.d):'—'],
-  ['つながった株の塊',p.merged?`${p.merged} か所(約 ${p.mergedEst} 株と推定。直径の集計から除外)`:'なし'],['端で切れた株',p.edges?`${p.edges} 株(数には含め、直径の集計から除外)`:'なし']].concat(!p.head?[]:p.head.n?[['花蕾を検出した株',`${p.head.n} 株(直径を集計した${p.head.of}株のうち ${(p.head.n/p.head.of*100).toFixed(0)}%)`],['花蕾の平均直径',c(p.head.mean)+`(標準偏差 ${p.head.sd.toFixed(1)} cm)`],['最大の花蕾',c(p.head.max)],['最小の花蕾',c(p.head.min)]]:[['花蕾','検出できませんでした(未発達、または葉との明るさの差が小さい)']]);
+  ['端で切れた株',p.edges?`${p.edges.toLocaleString()} 株(数には含め、直径の集計から除外)`:'なし'],['除外した小さな緑',p.small?`${p.small.toLocaleString()} か所(雑草などとみなし、数に含めない)`:'なし']].concat(!p.head?[]:p.head.n?[['花蕾を検出した株',`${p.head.n.toLocaleString()} 株(直径を集計した${p.head.of.toLocaleString()}株のうち ${(p.head.n/p.head.of*100).toFixed(0)}%)`],['花蕾の平均直径',c(p.head.mean)+`(標準偏差 ${p.head.sd.toFixed(1)} cm)`],['最大の花蕾',c(p.head.max)],['最小の花蕾',c(p.head.min)]]:[['花蕾','検出できませんでした(未発達、または葉との明るさの差が小さい)']]);
 }
 function plantShow(){
  const p=plantRes,box=$('plantRes');if(!p){box.hidden=true;return}
  const t=document.createElement('table');for(const[a,b]of plantRows(p)){const tr=t.insertRow(),th=document.createElement('th');th.textContent=a;tr.append(th);tr.insertCell().textContent=b}
- box.replaceChildren(t);const n=document.createElement('p');n.className='note';n.textContent=gsdNote(p)+' 直径は、上から見た葉の面積を同じ面積の円に置き換えた値(外葉を含む株の広がり)です。マップでは、最大の株を赤、最小の株を青、つながった塊を橙の円で示しています。'+(p.head&&p.head.n?' 花蕾は紫の円で示し、最大の花蕾に「花蕾最大」、最小に「花蕾最小」を付けています。花蕾の直径は、株の中心にある葉より暗い部分の面積から換算した簡易的な推定値です。':'');box.append(n);box.hidden=false;
+ box.replaceChildren(t);const n=document.createElement('p');n.className='note';n.textContent=gsdNote(p)+' 直径は、上から見た葉の面積を同じ面積の円に置き換えた値(外葉を含む株の広がり)です。隣の株と葉が接している場合は、葉の広がりの中心を株の中心とみなし、葉を近い方の株に分けて面積を出しています。マップでは、最大の株を赤、最小の株を青の円で示しています。'+(p.head&&p.head.n?' 花蕾は紫の円で示し、最大の花蕾に「花蕾最大」、最小に「花蕾最小」を付けています。花蕾の直径は、株の中心付近にある葉より暗い部分の面積から換算した簡易的な推定値です。':'');box.append(n);box.hidden=false;
  $('plantMsg').textContent='';$('plantMsg').classList.remove('warn');
 }
 const PLM={max:['#e53935','最大'],min:['#1e88e5','最小'],hmax:['#6a1b9a','花蕾最大'],hmin:['#00897b','花蕾最小']};
 function plantSvg(){
  if(!plantRes||!res||plantRes.k!==cur)return'';const{s0}=zBase();let g='';
  const col={single:'rgba(255,255,255,.9)',edge:'rgba(255,255,255,.5)',merged:'#ff9800',max:'#e53935',min:'#1e88e5',head:'#ce93d8',hmax:'#6a1b9a',hmin:'#00897b'};
- for(const m of[...plantRes.marks,...(plantRes.head?plantRes.head.marks:[])]){const[x,y]=zFromPv(m.x,m.y),r=Math.max(2,m.r*s0*zv.z),w=PLM[m.t]?3:m.t==='merged'?2:1.2;
+ let L=[...plantRes.marks,...(plantRes.head?plantRes.head.marks:[])];const[va,vb,vc,vd]=zVisible();L=L.filter(m=>PLM[m.t]||(m.x+m.r>=va&&m.x-m.r<=vc&&m.y+m.r>=vb&&m.y-m.r<=vd));if(L.length>4000)L=L.filter(m=>PLM[m.t]||m.t==='merged').slice(0,4000);
+ for(const m of L){const[x,y]=zFromPv(m.x,m.y),r=Math.max(2,m.r*s0*zv.z),w=PLM[m.t]?3:m.t==='merged'?2:1.2;
   g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col[m.t]}" stroke-width="${w}"/>`;
   if(PLM[m.t])g+=`<text x="${x}" y="${y-r-4}" text-anchor="middle" font-size="12" font-weight="700" fill="${col[m.t]}" stroke="#fff" stroke-width="3" paint-order="stroke">${PLM[m.t][1]}</text>`}
  return g;
 }
 $('plantRun').onclick=()=>{$('plantMsg').textContent='株を検出しています…';setTimeout(plantDetect,20)};
-// ---- ブロッコリー:花蕾の検出
-// 株の中で、葉より暗い(明度が低い)まとまりのうち株の中心に近いものを花蕾とみなす簡易的な方法
-async function readRGB(x0,y0,d,cw,ch){
- const n=cw*ch,R=new Float32Array(n).fill(NaN),G=new Float32Array(n).fill(NaN),B=new Float32Array(n).fill(NaN),is=1/meta.sc,ai=res.ai,chunk=d*Math.max(1,Math.floor(512/d)),W0=rd.W;
- const yEnd=Math.min(rd.H,y0+ch*d);
- for(let y=y0,oy=0;y<yEnd&&oy<ch;y+=chunk){const rows=Math.min(chunk,yEnd-y),ras=await rd.readRows(y,rows,res.samples),ro=Math.floor(rows/d);
-  for(let j=0;j<ro&&oy+j<ch;j++)for(let i=0;i<cw;i++){const sx=x0+i*d;if(sx+d>W0)continue;let sr=0,sg=0,sb=0,c=0;
-   for(let dy=0;dy<d;dy++){let q=(j*d+dy)*W0+sx;for(let dx=0;dx<d;dx++,q++){const r=ras[0][q],g=ras[1][q],b=ras[2][q];if(r!==r||g!==g||b!==b)continue;if(ai&&ras[3][q]===0)continue;if(r===0&&g===0&&b===0)continue;sr+=r;sg+=g;sb+=b;c++}}
-   if(c){const o=(oy+j)*cw+i;R[o]=sr/c*is;G[o]=sg/c*is;B[o]=sb/c*is}}
-  oy+=ro;$('plantMsg').textContent=`花蕾の検出のため元の画像を読んでいます… ${Math.min(100,Math.round(oy/ch*100))}%`;await new Promise(z=>setTimeout(z,0))}
- return{R,G,B};
-}
-function findHeads(singles,lab,rgb,W,pixcm,toPv,rs){
- const out=[];
- for(const c of singles){
-  const bw=c.x1-c.x0+1,bh=c.y1-c.y0+1,V=new Float32Array(bw*bh).fill(NaN),vals=[];
-  for(let y=c.y0;y<=c.y1;y++)for(let x=c.x0;x<=c.x1;x++){const i=y*W+x;if(lab[i]!==c.id)continue;const r=rgb.R[i];if(r!==r)continue;const v=Math.max(r,rgb.G[i],rgb.B[i]);V[(y-c.y0)*bw+(x-c.x0)]=v;vals.push(v)}
-  if(vals.length<20)continue;
-  let lo=Infinity,hi=-Infinity;for(const v of vals){if(v<lo)lo=v;if(v>hi)hi=v}if(!(hi>lo))continue;
-  const N=64,h=new Float64Array(N);for(const v of vals)h[Math.min(N-1,Math.floor((v-lo)/(hi-lo)*N))]++;
-  let sum=0;for(let i=0;i<N;i++)sum+=i*h[i];let wB=0,sB=0,best=-1,bi=0;const tot=vals.length;
-  for(let i=0;i<N;i++){wB+=h[i];if(!wB)continue;const wF=tot-wB;if(!wF)break;sB+=i*h[i];const b2=wB*wF*(sB/wB-(sum-sB)/wF)**2;if(b2>best){best=b2;bi=i}}
-  const t=lo+(bi+1)/N*(hi-lo);let md=0,nd=0,mb=0,nb=0;for(const v of vals){if(v<t){md+=v;nd++}else{mb+=v;nb++}}
-  if(!nd||!nb||mb/nb-md/nd<0.06)continue;const fr=nd/tot;if(fr<0.02||fr>0.7)continue;
-  // 暗い部分を少し太らせてから細らせ(クロージング)、花蕾の粒の隙間を埋める
-  const dm=new Uint8Array(bw*bh);for(let i=0;i<dm.length;i++){const v=V[i];if(v===v&&v<t)dm[i]=1}
-  const dl=new Uint8Array(bw*bh),cm=new Uint8Array(bw*bh);
-  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let f=0;for(let dy=-1;dy<=1&&!f;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<bw&&Y<bh&&dm[Y*bw+X]){f=1;break}}dl[y*bw+x]=f}
-  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let f=1;for(let dy=-1;dy<=1&&f;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=bw||Y>=bh||!dl[Y*bw+X]){f=0;break}}const v=V[y*bw+x];cm[y*bw+x]=f&&v===v?1:0}
-  // 暗いまとまりのうち、株の中心の近くにある最大のもの
-  const lb=new Int32Array(bw*bh),cx=c.x-c.x0,cy=c.y-c.y0,rP=Math.sqrt(c.area/Math.PI);let id=0,pick=null;
-  for(let i0=0;i0<cm.length;i0++){if(!cm[i0]||lb[i0])continue;id++;const q=[i0];lb[i0]=id;let a=0,sx=0,sy=0;
-   while(q.length){const i=q.pop(),x=i%bw,y=(i-x)/bw;a++;sx+=x;sy+=y;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=bw||Y>=bh)continue;const j=Y*bw+X;if(cm[j]&&!lb[j]){lb[j]=id;q.push(j)}}}
-   const mx=sx/a,my=sy/a;if(a<8||Math.hypot(mx-cx,my-cy)>0.4*rP)continue;if(!pick||a>pick.a)pick={a,x:mx+c.x0,y:my+c.y0}}
-  if(!pick)continue;const d=2*Math.sqrt(pick.a/Math.PI)*pixcm,[px,py]=toPv(pick.x,pick.y);out.push({d,x:px,y:py,r:d/2/pixcm*rs})
- }
- return out;
-}
+// ---- ブロッコリー:花蕾の集計
 function headStats(hs,nSingles){
  if(!hs.length)return{n:0,of:nSingles,marks:[]};
  const ds=hs.map(h=>h.d),mean=ds.reduce((s,v)=>s+v,0)/ds.length,sd=Math.sqrt(ds.reduce((s,v)=>s+(v-mean)**2,0)/ds.length);
  const mx=hs.reduce((a,h)=>!a||h.d>a.d?h:a,null),mn=hs.reduce((a,h)=>!a||h.d<a.d?h:a,null);
  return{n:hs.length,of:nSingles,mean,sd,max:mx.d,min:mn.d,marks:hs.map(h=>({x:h.x,y:h.y,r:h.r,t:h===mx?'hmax':h===mn?'hmin':'head'}))};
 }
+// ---- 株の検出(元の解像度):色と明るさで葉を判定→形をならす→距離の地図で株の中心を探す→葉の画素を最寄りの中心に割り当てて株の面積を出す
+// 画像を帯状に読み、帯の上下に「のりしろ」を付けて処理するため、大きな画像でもメモリを抑えて元の解像度のまま検出できる
+let plantStop=false;
+function pdSum(src,w,h,r){
+ const a=new Uint16Array(w*h);
+ for(let y=0;y<h;y++){const o=y*w;let c=0;for(let x=0;x<=Math.min(r,w-1);x++)c+=src[o+x];
+  for(let x=0;x<w;x++){a[o+x]=c;const p=x+r+1,q=x-r;if(p<w)c+=src[o+p];if(q>=0)c-=src[o+q]}}
+ const out=new Uint32Array(w*h),acc=new Uint32Array(w);
+ for(let y=0;y<=Math.min(r,h-1);y++){const q=y*w;for(let x=0;x<w;x++)acc[x]+=a[q+x]}
+ for(let y=0;y<h;y++){out.set(acc,y*w);const p=y+r+1,q=y-r;if(p<h){const o=p*w;for(let x=0;x<w;x++)acc[x]+=a[o+x]}if(q>=0){const o=q*w;for(let x=0;x<w;x++)acc[x]-=a[o+x]}}
+ return out;
+}
+const pdLen=(i,n,r)=>Math.min(i+r,n-1)-Math.max(i-r,0)+1;
+// mode 0:膨張 1:収縮 2:多数決
+function pdMorph(m,w,h,r,mode){
+ const s=pdSum(m,w,h,r),o=new Uint8Array(w*h);
+ for(let y=0;y<h;y++){const ly=pdLen(y,h,r),b=y*w;for(let x=0;x<w;x++){const i=b+x,v=s[i];
+  o[i]=mode===0?(v?1:0):mode===1?(v===ly*pdLen(x,w,r)?1:0):(2*v>=ly*pdLen(x,w,r)?1:0)}}
+ return o;
+}
+// 距離の地図(葉の画素から最も近い葉以外の画素までの距離、画素単位、面取り距離で近似)
+function pdDT(m,w,h,cap){
+ const a=0.955,b=1.3693,D=new Float32Array(w*h);for(let i=0;i<D.length;i++)D[i]=m[i]?cap:0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;let v=D[i];if(!v)continue;
+  if(x>0&&D[i-1]+a<v)v=D[i-1]+a;if(y>0){if(D[i-w]+a<v)v=D[i-w]+a;if(x>0&&D[i-w-1]+b<v)v=D[i-w-1]+b;if(x<w-1&&D[i-w+1]+b<v)v=D[i-w+1]+b}D[i]=v}
+ for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;let v=D[i];if(!v)continue;
+  if(x<w-1&&D[i+1]+a<v)v=D[i+1]+a;if(y<h-1){if(D[i+w]+a<v)v=D[i+w]+a;if(x<w-1&&D[i+w+1]+b<v)v=D[i+w+1]+b;if(x>0&&D[i+w-1]+b<v)v=D[i+w-1]+b}D[i]=v}
+ return D;
+}
+// 箱型の平均を3回かけてガウスぼかしに近づける
+function pdBlur(D,w,h,r,times){
+ let A=D,T=new Float32Array(w*h);
+ for(let t=0;t<times;t++){
+  for(let y=0;y<h;y++){const o=y*w;let c=0;for(let x=0;x<=Math.min(r,w-1);x++)c+=A[o+x];
+   for(let x=0;x<w;x++){T[o+x]=c/pdLen(x,w,r);const p=x+r+1,q=x-r;if(p<w)c+=A[o+p];if(q>=0)c-=A[o+q]}}
+  const O=new Float32Array(w*h),acc=new Float64Array(w);
+  for(let y=0;y<=Math.min(r,h-1);y++){const q=y*w;for(let x=0;x<w;x++)acc[x]+=T[q+x]}
+  for(let y=0;y<h;y++){const ly=pdLen(y,h,r),o=y*w;for(let x=0;x<w;x++)O[o+x]=acc[x]/ly;const p=y+r+1,q=y-r;if(p<h){const s=p*w;for(let x=0;x<w;x++)acc[x]+=T[s+x]}if(q>=0){const s=q*w;for(let x=0;x<w;x++)acc[x]-=T[s+x]}}
+  A=O}
+ return A;
+}
+// 葉に囲まれた小さな穴(花蕾・結球の陰など)を埋める
+function pdFill(m,w,h,amax){
+ const seen=new Uint8Array(w*h),q=new Int32Array(w*h);
+ for(let s=0;s<w*h;s++){if(m[s]||seen[s])continue;let qh=0,qt=0,touch=false;q[qt++]=s;seen[s]=1;
+  while(qh<qt){const i=q[qh++],x=i%w,y=(i-x)/w;if(x===0||y===0||x===w-1||y===h-1)touch=true;
+   if(x>0&&!m[i-1]&&!seen[i-1]){seen[i-1]=1;q[qt++]=i-1}if(x<w-1&&!m[i+1]&&!seen[i+1]){seen[i+1]=1;q[qt++]=i+1}
+   if(y>0&&!m[i-w]&&!seen[i-w]){seen[i-w]=1;q[qt++]=i-w}if(y<h-1&&!m[i+w]&&!seen[i+w]){seen[i+w]=1;q[qt++]=i+w}}
+  if(!touch&&qt<=amax)for(let k=0;k<qt;k++)m[q[k]]=1}
+ return m;
+}
+function pdOtsu(h,N){let tot=0,sum=0;for(let i=0;i<N;i++){tot+=h[i];sum+=i*h[i]}if(!tot)return -1;
+ let wB=0,sB=0,best=-1,bi=-1;for(let i=0;i<N;i++){wB+=h[i];if(!wB)continue;const wF=tot-wB;if(!wF)break;sB+=i*h[i];const b2=wB*wF*(sB/wB-(sum-sB)/wF)**2;if(b2>best){best=b2;bi=i}}return bi}
+async function plantDetectFull(p,say,poly,scopeName){
+ const W=rd.W,H=rd.H,isB=rTarget==='broccoli',kk=res.f*res.step,is=1/meta.sc,ai=res.ai,nd=rd.nd,t0=performance.now();
+ let X0=0,X1=W,Y0=0,Y1=H,S=null;
+ if(poly){S=poly.map(q=>[q[0]*kk,q[1]*kk]);const xs=S.map(q=>q[0]),ys=S.map(q=>q[1]);
+  X0=Math.max(0,Math.floor(Math.min(...xs)));X1=Math.min(W,Math.ceil(Math.max(...xs)));Y0=Math.max(0,Math.floor(Math.min(...ys)));Y1=Math.min(H,Math.ceil(Math.max(...ys)))}
+ const BW=X1-X0;if(BW<4||Y1-Y0<4)return null;
+ // 大きさの設定(cm→画素)
+ const minD=+$('plantMin').value||10,rmin=Math.max(1.5,0.4*minD)/p,RM=Math.ceil(60/p),
+  wb=Math.max(1,Math.round(3/p)),kc=Math.max(1,Math.round(3/p)),amax=Math.round(Math.PI*(12/p)**2),ko=Math.max(1,Math.round(2/p)),bb=Math.max(1,Math.round(1.7/p)),wl=Math.max(1,Math.round(rmin));
+ const hm=wb+2*kc+2*ko+2,haloDT=hm+RM+3*bb+wl+2,SH=Math.max(256,haloDT*2);
+ const span=y=>{const yc=y+.5,xc=[];for(let i=0;i<S.length;i++){const a=S[i],b=S[(i+1)%S.length];if((a[1]<=yc)!==(b[1]<=yc))xc.push(a[0]+(yc-a[1])/(b[1]-a[1])*(b[0]-a[0]))}return xc.sort((u,v)=>u-v)};
+ // 1行分の画素を判定:有効な画素か、葉の色か(明るさの下限 vt)
+ function classify(ras,ra,rows,vt,needV){
+  const n=rows*BW,val=new Uint8Array(n),m=new Uint8Array(n),vv=needV?new Float32Array(n):null;
+  for(let j=0;j<rows;j++){const gy=ra+j,o=j*BW,q0=j*W,xc=S?span(gy):null;let ti=0;
+   for(let x=0;x<BW;x++){const gx=X0+x;
+    if(xc){while(ti<xc.length&&xc[ti]<=gx+.5)ti++;if(!(ti&1))continue}
+    const q=q0+gx,R=ras[0][q],G=ras[1][q],B=ras[2][q];
+    if(R!==R||G!==G||B!==B)continue;if(ai&&ras[3][q]===0)continue;if(R===0&&G===0&&B===0)continue;if(nd!=null&&R===nd&&G===nd&&B===nd)continue;
+    val[o+x]=1;const r=R*is,g=G*is,b=B*is,mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);if(vv)vv[o+x]=Math.min(1,mx);
+    if(mx<vt||d<=0||d<0.08*mx)continue;let hu=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hu*=60;
+    if(hu>=70&&hu<=200&&!(hu<100&&d/mx>=0.42))m[o+x]=1}}
+  return{val,m,vv};
+ }
+ // 帯ごとの処理:葉の判定→多数決でならす→クロージング(葉の隙間を埋める)→葉に囲まれた小さな穴(花蕾など)を埋める→オープニング(細かな雑草やノイズを除く)
+ function leafMask(c,rows){let m=pdMorph(c.m,BW,rows,wb,2);m=pdMorph(pdMorph(m,BW,rows,kc,0),BW,rows,kc,1);m=pdFill(m,BW,rows,amax);m=pdMorph(pdMorph(m,BW,rows,ko,1),BW,rows,ko,0);for(let i=0;i<m.length;i++)if(!c.val[i])m[i]=0;return m}
+ const nPass=isB?3:2;let passNo=0;
+ const prog=(no,y)=>{const pr=((no-1)+(y-Y0)/(Y1-Y0))/nPass,el=(performance.now()-t0)/1000;
+  say(`元の解像度で株を検出しています… ${(pr*100).toFixed(0)}%(${no}/${nPass}回目の読み込み、経過 ${el.toFixed(0)}秒`+(pr>0.03?`、残り約 ${Math.max(0,el/pr-el).toFixed(0)}秒`:'')+')')};
+ async function strips(halo,fn,no){
+  for(let y0=Y0;y0<Y1;y0+=SH){
+   if(plantStop)throw new Error('中止しました');
+   const y1=Math.min(Y1,y0+SH),ra=Math.max(0,y0-halo),rb=Math.min(H,y1+halo),rows=rb-ra;
+   const ras=await rd.readRows(ra,rows,res.samples);fn(ras,ra,rows,y0,y1);
+   prog(no,y1);await new Promise(z=>setTimeout(z,0));
+  }
+ }
+ // 明るさの下限:手入力、または画像の一部を読んで自動で決める
+ const man=$('plantThr').value.trim();let vt=+man;
+ if(man===''||!(vt>0&&vt<1)){
+  const NB=64,hv=new Float64Array(NB),step=Math.max(256,Math.floor((Y1-Y0)/40));
+  for(let y=Y0;y<Y1;y+=step){if(plantStop)throw new Error('中止しました');const rows=Math.min(8,Y1-y),ras=await rd.readRows(y,rows,res.samples),c=classify(ras,y,rows,0,true);
+   for(let i=0;i<c.m.length;i++)if(c.m[i])hv[Math.min(NB-1,Math.floor(c.vv[i]*NB))]++;
+   say(`葉とみなす明るさを決めています… ${Math.round((y-Y0)/(Y1-Y0)*100)}%`);await new Promise(z=>setTimeout(z,0))}
+  const bi=pdOtsu(hv,NB);if(bi<0)return null;vt=Math.min(0.5,Math.max(0.2,0.75*(bi+1)/NB));
+ }
+ // 1回目:距離の地図の山(株の中心の候補)を集める
+ let pc=0,PX=new Float64Array(4096),PY=new Float64Array(4096),PD=new Float32Array(4096);
+ const addP=(x,y,d)=>{if(pc>=PX.length){const g=(a,T)=>{const b=new T(a.length*2);b.set(a);return b};PX=g(PX,Float64Array);PY=g(PY,Float64Array);PD=g(PD,Float32Array)}PX[pc]=x;PY[pc]=y;PD[pc]=d;pc++};
+ await strips(haloDT,(ras,ra,rows,y0,y1)=>{
+  const c=classify(ras,ra,rows,vt,false),m=leafMask(c,rows),D=pdDT(m,BW,rows,RM*4),Ds=pdBlur(D,BW,rows,bb,3);
+  const hx=new Float32Array(BW*rows);
+  for(let j=0;j<rows;j++){const o=j*BW;for(let x=0;x<BW;x++){let v=-1;const a=Math.max(0,x-wl),b=Math.min(BW-1,x+wl);for(let t=a;t<=b;t++)if(Ds[o+t]>v)v=Ds[o+t];hx[o+x]=v}}
+  for(let gy=y0;gy<y1;gy++){const j=gy-ra,o=j*BW,ja=Math.max(0,j-wl),jb=Math.min(rows-1,j+wl);
+   for(let x=0;x<BW;x++){const i=o+x,v=Ds[i];if(!m[i]||D[i]<rmin)continue;let ok=true;for(let t=ja;t<=jb&&ok;t++)if(hx[t*BW+x]>v)ok=false;if(ok)addP(X0+x,gy,D[i])}}
+ },++passNo);
+ if(!pc)return null;
+ // 近すぎる候補をまとめる(高い山を優先。大きな株の縁にある小さな山は、その株の葉の一部とみなす)
+ const G=RM,gw=Math.ceil(W/G)+1,gh=Math.ceil(H/G)+1,ord=Array.from({length:pc},(_,i)=>i).sort((a,b)=>PD[b]-PD[a]),grid=new Map(),keep=[];
+ for(const i of ord){const cx=Math.floor(PX[i]/G),cy=Math.floor(PY[i]/G);let ok=true;
+  for(let dy=-1;dy<=1&&ok;dy++)for(let dx=-1;dx<=1&&ok;dx++){const L=grid.get((cy+dy)*gw+cx+dx);if(!L)continue;for(const j of L){const dd=Math.hypot(PX[i]-PX[j],PY[i]-PY[j]);if(dd<Math.max(PD[i],PD[j])||(PD[i]<0.5*PD[j]&&dd<PD[i]+PD[j])){ok=false;break}}}
+  if(ok){keep.push(i);const k=cy*gw+cx;(grid.get(k)||grid.set(k,[]).get(k)).push(i)}}
+ const nK=keep.length,KX=new Float64Array(nK),KY=new Float64Array(nK);keep.forEach((i,t)=>{KX[t]=PX[i];KY[t]=PY[i]});
+ const cell=Array.from({length:gw*gh},()=>[]);for(let t=0;t<nK;t++)cell[Math.floor(KY[t]/G)*gw+Math.floor(KX[t]/G)].push(t);
+ // セルの行ごとに、近くの中心の一覧をまとめておく
+ let cyC=-1,cand=null;const candRow=cy=>{if(cy===cyC)return cand;cyC=cy;cand=new Array(gw);for(let cx=0;cx<gw;cx++){const L=[];for(let dy=-1;dy<=1;dy++){const yy=cy+dy;if(yy<0||yy>=gh)continue;for(let dx=-1;dx<=1;dx++){const xx=cx+dx;if(xx<0||xx>=gw)continue;for(const t of cell[yy*gw+xx])L.push(t)}}cand[cx]=Int32Array.from(L)}return cand};
+ const nearest=(x,y,lim2)=>{const L=candRow(Math.floor(y/G))[Math.floor(x/G)];let best=-1,bd=lim2;for(let u=0;u<L.length;u++){const t=L[u],dx=KX[t]-x,dy=KY[t]-y,d2=dx*dx+dy*dy;if(d2<bd){bd=d2;best=t}}return best};
+ // 2回目:葉の画素を最寄りの中心に割り当てて面積を数える。範囲の外や画像の端に近い株を調べる
+ const area=new Float64Array(nK),dmin=new Float64Array(nK).fill(Infinity);let valid=0;const RM2=RM*RM;
+ cyC=-1;
+ await strips(hm,(ras,ra,rows,y0,y1)=>{
+  const c=classify(ras,ra,rows,vt,false),m=leafMask(c,rows);
+  for(let gy=y0;gy<y1;gy++){const j=gy-ra,o=j*BW;
+   for(let x=0;x<BW;x++){const i=o+x,gx=X0+x;
+    if(c.val[i]){valid++;if(m[i]){const t=nearest(gx,gy,RM2);if(t>=0)area[t]++}continue}
+    // 有効な画素に接する無効な画素(範囲の外・nodata)は、株の端の判定に使う
+    if((x>0&&c.val[i-1])||(x<BW-1&&c.val[i+1])||(j>0&&c.val[i-BW])||(j<rows-1&&c.val[i+BW])){const L=candRow(Math.floor(gy/G))[Math.floor(gx/G)];for(let u=0;u<L.length;u++){const t=L[u],d=Math.hypot(KX[t]-gx,KY[t]-gy);if(d<dmin[t])dmin[t]=d}}}}
+ },++passNo);
+ // 株の一覧:小さすぎる緑(雑草など)を除き、端で切れた株を分ける
+ const P=[];for(let t=0;t<nK;t++){if(!area[t])continue;const rp=Math.sqrt(area[t]/Math.PI),de=Math.min(dmin[t],KX[t]-X0,X1-1-KX[t],KY[t]-Y0,Y1-1-KY[t]);P.push({i:t,x:KX[t],y:KY[t],area:area[t],rp,d:2*rp*p,edge:de<rp*0.95})}
+ // 面積で重み付けした中央値(畑の株の代表的な大きさ)の35%未満は、雑草などの小さな緑とみなす
+ const inner=P.filter(c=>!c.edge).map(c=>c.d).sort((a,b)=>a-b);let tw=0,cw=0,medD=0;for(const d of inner)tw+=d*d;for(const d of inner){cw+=d*d;if(cw>=tw/2){medD=d;break}}
+ const dCut=Math.max(minD,0.35*medD);
+ const C=P.filter(c=>c.d>=dCut),small=P.length-C.length;if(!C.length)return null;
+ let edges=0;const singles=[];for(const c of C){if(c.edge){c.t='edge';edges++}else{c.t='single';singles.push(c)}}
+ // ブロッコリー:3回目で、株の中心付近(株の半径の55%以内)の明るさの分布から、葉より暗い花蕾の画素を数える
+ let head=null;
+ if(isB){
+  const NB=64,nS=singles.length,sOf=new Int32Array(nK).fill(-1),rH2=new Float64Array(nK);singles.forEach((c,s)=>{sOf[c.i]=s;rH2[c.i]=(0.55*c.rp)**2});
+  const hist=new Float64Array(nS*NB);cyC=-1;
+  if(nS)await strips(0,(ras,ra,rows,y0,y1)=>{const c=classify(ras,ra,rows,vt,true);
+   for(let gy=y0;gy<y1;gy++){const o=(gy-ra)*BW;for(let x=0;x<BW;x++){const i=o+x;if(!c.val[i])continue;const t=nearest(X0+x,gy,RM2);if(t<0)continue;const s=sOf[t];if(s<0)continue;const dx=KX[t]-X0-x,dy=KY[t]-gy;if(dx*dx+dy*dy>rH2[t])continue;hist[s*NB+Math.min(NB-1,Math.floor(c.vv[i]*NB))]++}}
+  },++passNo);
+  const hs=[];
+  for(let s=0;s<nS;s++){const h=hist.subarray(s*NB,s*NB+NB),bi=pdOtsu(h,NB);if(bi<0)continue;let nd_=0,md=0,nb=0,mb=0,tot=0;for(let i=0;i<NB;i++){tot+=h[i];if(i<=bi){nd_+=h[i];md+=i*h[i]}else{nb+=h[i];mb+=i*h[i]}}
+   if(tot<20||!nd_||!nb||(mb/nb-md/nd_)/NB<0.06)continue;const fr=nd_/tot;if(fr<0.02||fr>0.7)continue;
+   const c=singles[s],d=2*Math.sqrt(nd_/Math.PI)*p;hs.push({d,x:c.x/kk,y:c.y/kk,r:d/2/p/kk})}
+  head=headStats(hs,nS);
+ }
+ const ds=singles.map(c=>c.d),mean=ds.reduce((s,v)=>s+v,0)/(ds.length||1),sd=Math.sqrt(ds.reduce((s,v)=>s+(v-mean)**2,0)/(ds.length||1));
+ const mx=singles.reduce((a,c)=>!a||c.d>a.d?c:a,null),mn=singles.reduce((a,c)=>!a||c.d<a.d?c:a,null),areaM2=valid*(p/100)**2,count=C.length;
+ return{method:'dt',k:res.ks.includes('GEI')?'GEI':cur,head,target:rTarget,scope:scopeName,vt,auto:man==='',pixcm:p,count,singles:singles.length,small,edges,mean,sd,
+  max:mx&&{d:mx.d,pos:[mx.x/kk,mx.y/kk]},min:mn&&{d:mn.d,pos:[mn.x/kk,mn.y/kk]},per10a:areaM2>0?count/areaM2*1000:NaN,areaM2,secs:(performance.now()-t0)/1000,
+  marks:C.map(c=>({x:c.x/kk,y:c.y/kk,r:c.rp/kk,t:c===mx?'max':c===mn?'min':c.t}))};
+}
+function plantDone(){if(typeof onPlantDone==='function')onPlantDone()}
+$('plantStopBtn').onclick=()=>{plantStop=true};
 function rMsg(m){$('r-msg').textContent=m;$('r-msg').hidden=!m}
 $('r-open').onclick=()=>{if(!rGate())return;const w=window.open('','_blank');if(!w){rMsg('ポップアップがブロックされました。ブラウザで許可するか、「HTMLで保存」を使ってください。');return}w.document.open();w.document.write(rBuild());w.document.close()};
 $('r-save').onclick=()=>{if(!rGate())return;const nm=(($('r-site').value.trim()||res.stem)+'_'+(rTarget==='rice'?'水稲':'芝')+'_レポート.html').replace(/[\\/:*?"<>|]/g,'_');saveLink(nm,new Blob([rBuild()],{type:'text/html'}))};
@@ -1784,6 +1721,24 @@ document.addEventListener('keydown',e=>{if(!roi.mode||/INPUT|TEXTAREA|SELECT/.te
  if(e.key==='Escape'){roi.mode=false;roi.pts=[];roiUI();roiDraw();zInfo()}else if(e.key==='Backspace'){e.preventDefault();roi.pts.pop();roiUI();roiDraw()}else if(e.key==='Enter')roiClose()});
 
 new ResizeObserver(()=>{if(res)zApply()}).observe(mapbox);
+
+// ---- かんたん操作(ウェブ版):レポートの作物→おすすめ指数(設定は自動で、画面には出さない)、解析後の自動処理
+const REC={rice:['VARI'],turf:['DGCI','GC'],wheat:['GEI'],corn:['TGI'],bean:['VARI'],cabbage:['GEI'],broccoli:['GEI']};
+function applyRec(t){
+ const ks=REC[t]||['VARI','TGI'];for(const k of ALLK)$(KCB[k]).checked=ks.includes(k);estimate();
+ $('cropIdx').textContent=`おすすめの指数:${ks.map(k=>KNAME[k]).join('・')}(${ks.map(k=>KDESC[k].split('。')[0]).join('/')})。設定は自動で決まります。`+(res&&!ks.every(k=>res.ks.includes(k))?' 解析済みの画像は、もう一度「解析する」を押すとこの指数で計算し直します。':'');
+}
+for(const b of document.querySelectorAll('[data-rt]'))b.addEventListener('click',()=>applyRec(b.dataset.rt));
+$('run').addEventListener('click',()=>{$('doneBar').hidden=true});
+function autoFind(){if(rTarget&&!$('r-find').value.trim()){$('r-scope-all').checked=true;rAutoFind()}}
+function doneMsg(){const bar=$('doneBar');bar.replaceChildren();const t=document.createElement('div');t.textContent='解析と所見の作成が終わりました。案件情報を入れて、レポートを出力できます。';const b=document.createElement('button');b.type='button';b.textContent='レポート作成へ移動';b.onclick=()=>$('rptCard').scrollIntoView({behavior:'smooth'});bar.append(t,b);bar.hidden=false}
+function onAnalyzed(opt){
+ const bar=$('doneBar');bar.hidden=false;
+ if(!rTarget){bar.textContent='解析が終わりました。「2. レポートの作物を選ぶ」で作物を選び、もう一度「解析する」を押すと、その作物向けの計算と所見の作成を行います。';return}
+ if((rTarget==='cabbage'||rTarget==='broccoli')&&!opt){bar.textContent='解析が終わりました。続けて株の検出を行っています(大きな画像では数分かかります)…';$('r-scope-all').checked=true;plantDetect();return}
+ autoFind();doneMsg();
+}
+function onPlantDone(){if($('doneBar').hidden)return;autoFind();doneMsg()}
 
 }
 </script>
