@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- RGB植生指数ツール ver 1.13.0 (2026-12-18) -->
+<!-- RGB植生指数ツール ver 2.0.0 (2026-12-19) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RGB植生指数ツール|ドローン画像からVARI・TGI・GEI・DGCIを無料で計算</title>
-<meta name="description" content="ドローンのRGBオルソ画像(TIFF)から植生指数VARI・TGI・GEI・DGCIと緑被率をブラウザで無料計算。インストール不要、画像は送信しない(広告の表示のみ通信する)。指数マップ・統計・GeoTIFF出力、水稲・芝・麦類・トウモロコシ・豆類向けのレポート作成に対応。">
+<meta name="description" content="ドローンのRGBオルソ画像(TIFF)から植生指数VARI・TGI・GEI・DGCIと緑被率を、マルチスペクトルの反射率データからNDVI・NDRE・GNDVIをブラウザで無料計算。インストール不要、画像は送信しない(広告の表示のみ通信する)。指数マップ・統計・GeoTIFF出力、水稲・芝・麦類・トウモロコシ・豆類向けのレポート作成に対応。">
 <meta property="og:title" content="RGB植生指数ツール">
 <meta property="og:description" content="ドローンのRGB画像からVARI・TGI・GEI・DGCIを無料で計算。画像は送信しない(広告の表示のみ通信する)">
 <meta property="og:type" content="website">
@@ -140,22 +140,28 @@ details.onion{margin:6px 0 0;font-size:13px;color:var(--mute)}details.onion summ
 @media(max-width:600px){.toc ol{columns:1}.doc section{padding:14px 16px}}
 .top .ver{margin:4px 0 0;font-size:13px;opacity:.8;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 #plantRes table{width:100%;table-layout:fixed}#plantRes th{width:13em;text-align:left;vertical-align:top;white-space:normal}#plantRes td{white-space:normal;overflow-wrap:anywhere;text-align:left}
+#msBox{margin-top:10px}#msBox .msmode{display:flex;gap:8px;align-items:center;font-size:14px}#msBox .bands{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}#msBox .bands label{font-size:13px;display:flex;flex-direction:column;gap:2px}#msBox .bands select{width:100%}#msBox .msmode select{flex:1}
 </style>
 </head>
 <body>
 <header class="top">
  <h1>RGB植生指数ツール</h1>
- <p class="ver">ver 1.13.0 ・ 更新日 2026年12月18日</p>
- <p>可視光オルソ画像(TIFF)から VARI・TGI・GEI・DGCI・緑被率 を計算し、水稲・芝・麦類・トウモロコシ・豆類・キャベツ・ブロッコリー向けの解析レポートも出力できます。画像は送信しない(広告の表示のみ通信する)。インストール不要・無料、PCのChrome/Edge向け。<a href="help.html" style="color:#f2c230">使い方・用語の解説</a></p>
+ <p class="ver">ver 2.0.0 ・ 更新日 2026年12月19日</p>
+ <p>可視光オルソ画像(TIFF)から VARI・TGI・GEI・DGCI・緑被率 を、マルチスペクトルカメラの反射率データから NDVI・NDRE・GNDVI を計算し、水稲・芝・麦類・トウモロコシ・豆類・キャベツ・ブロッコリー向けの解析レポートも出力できます。画像は送信しない(広告の表示のみ通信する)。インストール不要・無料、PCのChrome/Edge向け。<a href="help.html" style="color:#f2c230">使い方・用語の解説</a></p>
 </header>
 
 <div class="wrap">
  <aside>
   <div class="card steps">
    <h2><span class="sn">1</span>画像を選ぶ <a class="hlp" href="help.html#howto" target="_blank" rel="noopener" title="使い方">?</a></h2>
-   <div id="drop" tabindex="0" role="button" aria-label="TIFFファイルを選択"><b>TIFFをここにドロップ</b><small>またはクリックして選択(.tif / .tiff)</small></div>
-   <input type="file" id="fi" accept=".tif,.tiff,image/tiff">
+   <div id="drop" tabindex="0" role="button" aria-label="TIFFファイルを選択"><b>TIFFをここにドロップ</b><small>またはクリックして選択(.tif / .tiff)。マルチスペクトルはバンドごとのTIFFをまとめて選べます</small></div>
+   <input type="file" id="fi" accept=".tif,.tiff,image/tiff" multiple>
    <dl class="info" id="info" hidden></dl>
+   <div id="msBox" hidden>
+    <label class="msmode">画像の種類 <a class="hlp" href="help.html#ms" target="_blank" rel="noopener" title="マルチスペクトルカメラのデータ">?</a><select id="dmode"><option value="rgb">RGB(通常のカメラ)</option><option value="ms">マルチスペクトル(反射率)</option></select></label>
+    <div class="row bands" id="msBands" hidden><label>緑 <select id="mG"></select></label><label>赤 <select id="mR"></select></label><label>レッドエッジ <select id="mRE"></select></label><label>近赤外 <select id="mN"></select></label></div>
+    <p class="note" id="msNote"></p>
+   </div>
    <p class="note warn" id="ferr" hidden></p>
    <h2><span class="sn">2</span>レポートの作物を選ぶ <a class="hlp" href="help.html#crops" target="_blank" rel="noopener" title="作物と指数">?</a></h2>
    <div class="rpt-target">
@@ -196,6 +202,9 @@ details.onion{margin:6px 0 0;font-size:13px;color:var(--mute)}details.onion summ
     <label><input type="checkbox" id="cG"> GEI</label>
     <label><input type="checkbox" id="cD"> DGCI</label>
     <label><input type="checkbox" id="cC"> 緑被率</label>
+    <label><input type="checkbox" id="cN"> NDVI</label>
+    <label><input type="checkbox" id="cNR"> NDRE</label>
+    <label><input type="checkbox" id="cGN"> GNDVI</label>
    </div>
    <div class="row" id="gcSet" style="font-size:14px;margin-top:0;gap:4px 12px"><span style="flex-basis:100%;color:var(--mute)">緑被率で緑とする色</span><span style="white-space:nowrap">色相 <input type="number" id="gcH0" value="60" min="0" max="360" step="1" style="width:64px">〜<input type="number" id="gcH1" value="180" min="0" max="360" step="1" style="width:64px">°</span><span style="white-space:nowrap">彩度 <input type="number" id="gcS0" value="0.15" min="0" max="1" step="0.01" style="width:68px"> 以上</span>
    </div>
@@ -458,6 +467,7 @@ class TiffReader{
   this.bytes=this.bps/8;
  }
  bandCount(){return this.byImg?Math.min(this.spp,4):this.spp}
+ get desc(){const m=this.t&&this.t[42112];if(!m)return null;const d=[];String(m).replace(/<Item[^>]*name="DESCRIPTION"[^>]*sample="(\d+)"[^>]*>([^<]*)<\/Item>/g,(_,i,v)=>{d[+i]=v});return d.length?d:null}
  async decode(idx,raw){
   const yb=Math.floor((idx%this.per)/this.bx)*this.bh,rows=this.tiled?this.bh:Math.min(this.bh,this.H-yb);
   if(this.byImg){
@@ -552,8 +562,62 @@ function compute(R,G,B,A,stride,rows,f,ow,sc,nd,doV,doT,hunt,vr,tr,doE,er,x){
  }
  return{V,T,E,D:Dg,C,ro};
 }
-function idxOf(r,k){return k==='VARI'?r.V:k==='TGI'?r.T:k==='GEI'?r.E:k==='DGCI'?r.D:r.C
+function idxOf(r,k){return k==='VARI'?r.V:k==='TGI'?r.T:k==='GEI'?r.E:k==='DGCI'?r.D:k==='NDVI'?r.N:k==='NDRE'?r.NR:k==='GNDVI'?r.GN:r.C
 }
+// ---- マルチスペクトル:バンドごとに分かれたTIFFを1つの多バンド画像として読む(画素数・座標が同じであること)
+class MultiReader{
+ constructor(rs,names){this.rs=rs;this.names=names;const a=rs[0];for(const k of['W','H','geo','hasGeo','nd','fmt','bps','T','tiled','bw','bh','big','compName','photo'])this[k]=a[k];this.spp=rs.length;this.hasAlpha=false;this.multi=true}
+ bandCount(){return this.rs.length}
+ async readRows(y0,rows,samples){const o=[];for(const s of samples)o.push((await this.rs[s].readRows(y0,rows,[0]))[0]);return o}
+}
+// ファイル名やバンドの説明からバンドの種類を推定する
+function bandRole(s){s=String(s||'').toLowerCase().replace(/[\s\-]+/g,'_');
+ if(/nir|near_?infra|近赤外|_nr\b/.test(s))return'N';if(/red_?edge|rededge|_re(\b|_|\.)|\bre\b|_reg\b|レッドエッジ/.test(s))return'RE';
+ if(/(^|[_.])red([_.]|$)|(^|[_.])r([_.]|$)|赤/.test(s))return'R';if(/green|(^|[_.])g([_.]|$)|緑/.test(s))return'G';if(/blue|(^|[_.])b([_.]|$)|青/.test(s))return'B';return null}
+let dmode='rgb',bm=null,bnames=[];
+function msSetup(r,auto){
+ const nb=r.bandCount(),box=$('msBox'),pre=r.multi?r.names.reduce((a,b)=>{let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(0,i)}):'';bnames=Array.from({length:nb},(_,i)=>r.multi?(r.names[i].slice(pre.length).replace(/^[_\-\s.]+/,'')||r.names[i]):(r.desc&&r.desc[i]?`${i+1}(${r.desc[i]})`:String(i+1)));
+ const roles={};for(let i=0;i<nb;i++){const q=bandRole(r.multi?r.names[i]:(r.desc&&r.desc[i]));if(q&&roles[q]===undefined)roles[q]=i}
+ // 説明がない多バンド画像は、DJIの並び(4バンド:緑・赤・レッドエッジ・近赤外、5バンド:青・緑・赤・レッドエッジ・近赤外)とみなす
+ let guessed=false;if(!r.multi&&roles.N===undefined){guessed=true;if(nb===4)Object.assign(roles,{G:0,R:1,RE:2,N:3});else if(nb>=5)Object.assign(roles,{G:1,R:2,RE:3,N:4})}
+ for(const[k,id]of[['G','mG'],['R','mR'],['RE','mRE'],['N','mN']])$(id).innerHTML='<option value="-1">なし</option>'+bnames.map((n,i)=>`<option value="${i}"${roles[k]===i?' selected':''}>${rEsc(n)}</option>`).join('');
+ const ms=auto==='ms';$('dmode').value=ms?'ms':'rgb';box.hidden=!(r.multi||nb>=4||r.fmt===3);
+ msNote(guessed);msApply();
+}
+function msNote(guessed){const n=$('msNote');
+ n.textContent=$('dmode').value!=='ms'?'':(guessed?'バンドの説明がないため、DJIの並びとみなして割り当てました。カメラのバンドの順番と合っているか確認してください。':'ファイル名やバンドの説明からバンドを割り当てました。違っていれば選び直してください。')+' 反射率補正済みのデータを使ってください。'}
+function msApply(){
+ dmode=$('dmode').value;$('msBands').hidden=dmode!=='ms';
+ bm=dmode==='ms'?{G:+$('mG').value,R:+$('mR').value,RE:+$('mRE').value,N:+$('mN').value}:null;
+ for(const k of ALLK){const l=$(KCB[k]).closest('label');if(l)l.hidden=!kAvail(k)}
+ if(dmode==='ms'&&!availK().some(k=>$(KCB[k]).checked))for(const k of availK())$(KCB[k]).checked=k==='NDVI';
+ if(dmode!=='ms'&&!availK().some(k=>$(KCB[k]).checked)){$('cV').checked=$('cT').checked=true}
+ if(rTarget)applyRec(rTarget);else estimate();
+}
+const MSK=['NDVI','NDRE','GNDVI'];
+function kAvail(k){if(dmode!=='ms')return!MSK.includes(k);if(!bm||bm.N<0)return false;return k==='NDVI'?bm.R>=0:k==='NDRE'?bm.RE>=0:k==='GNDVI'?bm.G>=0:false}
+function availK(){return ALLK.filter(kAvail)}
+// マルチスペクトルの指数:ブロック内の反射率を平均してから計算する
+function computeMS(ras,pick,P,stride,rows,f,ow,want){
+ const ro=rows/f,n=ow*ro,b=P.bm,B=k=>b[k]>=0?pick(ras[P.pos[k]]):null,Gv=B('G'),Rv=B('R'),Ev=B('RE'),Nv=B('N'),A=P.pos.A>=0?pick(ras[P.pos.A]):null,nd=P.nd;
+ const N=want.NDVI?new Float32Array(n):null,NR=want.NDRE?new Float32Array(n):null,GN=want.GNDVI?new Float32Array(n):null,used=[Gv,Rv,Ev,Nv].filter(Boolean);
+ const ok=v=>v===v&&v>-0.5*P.sc&&!(nd!==null&&v===nd);
+ for(let oy=0;oy<ro;oy++)for(let ox=0;ox<ow;ox++){let sg=0,sr=0,se=0,sn=0,c=0;
+  for(let dy=0;dy<f;dy++){let i=(oy*f+dy)*stride+ox*f;for(let dx=0;dx<f;dx++,i++){
+   if(A&&A[i]===0)continue;let good=true,zero=true;for(const a of used){const v=a[i];if(!ok(v)){good=false;break}if(v!==0)zero=false}if(!good||zero)continue;
+   if(Gv)sg+=Gv[i];if(Rv)sr+=Rv[i];if(Ev)se+=Ev[i];if(Nv)sn+=Nv[i];c++}}
+  const o=oy*ow+ox,nd2=(a,b2)=>{const s=a+b2;if(Math.abs(s)<1e-9)return ND;let v=(a-b2)/s;return v<-1?-1:v>1?1:v};
+  if(!c){if(N)N[o]=ND;if(NR)NR[o]=ND;if(GN)GN[o]=ND;continue}
+  if(N)N[o]=nd2(sn,sr);if(NR)NR[o]=nd2(sn,se);if(GN)GN[o]=nd2(sn,sg);
+ }
+ return{N,NR,GN,ro};
+}
+// RGB・マルチスペクトルのどちらでも、読んだ行から指数を計算する
+function computeAny(ras,pick,P,stride,rows,f,ow,out){
+ if(P.mode==='ms')return computeMS(ras,pick,P,stride,rows,f,ow,{NDVI:!!out.NDVI,NDRE:!!out.NDRE,GNDVI:!!out.GNDVI});
+ return compute(pick(ras[0]),pick(ras[1]),pick(ras[2]),P.ai?pick(ras[3]):null,stride,rows,f,ow,P.sc,P.nd,!!out.VARI,!!out.TGI,P.hunt,P.vr,P.tr,!!out.GEI,P.gr,{doD:!!out.DGCI,dr:P.dr,doC:!!out.GC,cp:P.cp});
+}
+
 
 // ---- TIFF writer
 function buildIFD(off,tags){
@@ -591,43 +655,57 @@ async function save(name,blob){
 const drop=$('drop'),fi=$('fi');
 drop.onclick=()=>fi.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}};
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
-drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');if(e.dataTransfer.files[0])openFile(e.dataTransfer.files[0])};
-fi.onchange=()=>{if(fi.files[0])openFile(fi.files[0])};
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');if(e.dataTransfer.files.length)openFile([...e.dataTransfer.files])};
+fi.onchange=()=>{if(fi.files.length)openFile([...fi.files])};
 function fmtB(b){return b>=1e9?(b/1e9).toFixed(2)+' GB':(b/1e6).toFixed(1)+' MB'}
 function ferr(m){$('ferr').textContent=m;$('ferr').hidden=!m}
 
-async function openFile(f){
- ferr('');$('run').disabled=true;$('info').hidden=true;rd=null;meta=null;
+async function openFile(fs){
+ ferr('');$('run').disabled=true;$('info').hidden=true;$('msBox').hidden=true;rd=null;meta=null;
+ if(!Array.isArray(fs))fs=[fs];fs=fs.filter(x=>/\.tiff?$/i.test(x.name));
  try{
-  const r=await new TiffReader(f).open();file=f;
+  if(!fs.length)throw new Error('TIFFファイル(.tif / .tiff)を選んでください。');
+  let r,f=fs[0],auto='rgb';
+  if(fs.length>1){
+   // バンドごとのTIFF:近赤外・赤・レッドエッジ・緑の順に並べて1つの画像として扱う
+   const ord={N:0,R:1,RE:2,G:3,B:4};fs.sort((a,b)=>(ord[bandRole(a.name)]??9)-(ord[bandRole(b.name)]??9));
+   if(fs.length>6)throw new Error('一度に選べるのは6ファイルまでです。バンドごとのTIFFだけを選んでください。');
+   const rs=[];for(const x of fs)rs.push(await new TiffReader(x).open());
+   for(const[i,x]of rs.entries()){if(x.W!==rs[0].W||x.H!==rs[0].H)throw new Error(`${fs[i].name} の画素数(${x.W}×${x.H})が ${fs[0].name}(${rs[0].W}×${rs[0].H})と違います。同じ解析で書き出したバンドを選んでください。`);if(x.bandCount()!==1)throw new Error(`${fs[i].name} は${x.bandCount()}バンドです。複数のファイルを選ぶときは、1バンドずつのTIFFを選んでください。`)}
+   const names=fs.map(x=>x.name.replace(/\.[^.]+$/,'')),pre=names.reduce((a,b)=>{let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(0,i)}).replace(/[_\-\s.]+$/,'');
+   r=new MultiReader(rs,names);auto='ms';f={name:`${pre||'multispectral'}_MS(${fs.length}バンド)`,size:fs.reduce((s,x)=>s+x.size,0)};
+  }else{r=await new TiffReader(f).open();const d=r.desc;
+   if(d&&d.some(x=>bandRole(x)==='N'))auto='ms';else if(r.bandCount()>=4&&!r.hasAlpha&&(r.fmt===3||r.bps>=16))auto='ms';else if(r.fmt===3&&r.bandCount()>=4)auto='ms'}
+  file=f;
   const nb=r.bandCount();
-  if(nb<3)throw new Error(`バンド数が${nb}です。RGBの3バンド以上が必要です。`);
+  if(nb<3&&auto!=='ms')throw new Error(`バンド数が${nb}です。RGBの3バンド以上が必要です。マルチスペクトルのバンドごとのTIFFは、まとめて選んでください。`);
   let sc=r.fmt===3?1:Math.pow(2,r.bps)-1;
-  if(r.fmt===3){const y=Math.max(0,(r.H>>1)-128),t=await r.readRows(y,Math.min(256,r.H-y),[0,1,2]);let m=0;for(const a of t)for(let i=0;i<a.length;i+=7)if(a[i]>m)m=a[i];if(m>1.5)sc=m>255?65535:255}
+  if(r.fmt===3){const y=Math.max(0,(r.H>>1)-128),t=await r.readRows(y,Math.min(256,r.H-y),[...Array(Math.min(3,nb)).keys()]);let m=0;for(const a of t)for(let i=0;i<a.length;i+=7)if(a[i]>m)m=a[i];if(m>1.5)sc=m>255?65535:255}
   if(r.fmt===2)sc=Math.pow(2,r.bps-1)-1;
-  meta={sc,stem:f.name.replace(/\.[^.]+$/,'')};rd=r;
+  meta={sc,stem:f.name.replace(/\.[^.]+$/,'').replace(/\(\d+バンド\)$/,'')};rd=r;
   const opts=(def,none)=>(none?'<option value="0">なし</option>':'')+Array.from({length:nb},(_,i)=>`<option value="${i+1}"${i+1===def?' selected':''}>${i+1}</option>`).join('');
-  $('bR').innerHTML=opts(1);$('bG').innerHTML=opts(2);$('bB').innerHTML=opts(3);$('bA').innerHTML=opts(r.hasAlpha?4:0,true);
-  const rows=[['ファイル',f.name],['サイズ',fmtB(f.size)],['画素',`${r.W.toLocaleString()} × ${r.H.toLocaleString()}`],
-   ['バンド',`${r.spp}(${r.bps}bit${r.fmt===3?' float':''}${r.photo===6?' YCbCr':''})`],['構造',(r.tiled?`タイル ${r.bw}×${r.bh}`:'ストリップ')+(r.big?'・BigTIFF':'')],
+  $('bR').innerHTML=opts(1);$('bG').innerHTML=opts(Math.min(2,nb));$('bB').innerHTML=opts(Math.min(3,nb));$('bA').innerHTML=opts(r.hasAlpha?4:0,true);
+  const rows=[['ファイル',r.multi?r.names.join('、'):f.name],['サイズ',fmtB(f.size)],['画素',`${r.W.toLocaleString()} × ${r.H.toLocaleString()}`],
+   ['バンド',`${r.multi?`${nb}ファイル(各1バンド)`:r.spp}(${r.bps}bit${r.fmt===3?' float':''}${r.photo===6?' YCbCr':''})`],['構造',(r.tiled?`タイル ${r.bw}×${r.bh}`:'ストリップ')+(r.big?'・BigTIFF':'')],
    ['圧縮',r.compName],['座標情報',r.hasGeo?'あり(出力に引き継ぎ)':'なし'],['正規化係数',String(sc)]];
   if(r.nd!==null)rows.push(['nodata',String(r.nd)]);
   const info=$('info');info.replaceChildren();for(const[k,v]of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;info.append(dt,dd)}
   info.hidden=false;
   let f0=1;for(const d of[1,2,4,8,16]){f0=d;if(Math.floor(r.W/d)*Math.floor(r.H/d)*4<=2e9)break}
-  $('ds').value=String(f0);estimate();
+  $('ds').value=String(f0);msSetup(r,auto);
  }catch(e){rd=null;ferr('読み込めませんでした: '+(e.message||e))}
 }
-function want(){return[$('cV').checked&&'VARI',$('cT').checked&&'TGI',$('cG').checked&&'GEI',$('cD').checked&&'DGCI',$('cC').checked&&'GC'].filter(Boolean)}
+function want(){return ALLK.filter(k=>kAvail(k)&&$(KCB[k]).checked)}
+for(const id of['dmode','mG','mR','mRE','mN'])$(id).addEventListener('change',()=>{if(id==='dmode'&&rd&&$('dmode').value==='rgb'&&rd.bandCount()<3){$('dmode').value='ms';ferr('バンドが3つ未満のため、RGBとしては解析できません。')}msNote(false);msApply()});
 function estimate(){
  if(!rd){$('est').textContent='';return}
  const f=+$('ds').value,ow=Math.floor(rd.W/f),oh=Math.floor(rd.H/f),b=ow*oh*4,k=want().length;
  const el=$('est');el.classList.toggle('warn',b>MAXB||k===0);
- el.textContent=k===0?'指数を1つ以上選んでください。':b>MAXB?`出力が1枚 ${fmtB(b)} になり上限(4GB)を超えます。解像度を下げてください。`
+ el.textContent=k===0?(dmode==='ms'?'近赤外のバンドを割り当ててください(NDVIには赤、NDREにはレッドエッジ、GNDVIには緑も必要です)。':'指数を1つ以上選んでください。'):b>MAXB?`出力が1枚 ${fmtB(b)} になり上限(4GB)を超えます。解像度を下げてください。`
   :`出力 ${ow.toLocaleString()} × ${oh.toLocaleString()} px、1指数あたり約 ${fmtB(b)}(計 ${fmtB(b*k)})。`+(window.showDirectoryPicker?' 「解析する」を押すと保存先フォルダを選ぶ画面が開き、計算しながら直接書き込みます。':(b*k>5e8?' このブラウザでは結果をメモリに保持するため、大きい出力は失敗することがあります。Chrome/Edgeを推奨します。':''));
  $('run').disabled=!rd||b>MAXB||k===0;
 }
-for(const id of['ds','cV','cT','cG','cD','cC'])$(id).onchange=estimate;
+for(const id of['ds','cV','cT','cG','cD','cC','cN','cNR','cGN'])$(id).onchange=estimate;
 // ---- 値の範囲スライダー
 const DOM={V:{min:-5,max:5,step:0.01,lo:-1,hi:1},hunt:{min:-100,max:100,step:0.5,lo:-30,hi:30},simple:{min:-1,max:1,step:0.01,lo:-0.3,hi:0.3},G:{min:-1,max:2,step:0.01,lo:-0.2,hi:0.6},D:{min:-1,max:2.5,step:0.01,lo:0,hi:1}};
 function setDomain(k,d){for(const e of['lo','hi']){const r=$(k+e),n=$(k+e+'N');r.min=n.min=d.min;r.max=n.max=d.max;r.step=n.step=d.step;r.value=n.value=d[e]}}
@@ -654,7 +732,10 @@ async function run(opt){
  const r0=rd,f=+$('ds').value,ks=want(),hunt=$('tgiM').value==='hunt',vr=getRange('VARI'),tr=getRange('TGI'),gr=getRange('GEI'),dr=getRange('DGCI'),cp={h0:+$('gcH0').value,h1:+$('gcH1').value,s0:+$('gcS0').value};
  const ow=Math.floor(r0.W/f),oh=Math.floor(r0.H/f),rps=S/f,dataB=ow*oh*4,nStrips=Math.ceil(oh/rps);
  const PV=+$('pv').value,step=Math.max(1,Math.ceil(Math.max(ow,oh)/PV)),pw=Math.ceil(ow/step),ph=Math.ceil(oh/step);
- const ai=+$('bA').value,samples=[+$('bR').value-1,+$('bG').value-1,+$('bB').value-1];if(ai)samples.push(ai-1);
+ let ai=+$('bA').value,samples=[+$('bR').value-1,+$('bG').value-1,+$('bB').value-1];if(ai)samples.push(ai-1);
+ // マルチスペクトル:使うバンドだけを読む(pos:readRowsの戻り値の何番目か)
+ const mode=dmode,pos={A:-1};if(mode==='ms'){samples=[];ai=0;for(const k of['G','R','RE','N']){if(bm[k]>=0&&ks.some(q=>(q==='NDVI'&&(k==='R'||k==='N'))||(q==='NDRE'&&(k==='RE'||k==='N'))||(q==='GNDVI'&&(k==='G'||k==='N')))){pos[k]=samples.length;samples.push(bm[k])}}}
+ const P={mode,bm:mode==='ms'?Object.fromEntries(['G','R','RE','N'].map(k=>[k,pos[k]!==undefined?bm[k]:-1])):null,pos,sc:meta.sc,nd:r0.nd,ai,hunt,vr,tr,gr,dr,cp};
  let dir=null;
  if(opt&&lastDir){try{if(await lastDir.requestPermission({mode:'readwrite'})==='granted')dir=lastDir}catch(e){}}
  if(!dir&&window.showDirectoryPicker){try{dir=await showDirectoryPicker({id:'vegidx',mode:'readwrite'})}catch(e){if(e&&e.name==='AbortError'){$('pmsg').textContent='保存先の選択を取り消しました。';return}dir=null}}
@@ -663,14 +744,14 @@ async function run(opt){
  const sfx=f>1?`_1-${f}`:'';
  const hdr=new Uint8Array(8);{const v=new DataView(hdr.buffer);v.setUint16(0,0x4949,true);v.setUint16(2,42,true);v.setUint32(4,8+dataB,true)}
  const out={};
- for(const k of ks){const cr=k==='VARI'?vr:k==='TGI'?tr:k==='GEI'?gr:k==='DGCI'?dr:null,rg=cr?[cr[0],cr[1]+1e-9]:k==='VARI'?[-1,1]:k==='GEI'?[-1,2]:k==='DGCI'?[-1,2.5]:k==='GC'?[0,1+1e-9]:hunt?[-60,60]:[-1,1];out[k]={range:cr,name:`${meta.stem}_${k}${sfx}.tif`,parts:[hdr],st:new Stats(rg[0],rg[1]),pv:new Float32Array(pw*ph).fill(NaN),label:k==='TGI'&&!hunt?'TGI(簡易)':k==='GC'?'緑被率':k}}
+ for(const k of ks){const cr=k==='VARI'?vr:k==='TGI'?tr:k==='GEI'?gr:k==='DGCI'?dr:null,rg=cr?[cr[0],cr[1]+1e-9]:MSK.includes(k)?[-1,1+1e-9]:k==='VARI'?[-1,1]:k==='GEI'?[-1,2]:k==='DGCI'?[-1,2.5]:k==='GC'?[0,1+1e-9]:hunt?[-60,60]:[-1,1];out[k]={range:cr,name:`${meta.stem}_${k}${sfx}.tif`,parts:[hdr],st:new Stats(rg[0],rg[1]),pv:new Float32Array(pw*ph).fill(NaN),label:k==='TGI'&&!hunt?'TGI(簡易)':k==='GC'?'緑被率':k}}
  res=null;stop=false;$('run').disabled=true;$('stop').hidden=false;$('dls').replaceChildren();
  const t0=performance.now();let yo=0;
  try{
   if(dir)for(const k of ks){const o=out[k],fh=await dir.getFileHandle(o.name,{create:true});o.w=await fh.createWritable();await o.w.write(hdr);o.parts=null}
   for(let y=0;y<oh*f;y+=S){
    const rows=Math.min(S,oh*f-y),ras=await r0.readRows(y,rows,samples);
-   const r=compute(ras[0],ras[1],ras[2],ai?ras[3]:null,r0.W,rows,f,ow,meta.sc,r0.nd,!!out.VARI,!!out.TGI,hunt,vr,tr,!!out.GEI,gr,{doD:!!out.DGCI,dr,doC:!!out.GC,cp});
+   const r=computeAny(ras,a=>a,P,r0.W,rows,f,ow,out);
    for(const k of ks){const a=idxOf(r,k),o=out[k];o.st.add(a);
     for(let oy=0;oy<r.ro;oy++){const gy=yo+oy;if(gy%step)continue;const py=gy/step;for(let ox=0;ox<ow;ox+=step){const v=a[oy*ow+ox];o.pv[py*pw+ox/step]=v===ND?NaN:v}}
     if(o.w)await o.w.write(a);else o.parts.push(new Blob([a]))}
@@ -685,7 +766,7 @@ async function run(opt){
     [279,4,Array.from({length:nStrips},(_,i)=>ow*Math.min(rps,oh-i*rps)*4)],[284,3,[1]],[339,3,[3]],[42113,2,String(ND)],...geoTags(r0.geo,f)];
    const ifd=buildIFD(8+dataB,tags);o.size=8+dataB+ifd.length;
    if(o.w){await o.w.write(ifd);await o.w.close();o.w=null;o.saved=true}else{o.parts.push(ifd);o.blob=new Blob(o.parts,{type:'image/tiff'});o.parts=null}}
-  res={out,ks,pw,ph,ow,oh,f,step,samples,ai,hunt,vr,tr,gr,dr,cp,src:file.name,stem:meta.stem,secs:(performance.now()-t0)/1000,dir:dir?dir.name:null};
+  res={out,ks,pw,ph,ow,oh,f,step,samples,ai,hunt,vr,tr,gr,dr,cp,mode,P,src:file.name,stem:meta.stem,secs:(performance.now()-t0)/1000,dir:dir?dir.name:null};
   if(dir){try{const fh=await dir.getFileHandle(res.stem+'_stats.json',{create:true}),w=await fh.createWritable();await w.write(statsJSON());await w.close();res.statsSaved=true}catch(e){}}
   $('pmsg').textContent=`完了 ${res.secs.toFixed(0)}秒(${ow.toLocaleString()} × ${oh.toLocaleString()} px)`;
   showResult();
@@ -699,8 +780,8 @@ async function run(opt){
 }
 
 // ---- results
-const ALLK=['VARI','TGI','GEI','DGCI','GC'],KNAME={VARI:'VARI',TGI:'TGI',GEI:'GEI',DGCI:'DGCI',GC:'緑被率'},KCB={VARI:'cV',TGI:'cT',GEI:'cG',DGCI:'cD',GC:'cC'};
-const KDESC={VARI:'緑の量(被覆・緑の残り)。水稲・豆類',TGI:'葉色の濃さ(葉緑素の量)。トウモロコシ',GEI:'緑の強さ(生育量)。麦類',DGCI:'芝の葉色の濃さ',GC:'緑の画素の割合(芝の密度・はげ)'};
+const ALLK=['VARI','TGI','GEI','DGCI','GC','NDVI','NDRE','GNDVI'],KNAME={VARI:'VARI',TGI:'TGI',GEI:'GEI',DGCI:'DGCI',GC:'緑被率',NDVI:'NDVI',NDRE:'NDRE',GNDVI:'GNDVI'},KCB={VARI:'cV',TGI:'cT',GEI:'cG',DGCI:'cD',GC:'cC',NDVI:'cN',NDRE:'cNR',GNDVI:'cGN'};
+const KDESC={VARI:'緑の量(被覆・緑の残り)。水稲・豆類',TGI:'葉色の濃さ(葉緑素の量)。トウモロコシ',GEI:'緑の強さ(生育量)。麦類',DGCI:'芝の葉色の濃さ',GC:'緑の画素の割合(芝の密度・はげ)',NDVI:'生育量(茎数・葉の量・乾物重)。追肥診断の基準に多い',NDRE:'葉の窒素・葉緑素。葉が茂った後も差が出やすい',GNDVI:'葉の葉緑素・窒素。生育中〜後期'};
 // 未計算の指数を追加で計算する
 function askAdd(k){
  const bar=$('addBar');bar.replaceChildren();bar.hidden=false;
@@ -715,13 +796,13 @@ function askAdd(k){
 }
 function showResult(){
  const tb=$('tabs');tb.replaceChildren();
- for(const k of ALLK){const b=document.createElement('button'),done=res.ks.includes(k);b.textContent=done?res.out[k].label:KNAME[k];b.dataset.k=k;b.title=KNAME[k]+':'+KDESC[k]+(done?'':'(未計算。押すと追加で計算できます)');
+ for(const k of ALLK.filter(q=>res.mode==='ms'?MSK.includes(q)&&(res.ks.includes(q)||kAvail(q)):!MSK.includes(q))){const b=document.createElement('button'),done=res.ks.includes(k);b.textContent=done?res.out[k].label:KNAME[k];b.dataset.k=k;b.title=KNAME[k]+':'+KDESC[k]+(done?'':'(未計算。押すと追加で計算できます)');
   if(done)b.onclick=()=>{$('addBar').hidden=true;select(k)};else{b.classList.add('pending');b.onclick=()=>askAdd(k)}tb.append(b)}
  $('addBar').hidden=true;
  zReset();statsTable();select(res.ks[0]);dlButtons();rptOnResult();zInfo();
 }
 const thrMem={};
-function select(k){if(cur&&cur!==k)thrMem[cur]=$('thr').value;if(cur&&cur!==k)$('thr').value=thrMem[k]!==undefined?thrMem[k]:(k==='GC'?'0.5':k==='DGCI'&&res&&res.out.DGCI&&res.out.DGCI.st.n?String(+res.out.DGCI.st.mean.toFixed(2)):'0');cur=k;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.k===k);draw();drawHist();thr();roiShow()}
+function select(k){if(cur&&cur!==k)thrMem[cur]=$('thr').value;if(cur!==k&&(cur||MSK.includes(k)))$('thr').value=thrMem[k]!==undefined?thrMem[k]:(k==='GC'?'0.5':(k==='DGCI'||MSK.includes(k))&&res&&res.out[k]&&res.out[k].st.n?String(+res.out[k].st.mean.toFixed(2)):'0');cur=k;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.k===k);draw();drawHist();thr();roiShow()}
 function lerpC(t){t=Math.max(0,Math.min(1,t))*(CMAP.length-1);const i=Math.min(CMAP.length-2,Math.floor(t)),u=t-i,a=CMAP[i],b=CMAP[i+1];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}
 function draw(){
  const o=res.out[cur],st=o.st,cv=$('cv');let lo=st.pct(2),hi=st.pct(98);if(o.range){lo=o.range[0];hi=o.range[1]}if(!(hi>lo)){lo=st.mn;hi=st.mx+1e-9}
@@ -772,7 +853,7 @@ function statsJSON(){const j={source:file.name,output_size:[res.ow,res.oh],downs
 
 // ---- レポート作成(水稲/芝)
 const rEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RPT={
+const RPT0={
  rice:{label:'水稲(収穫期)',varL:'品種',idx:'VARI',zoneT:'区画別の評価',
   zoneC:['範囲','平均指数','緑が残る面積割合(%)','判定','刈り取り順'],zoneR:[],
   lead:'収穫期の水稲では、指数が高い場所は籾や葉に緑が残っている場所を示します。この解析は、籾の黄化の進み具合が圃場内でどれだけばらついているかを示し、サンプリングする場所と刈り取りの順番を決める材料になります。収穫適期の最終判断は、従来どおり籾の黄化割合(一般に85〜90%が適期の目安)で行ってください。',
@@ -860,6 +941,40 @@ const RPT={
   cz:{mB:'生育の遅れ・欠株・湿害など',mS:'定植のムラ、または畝間の土の見え方の違い',sB:'雑草の繁茂や生育が旺盛な株のまとまり',sS:'雑草の列'},
   sum:d=>`しきい値 ${d.thr} 未満(生育量が少ない)の面積は全体の${(100-d.ab).toFixed(1)}%${d.aBe?`(約${d.aBe})`:''}でした。株の間に土が見えるため、この割合には畝間の土も含まれます。株と花蕾の大きさは「株と花蕾の検出」の結果を確認してください。`}
 };
+
+// マルチスペクトル(反射率)のデータを読み込んだときの、作物ごとの書き換え
+const RPT_MS={
+ rice:{label:'水稲(生育診断)',idx:'NDVI',hi:false,lowW:'生育量が少ない',zoneC:['範囲','平均指数','生育量が少ない面積割合(%)','判定','穂肥の考え方'],
+  lead:'幼穂形成期前後の水稲では、NDVIが草丈・乾物重・窒素吸収量と強く関係することが各県の試験で確かめられており、穂肥(追肥)の判断や可変施肥の材料に使われています。NDVIは葉が茂ると値が頭打ちになりやすいため、葉の窒素の差はNDRE(レッドエッジ)でも確かめます。穂肥の量は、県や品種ごとの診断基準(指数と追肥量の関係)に従って決めてください。',
+  guide:[['周囲より指数が低い','生育量・窒素の不足(初期生育の遅れ、欠株、水管理のムラ)','草丈・茎数・葉色(SPAD値など)'],['周囲より指数が高い','生育過剰(窒素の効きすぎ)、ヒエなど雑草','倒伏の危険、雑草の有無'],['筋状・格子状の模様','施肥や田植えのムラ、機械の走行跡','作業記録との照合'],['極端に低い','畦畔、水面、欠株','解析の対象外として扱う']],
+  note:'穂肥の判断には、幼穂形成期(出穂前25〜20日ごろ)の撮影が適しています。水面の反射や日射の変化で値がずれることがあるため、反射板や日射センサーで反射率補正をしたデータを使ってください。',
+  findPh:'例:圃場の大部分はNDVIが0.75前後ですが、水口に近い北西側0.2haは0.65前後と低く、初期生育の遅れが考えられます。',
+  act:['指数が低いエリアで草丈・茎数・葉色を確認する','県や品種の診断基準に照らして、穂肥の量を場所ごとに調整する(可変施肥)','指数が高く倒伏が心配な場所は、穂肥を控えめにする'],
+  cz:{mB:'生育量・窒素の不足(初期生育の遅れ、水管理のムラなど)',mS:'施肥や田植えのムラ、機械の走行跡',sB:'生育過剰(窒素の効きすぎ)や雑草',sS:'施肥の重なり'},
+  sum:d=>`しきい値 ${d.thr} 未満(生育量が少ない)の面積は全体の${(100-d.ab).toFixed(1)}%${d.aBe?`(約${d.aBe})`:''}でした。畦畔や水面など稲以外の部分も含むため、要確認エリアの表で稲の部分に絞った結果を確認してください。`},
+ turf:{idx:'NDVI',gc:false,zoneC:['範囲','ホール・区域','平均指数','前回との差','コメント'],
+  lead:'芝草管理では、マルチスペクトルのNDVIが芝の密度や活力の指標として広く使われています。近赤外の反射は、乾燥や病害で葉の内部が傷むと、目で見て分かる前から下がり始めるため、散水や薬剤散布の場所を早めに絞り込むのに役立ちます。反射率補正をしたデータは撮影日や天気が違っても比べやすく、同じ区域の変化を追うのに向いています。グリーン・フェアウェイ・ラフは草種や刈高が違うため、同じ区域どうしで比べています。',
+  note:'暖地型芝は冬に休眠して値が下がるため、冬場の低下は異常ではありません。刈り込みや散水の直後は値が変わることがあるため、比べる撮影は同じ条件で行ってください。'},
+ wheat:{idx:'NDVI',
+  lead:'麦類では、茎立期前後のNDVIが茎数や乾物重と強く関係し、埼玉県(さとのそら)などでNDVIに基づく茎立期の追肥診断の基準が作られています。穂揃期〜開花期のNDVIは、子実重や子実タンパク質含有率の予測にも使われています(熊本県・滋賀県)。葉が茂った後は値が頭打ちになりやすいため、NDREでも差を確かめます。追肥量は、県や品種ごとの診断基準に従って決めてください。',
+  note:'診断基準は撮影時期(茎立期1週間前、茎立期など)ごとに作られているため、基準と同じ時期に撮影してください。出穂後は穂の影響で値が変わります。',
+  findPh:'例:ほ場の大部分はNDVIが0.6〜0.7ですが、排水溝に近い北東側0.2haは0.5前後と低く、湿害による生育不足の可能性があります。',
+  act:['指数が低いエリアで茎数・草丈を確認し、原因(湿害・播種ムラなど)を見極める','県や品種の診断基準に照らして、追肥量を場所ごとに調整する','穂揃期〜開花期にも撮影し、子実タンパク質や収量の予測の材料にする']},
+ corn:{idx:'NDRE',
+  lead:'トウモロコシは背が高く葉が茂るため、生育中盤以降はNDVIが頭打ちになりやすく、葉の窒素の差はレッドエッジを使うNDREのほうが現れやすいとされています。NDREは追肥(窒素)の要否を考える材料になります。葉が地面を覆う前は土の影響が大きいため、NDVIで生育量のムラを見ます。',
+  note:'雄穂が出た後や、登熟に向かって葉が黄化する時期は、指数の低下が生育の良し悪しと一致しません。',
+  findPh:'例:ほ場の西側1/3でNDREが全体平均より低く、葉色(SPAD値)も低ければ窒素不足の可能性があります。'},
+ bean:{idx:'NDVI',
+  lead:'豆類では、NDVIで葉の量(生育量)のムラを見ます。近赤外を使うNDVIは、葉が畝間をふさいだ後もRGBの指数より差が出やすく、湿害や病害で生育が落ちた場所を見つけるのに役立ちます。出芽や欠株の確認は、画素の細かいRGB画像で行ってください。',
+  note:'成熟に向かって葉が黄色くなる時期(黄葉期)は値が下がるため、生育量の比較には使えません。'},
+ cabbage:{idx:'NDVI',
+  lead:'キャベツでは、NDVIで葉の量と葉色(生育)のムラを見ます。近赤外を使うため、青みがかった葉でも葉と土をはっきり分けられます。株数・株の大きさ・結球の直径は、画素の細かいRGB画像で「株の検出」を行ってください。',
+  note:'マルチスペクトルカメラはRGBより画素が粗いため、このレポートでは株の検出を行いません。'},
+ broccoli:{idx:'NDVI',
+  lead:'ブロッコリーでは、NDVIで葉の量と葉色(生育)のムラを見ます。株数・株の大きさ・花蕾の直径は、画素の細かいRGB画像で「株と花蕾の検出」を行ってください。',
+  note:'マルチスペクトルカメラはRGBより画素が粗いため、このレポートでは株と花蕾の検出を行いません。'}
+};
+const RPT=new Proxy(RPT0,{get:(o,k)=>{const c=o[k];const ms=(res?res.mode:dmode)==='ms';return c&&ms&&RPT_MS[k]?Object.assign({},c,RPT_MS[k]):c}});
 const RDISC=['本レポートの指数は可視光(RGB)画像から計算したもので、マルチスペクトルカメラで測るNDVIの代わりにはなりません。',
  '指数の値は天候・撮影時刻・カメラ設定で変わります。同じ画像の中での相対比較に使い、別の日の画像とは数値をそのまま比べないでください。',
  '所見は指数の分布から推定した可能性であり、生育状態、病害、収穫適期を診断・保証するものではありません。必ず現地で確認してください。',
@@ -869,8 +984,9 @@ let rTarget=null,rActTouched=false;
 
 function rAddRow(id,vals){const t=$(id),n=t.tHead.rows[0].cells.length,tr=t.tBodies[0].insertRow();for(let i=0;i<n;i++){const c=tr.insertCell(),inp=document.createElement('input');inp.type='text';inp.value=vals?vals[i]:'';inp.setAttribute('aria-label',t.tHead.rows[0].cells[i].textContent);c.append(inp)}return tr}
 function rRows(id){return[...$(id).tBodies[0].rows].map(r=>[...r.cells].map(c=>c.querySelector('input').value.trim())).filter(r=>r.some(Boolean))}
+let rMode='rgb';
 function rSetTarget(t){
- rTarget=t;const T=RPT[t];$('plantSec').hidden=t!=='cabbage'&&t!=='broccoli';$('plantH').textContent=t==='broccoli'?'株と花蕾の検出(ブロッコリー)':'株の検出(キャベツ)';$('plantGsd').textContent=t==='broccoli'?'必要な地上画素寸法の目安:株数・株の広がりは1〜2cm/px以下、花蕾の直径は0.5cm/px以下。花蕾は、株の中心にある葉より暗い部分として検出します。':'必要な地上画素寸法の目安:株数・平均直径は1〜2cm/px以下、最大・最小の株の比較は1cm/px以下、結球の直径は0.5cm/px以下。';
+ rTarget=t;rMode=res?res.mode:dmode;const T=RPT[t];$('plantSec').hidden=(t!=='cabbage'&&t!=='broccoli')||rMode==='ms';$('plantH').textContent=t==='broccoli'?'株と花蕾の検出(ブロッコリー)':'株の検出(キャベツ)';$('plantGsd').textContent=t==='broccoli'?'必要な地上画素寸法の目安:株数・株の広がりは1〜2cm/px以下、花蕾の直径は0.5cm/px以下。花蕾は、株の中心にある葉より暗い部分として検出します。':'必要な地上画素寸法の目安:株数・平均直径は1〜2cm/px以下、最大・最小の株の比較は1cm/px以下、結球の直径は0.5cm/px以下。';
  for(const b of document.querySelectorAll('[data-rt]'))b.setAttribute('aria-pressed',b.dataset.rt===t);
  $('rptBody').hidden=false;$('r-varL').textContent=T.varL;$('r-zoneH').textContent=T.zoneT;$('r-find').placeholder=T.findPh;
  const z=$('r-zone');z.tHead.innerHTML='<tr>'+T.zoneC.map(c=>`<th>${rEsc(c)}</th>`).join('')+'</tr>';z.tBodies[0].replaceChildren();rZoneAuto();for(let i=0;i<2;i++)rAddRow('r-zone');
@@ -899,6 +1015,7 @@ function rptOnResult(){rFound=null;plantRes=null;$('plantRes').hidden=true;$('kh
  if(!$('r-site').value)$('r-site').value=res.stem;
  $('rIdx').innerHTML=res.ks.map(k=>`<option value="${k}">${rEsc(res.out[k].label)}</option>`).join('');
  $('r-open').disabled=$('r-save').disabled=false;
+ if(rTarget&&rMode!==res.mode)rSetTarget(rTarget);
  if(rTarget&&res.ks.includes(RPT[rTarget].idx)&&cur!==RPT[rTarget].idx)select(RPT[rTarget].idx);
  rptNow();
 }
@@ -945,7 +1062,7 @@ function rBuild(){
  const sum=v('r-sum')||(d.ab!=null?T.sum(d):''),kv=(k,x)=>x?`<tr><th>${rEsc(k)}</th><td>${rEsc(x)}</td></tr>`:'';
  const tbl=(h,rows)=>rows.length?`<table><thead><tr>${h.map(x=>`<th>${rEsc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${rEsc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="muted">該当なし</p>';
  const nl=s=>rEsc(s).replace(/\n/g,'<br>');
- const formula=cur==='DGCI'?'DGCI = [(H − 60)/60 + (1 − S) + (1 − B)] / 3(H:色相 0〜360°、S:彩度、B:明度。濃い緑ほど1に近い)':cur==='GC'?`緑被率 = 緑と判定した画素の割合(色相 ${res.cp.h0}〜${res.cp.h1}°、彩度 ${res.cp.s0} 以上を緑とする)`:cur==='GEI'?'GEI = 2g − r − b(r = R/(R+G+B)、g = G/(R+G+B)、b = B/(R+G+B))':cur==='VARI'?'VARI = (G − R) / (G + R − B)':tgiHunt?'TGI = −0.5 × [190 × (R − G) − 120 × (R − B)]':'TGI(簡易版) = G − 0.39R − 0.61B';
+ const formula=cur==='NDVI'?'NDVI = (NIR − Red) / (NIR + Red)(NIR:近赤外の反射率、Red:赤の反射率。−1〜1、植物が多いほど1に近い)':cur==='NDRE'?'NDRE = (NIR − RedEdge) / (NIR + RedEdge)(RedEdge:レッドエッジの反射率。葉が茂った後も葉の窒素・葉緑素の差が出やすい)':cur==='GNDVI'?'GNDVI = (NIR − Green) / (NIR + Green)(Green:緑の反射率。葉緑素の量を反映)':cur==='DGCI'?'DGCI = [(H − 60)/60 + (1 − S) + (1 − B)] / 3(H:色相 0〜360°、S:彩度、B:明度。濃い緑ほど1に近い)':cur==='GC'?`緑被率 = 緑と判定した画素の割合(色相 ${res.cp.h0}〜${res.cp.h1}°、彩度 ${res.cp.s0} 以上を緑とする)`:cur==='GEI'?'GEI = 2g − r − b(r = R/(R+G+B)、g = G/(R+G+B)、b = B/(R+G+B))':cur==='VARI'?'VARI = (G − R) / (G + R − B)':tgiHunt?'TGI = −0.5 × [190 × (R − G) − 120 × (R − B)]':'TGI(簡易版) = G − 0.39R − 0.61B';
  const rng=d.o.range?`${d.o.range[0]} 〜 ${d.o.range[1]}`:'未設定(配色は2〜98パーセンタイルの範囲)';
  const map=rMapURL(),hist=rHistURL(),acts=v('r-act').split('\n').map(s=>s.trim()).filter(Boolean),find=v('r-find');
  const sv=[['有効画素数',st.n.toLocaleString()],['平均',fx(st.mean)],['中央値',fx(st.pct(50))],['標準偏差',fx(st.sd)],['5%',fx(st.pct(5))],['25%',fx(st.pct(25))],['75%',fx(st.pct(75))],['95%',fx(st.pct(95))],['最小',fx(st.mn)],['最大',fx(st.mx)]];
@@ -986,7 +1103,7 @@ ${tbl(['No.','位置','座標(番号の中心)','面積(m²)','状態','優先�
 <h2>3. 入力データと撮影条件</h2>
 <table class="kv">${kv('ファイル名',v('r-file'))}${kv('画像サイズ',v('r-size'))}${kv('出力の地上解像度',v('r-gsd')?v('r-gsd')+' cm/px':'')}${kv('座標系',v('r-crs'))}${kv('撮影機材',v('r-cam'))}${kv('飛行高度',v('r-alt')?v('r-alt')+' m':'')}${kv('天候',v('r-wx'))}</table>
 <h2>4. 解析方法</h2>
-<p>可視光(RGB)画像の赤・緑・青の値から、葉の緑の濃さを表す指数を画素ごとに計算しました。</p>
+<p>${res.mode==='ms'?'マルチスペクトルカメラの反射率(近赤外・赤・レッドエッジ・緑)から、生育量や葉の窒素の状態を表す指数を画素ごとに計算しました。':'可視光(RGB)画像の赤・緑・青の値から、葉の緑の濃さを表す指数を画素ごとに計算しました。'}</p>
 <p class="formula">${rEsc(formula)}</p>
 <table class="kv">${kv('使用指数',d.o.label)}${kv('値の範囲(範囲外は端の値に収める)',rng)}${kv('しきい値',String(d.thr))}${kv('出力解像度',res.f>1?'1/'+res.f:'等倍')}</table>
 <p class="sub">画像は依頼者から受け取ったものだけを使い、解析は手元のPC内で行いました。外部サービスへの送信はしていません。</p>
@@ -1178,7 +1295,7 @@ function rGate(){const c=rCheck(true);rShowCheck(c,'レポートを出力','r-ms
 function rCompareHTML(){const T=roiTable();if(!T)return'';
  return`<h3>指定した範囲の比較(${rEsc(T.lab)})</h3><table class="num"><thead><tr><th></th>${T.C.map(c=>`<th style="color:${c.color}">${rEsc(c.name)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(([a,vs])=>`<tr><th style="text-align:left">${rEsc(a)}</th>${vs.map(v=>`<td>${rEsc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>${T.sum?`<p>${rEsc(T.sum)}</p>`:''}${prevRec?`<p class="sub">前回:${rEsc(prevRec.shot||prevRec.saved.slice(0,10))}(${rEsc(prevRec.source)})。「全体平均基準」は、範囲の値から各回のデータ全体の平均を引いてから比べた差で、天気や光の違いによる画像全体のずれを除いた目安です。</p>`:''}<p class="sub">範囲の位置は図1の色付きの線(A・B・C)です。範囲は元の解像度で計算しています。「その範囲の平均より低い・高い」はそれぞれの範囲の平均が基準です。</p>`}
 // ---- 区画別の評価:範囲A〜Cから自動で行を作る(手で書き換えた行は上書きしない)
-function thrFor(k){if(k===cur)return+$('thr').value;if(thrMem[k]!==undefined)return+thrMem[k];if(k==='GC')return 0.5;if(k==='DGCI'&&res.out.DGCI&&res.out.DGCI.st.n)return+res.out.DGCI.st.mean.toFixed(2);return 0}
+function thrFor(k){if(k===cur)return+$('thr').value;if(thrMem[k]!==undefined)return+thrMem[k];if(k==='GC')return 0.5;if((k==='DGCI'||MSK.includes(k))&&res.out[k]&&res.out[k].st.n)return+res.out[k].st.mean.toFixed(2);return 0}
 function rZoneAuto(){
  const tb=$('r-zone').tBodies[0];if(!tb||!rTarget)return;
  const keep=new Set();
@@ -1194,9 +1311,11 @@ function rZoneAuto(){
  const rows=info.map(x=>{
   const share=pc(hi?x.ab:100-x.ab);
   switch(rTarget){
-   case'rice':return[`範囲${x.name}`,m(x),share,x.lev>0?'緑が多く残る(登熟が遅い可能性)':x.lev<0?'黄化が進んでいる':'全体と同程度',x.n?String(order.indexOf(x.name)+1):'—'];
+   case'rice':if(res.mode==='ms')return[`範囲${x.name}`,m(x),share,x.lev<0?'生育量が全体より少ない':x.lev>0?'生育量が全体より多い':'全体と同程度',x.lev<0?'穂肥を多めに検討(診断基準に従う)':x.lev>0?'穂肥を控えめに検討(倒伏に注意)':'標準的な穂肥を検討'];
+    return[`範囲${x.name}`,m(x),share,x.lev>0?'緑が多く残る(登熟が遅い可能性)':x.lev<0?'黄化が進んでいる':'全体と同程度',x.n?String(order.indexOf(x.name)+1):'—'];
    case'turf':{const low=x.lev<0||(x.gc===x.gc&&gcAll===gcAll&&x.gc<gcAll*100-10);
     const c=x.lev<0?'葉色が全体より薄い。病斑・土壌水分・踏圧を確認':x.lev>0?'葉色が全体より濃い。施肥の重なり・雑草を確認':'全体と同程度';
+    if(res.mode==='ms')return[`範囲${x.name}`,'',m(x),prevStr(x.name,k),c];
     return[`範囲${x.name}`,'',m(x),pc(x.gc),prevStr(x.name,k),c+(x.gc===x.gc&&gcAll===gcAll&&x.gc<gcAll*100-10?'。緑被率が全体より低く、はげ・傷みを確認':'')]}
    case'wheat':return[`範囲${x.name}`,m(x),share,x.lev<0?'生育量が全体より少ない':x.lev>0?'生育量が全体より多い':'全体と同程度',x.lev<0?'追肥を多めに検討(品種の基準に従う)':x.lev>0?'追肥を控えめに検討(倒伏に注意)':'標準的な追肥を検討'];
    case'corn':return[`範囲${x.name}`,m(x),share,x.lev<0?'葉色が全体より薄い':x.lev>0?'葉色が全体より濃い':'全体と同程度',x.lev<0?'葉色(SPAD値など)を確認し、窒素不足なら追肥を検討':x.lev>0?'施肥の重なり・雑草を確認':'経過観察'];
@@ -1271,7 +1390,7 @@ function prevStr(name,k){const p=prevDiff(name,k);if(!p){const r=roi.regions.fin
 $('recSave').onclick=recSave;$('recLoadBtn').onclick=()=>$('recLoad').click();
 $('recLoad').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)recLoad(f)};
 $('recClr').onclick=recClear;
-const TOOL_VER='1.13.0';
+const TOOL_VER='2.0.0';
 // ---- キャベツ・ブロッコリー:株の検出(個数・直径)
 let plantRes=null;
 function otsu(a){
@@ -1286,6 +1405,7 @@ async function plantDetect(){
  const box=$('plantMsg');const say=(t,w)=>{box.textContent=t;box.classList.toggle('warn',!!w)};
  if(!res){say('計算後に使えます。',true);return}
  if(!rd||file.name!==res.src){say('株の検出には元のTIFFが必要です。同じTIFFを読み込み直して計算してください。',true);return}
+ if(res.mode==='ms'){say('株の検出はRGB画像で行います。マルチスペクトルは画素が粗く、株や結球の輪郭を測るのに向かないためです。同じ畑のRGBのオルソ画像を読み込んで解析してください。',true);return}
  const scope=rScope();let poly=null,name='データ全体(元の解像度)';
  if(scope==='roi'){const r=roi.regions[roi.act];if(!r){say('範囲を選んでください。',true);return}poly=r.pts;name=`範囲${r.name}(元の解像度)`}
  const pm=roiPixM(),g=+$('r-gsd').value,pc=pm?Math.sqrt(pm.x*pm.y)*100:g>0?g/res.f:0;
@@ -1574,7 +1694,7 @@ function plantDone(){if(typeof onPlantDone==='function')onPlantDone()}
 $('plantStopBtn').onclick=()=>{plantStop=true};
 function rMsg(m){$('r-msg').textContent=m;$('r-msg').hidden=!m}
 $('r-open').onclick=()=>{if(!rGate())return;const w=window.open('','_blank');if(!w){rMsg('ポップアップがブロックされました。ブラウザで許可するか、「HTMLで保存」を使ってください。');return}w.document.open();w.document.write(rBuild());w.document.close()};
-$('r-save').onclick=()=>{if(!rGate())return;const nm=(($('r-site').value.trim()||res.stem)+'_'+(rTarget==='rice'?'水稲':'芝')+'_レポート.html').replace(/[\\/:*?"<>|]/g,'_');saveLink(nm,new Blob([rBuild()],{type:'text/html'}))};
+$('r-save').onclick=()=>{if(!rGate())return;const nm=(($('r-site').value.trim()||res.stem)+'_'+RPT[rTarget].label.replace(/[((].*$/,'')+'_レポート.html').replace(/[\\/:*?"<>|]/g,'_');saveLink(nm,new Blob([rBuild()],{type:'text/html'}))};
 
 // ---- マップの拡大・移動と、表示範囲の元解像度での再計算
 const mapbox=$('mapbox'),zw=$('zw'),cvd=$('cvd'),ZMAX=64;
@@ -1621,7 +1741,7 @@ async function zDetail(){
   const chunk=dd*Math.max(1,Math.floor(512/dd)),yEnd=sy0+ch*dd;let oy=0;
   for(let y=sy0;y<yEnd;y+=chunk){
    const rows=Math.min(chunk,yEnd-y),ras=await rd.readRows(y,rows,res.samples),sub=r=>r.subarray(sx0);
-   const r=compute(sub(ras[0]),sub(ras[1]),sub(ras[2]),res.ai?sub(ras[3]):null,rd.W,rows,dd,cw,meta.sc,rd.nd,!!out.VARI,!!out.TGI,res.hunt,res.vr,res.tr,!!out.GEI,res.gr,{doD:!!out.DGCI,dr:res.dr,doC:!!out.GC,cp:res.cp});
+   const r=computeAny(ras,sub,res.P,rd.W,rows,dd,cw,out);
    for(const kk of res.ks){const src=idxOf(r,kk),dst=out[kk];for(let i=0;i<src.length;i++)dst[oy*cw+i]=src[i]===ND?NaN:src[i]}
    oy+=r.ro;zInfo(`元の解像度で計算中… ${Math.round(oy/ch*100)}%`);await new Promise(z=>setTimeout(z,0));
   }
@@ -1727,7 +1847,7 @@ async function rgnRead(sx0,sy0,sx1,sy1,msg){
  const chunk=dd*Math.max(1,Math.floor(512/dd)),yEnd=sy0+ch*dd;let oy=0;
  for(let y=sy0;y<yEnd;y+=chunk){
   const rows=Math.min(chunk,yEnd-y),ras=await rd.readRows(y,rows,res.samples),sub=r=>r.subarray(sx0);
-  const r=compute(sub(ras[0]),sub(ras[1]),sub(ras[2]),res.ai?sub(ras[3]):null,rd.W,rows,dd,cw,meta.sc,rd.nd,!!out.VARI,!!out.TGI,res.hunt,res.vr,res.tr,!!out.GEI,res.gr,{doD:!!out.DGCI,dr:res.dr,doC:!!out.GC,cp:res.cp});
+  const r=computeAny(ras,sub,res.P,rd.W,rows,dd,cw,out);
   for(const kk of res.ks){const src=idxOf(r,kk),dst=out[kk];for(let i=0;i<src.length;i++)dst[oy*cw+i]=src[i]===ND?NaN:src[i]}
   oy+=r.ro;zInfo(`${msg} ${Math.round(oy/ch*100)}%`);await new Promise(z=>setTimeout(z,0));
  }
@@ -1820,9 +1940,10 @@ document.addEventListener('keydown',e=>{if(!roi.mode||/INPUT|TEXTAREA|SELECT/.te
 new ResizeObserver(()=>{if(res)zApply()}).observe(mapbox);
 
 // ---- かんたん操作(ウェブ版):レポートの作物→おすすめ指数(設定は自動で、画面には出さない)、解析後の自動処理
-const REC={rice:['VARI'],turf:['DGCI','GC'],wheat:['GEI'],corn:['TGI'],bean:['VARI'],cabbage:['GEI'],broccoli:['GEI']};
+const REC0={rice:['VARI'],turf:['DGCI','GC'],wheat:['GEI'],corn:['TGI'],bean:['VARI'],cabbage:['GEI'],broccoli:['GEI']},REC_MS={rice:['NDVI','NDRE'],turf:['NDVI'],wheat:['NDVI','NDRE'],corn:['NDRE','NDVI'],bean:['NDVI'],cabbage:['NDVI'],broccoli:['NDVI']};
+const REC=new Proxy(REC0,{get:(o,k)=>dmode==='ms'?(REC_MS[k]||['NDVI']).filter(kAvail):o[k]});
 function applyRec(t){
- const ks=REC[t]||['VARI','TGI'];for(const k of ALLK)$(KCB[k]).checked=ks.includes(k);estimate();
+ let ks=REC[t]||['VARI','TGI'];if(!ks.length)ks=availK().slice(0,1);for(const k of ALLK)$(KCB[k]).checked=ks.includes(k);estimate();
  $('cropIdx').textContent=`おすすめの指数:${ks.map(k=>KNAME[k]).join('・')}(${ks.map(k=>KDESC[k].split('。')[0]).join('/')})。設定は自動で決まります。`+(res&&!ks.every(k=>res.ks.includes(k))?' 解析済みの画像は、もう一度「解析する」を押すとこの指数で計算し直します。':'');
 }
 for(const b of document.querySelectorAll('[data-rt]'))b.addEventListener('click',()=>applyRec(b.dataset.rt));
@@ -1830,6 +1951,7 @@ $('run').addEventListener('click',()=>{$('doneBar').hidden=true});
 function autoFind(){if(rTarget&&!$('r-find').value.trim()){$('r-scope-all').checked=true;rAutoFind()}}
 function doneMsg(){const bar=$('doneBar');bar.replaceChildren();const t=document.createElement('div');t.textContent='解析と所見の作成が終わりました。案件情報を入れて、レポートを出力できます。';const b=document.createElement('button');b.type='button';b.textContent='レポート作成へ移動';b.onclick=()=>$('rptCard').scrollIntoView({behavior:'smooth'});bar.append(t,b);bar.hidden=false}
 function onAnalyzed(opt){
+ if(res&&res.mode==='ms'&&(rTarget==='cabbage'||rTarget==='broccoli')){autoFind();doneMsg();return}
  const bar=$('doneBar');bar.hidden=false;
  if(!rTarget){bar.textContent='解析が終わりました。「2. レポートの作物を選ぶ」で作物を選び、もう一度「解析する」を押すと、その作物向けの計算と所見の作成を行います。';return}
  if((rTarget==='cabbage'||rTarget==='broccoli')&&!opt){bar.textContent='解析が終わりました。続けて株の検出を行っています(大きな画像では数分かかります)…';$('r-scope-all').checked=true;plantDetect();return}
