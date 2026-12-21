@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- RGB植生指数ツール ver 2.0.0 (2026-12-19) -->
+<!-- RGB植生指数ツール ver 2.0.1 (2026-12-21) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -146,7 +146,7 @@ details.onion{margin:6px 0 0;font-size:13px;color:var(--mute)}details.onion summ
 <body>
 <header class="top">
  <h1>RGB植生指数ツール</h1>
- <p class="ver">ver 2.0.0 ・ 更新日 2026年12月19日</p>
+ <p class="ver">ver 2.0.1 ・ 更新日 2026年12月21日</p>
  <p>可視光オルソ画像(TIFF)から VARI・TGI・GEI・DGCI・緑被率 を、マルチスペクトルカメラの反射率データから NDVI・NDRE・GNDVI を計算し、水稲・芝・麦類・トウモロコシ・豆類・キャベツ・ブロッコリー向けの解析レポートも出力できます。画像は送信しない(広告の表示のみ通信する)。インストール不要・無料、PCのChrome/Edge向け。<a href="help.html" style="color:#f2c230">使い方・用語の解説</a></p>
 </header>
 
@@ -576,10 +576,10 @@ function bandRole(s){s=String(s||'').toLowerCase().replace(/[\s\-]+/g,'_');
  if(/(^|[_.])red([_.]|$)|(^|[_.])r([_.]|$)|赤/.test(s))return'R';if(/green|(^|[_.])g([_.]|$)|緑/.test(s))return'G';if(/blue|(^|[_.])b([_.]|$)|青/.test(s))return'B';return null}
 let dmode='rgb',bm=null,bnames=[];
 function msSetup(r,auto){
- const nb=r.bandCount(),box=$('msBox'),pre=r.multi?r.names.reduce((a,b)=>{let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(0,i)}):'';bnames=Array.from({length:nb},(_,i)=>r.multi?(r.names[i].slice(pre.length).replace(/^[_\-\s.]+/,'')||r.names[i]):(r.desc&&r.desc[i]?`${i+1}(${r.desc[i]})`:String(i+1)));
+ const nb=r.bandCount(),box=$('msBox'),pre=r.multi?r.names.reduce((a,b)=>{let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(0,i)}):'';bnames=Array.from({length:!r.multi&&r.hasAlpha?nb-1:nb},(_,i)=>r.multi?(r.names[i].slice(pre.length).replace(/^[_\-\s.]+/,'')||r.names[i]):(r.desc&&r.desc[i]?`${i+1}(${r.desc[i]})`:String(i+1)));
  const roles={};for(let i=0;i<nb;i++){const q=bandRole(r.multi?r.names[i]:(r.desc&&r.desc[i]));if(q&&roles[q]===undefined)roles[q]=i}
  // 説明がない多バンド画像は、DJIの並び(4バンド:緑・赤・レッドエッジ・近赤外、5バンド:青・緑・赤・レッドエッジ・近赤外)とみなす
- let guessed=false;if(!r.multi&&roles.N===undefined){guessed=true;if(nb===4)Object.assign(roles,{G:0,R:1,RE:2,N:3});else if(nb>=5)Object.assign(roles,{G:1,R:2,RE:3,N:4})}
+ const nbd=!r.multi&&r.hasAlpha?nb-1:nb;let guessed=false;if(!r.multi&&roles.N===undefined){guessed=true;if(nbd===4)Object.assign(roles,{G:0,R:1,RE:2,N:3});else if(nbd>=5)Object.assign(roles,{G:1,R:2,RE:3,N:4})}
  for(const[k,id]of[['G','mG'],['R','mR'],['RE','mRE'],['N','mN']])$(id).innerHTML='<option value="-1">なし</option>'+bnames.map((n,i)=>`<option value="${i}"${roles[k]===i?' selected':''}>${rEsc(n)}</option>`).join('');
  const ms=auto==='ms';$('dmode').value=ms?'ms':'rgb';box.hidden=!(r.multi||nb>=4||r.fmt===3);
  msNote(guessed);msApply();
@@ -675,7 +675,7 @@ async function openFile(fs){
    const names=fs.map(x=>x.name.replace(/\.[^.]+$/,'')),pre=names.reduce((a,b)=>{let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(0,i)}).replace(/[_\-\s.]+$/,'');
    r=new MultiReader(rs,names);auto='ms';f={name:`${pre||'multispectral'}_MS(${fs.length}バンド)`,size:fs.reduce((s,x)=>s+x.size,0)};
   }else{r=await new TiffReader(f).open();const d=r.desc;
-   if(d&&d.some(x=>bandRole(x)==='N'))auto='ms';else if(r.bandCount()>=4&&!r.hasAlpha&&(r.fmt===3||r.bps>=16))auto='ms';else if(r.fmt===3&&r.bandCount()>=4)auto='ms'}
+   if(d&&d.some(x=>bandRole(x)==='N'))auto='ms';else if(r.bandCount()-(r.hasAlpha?1:0)>=4&&(r.fmt===3||r.bps>=16))auto='ms';else if(r.fmt===3&&r.bandCount()>=4)auto='ms'}
   file=f;
   const nb=r.bandCount();
   if(nb<3&&auto!=='ms')throw new Error(`バンド数が${nb}です。RGBの3バンド以上が必要です。マルチスペクトルのバンドごとのTIFFは、まとめて選んでください。`);
@@ -734,7 +734,7 @@ async function run(opt){
  const PV=+$('pv').value,step=Math.max(1,Math.ceil(Math.max(ow,oh)/PV)),pw=Math.ceil(ow/step),ph=Math.ceil(oh/step);
  let ai=+$('bA').value,samples=[+$('bR').value-1,+$('bG').value-1,+$('bB').value-1];if(ai)samples.push(ai-1);
  // マルチスペクトル:使うバンドだけを読む(pos:readRowsの戻り値の何番目か)
- const mode=dmode,pos={A:-1};if(mode==='ms'){samples=[];ai=0;for(const k of['G','R','RE','N']){if(bm[k]>=0&&ks.some(q=>(q==='NDVI'&&(k==='R'||k==='N'))||(q==='NDRE'&&(k==='RE'||k==='N'))||(q==='GNDVI'&&(k==='G'||k==='N')))){pos[k]=samples.length;samples.push(bm[k])}}}
+ const mode=dmode,pos={A:-1};if(mode==='ms'){samples=[];ai=0;for(const k of['G','R','RE','N']){if(bm[k]>=0&&ks.some(q=>(q==='NDVI'&&(k==='R'||k==='N'))||(q==='NDRE'&&(k==='RE'||k==='N'))||(q==='GNDVI'&&(k==='G'||k==='N')))){pos[k]=samples.length;samples.push(bm[k])}}if(r0.hasAlpha&&!r0.multi){pos.A=samples.length;samples.push(r0.bandCount()-1)}}
  const P={mode,bm:mode==='ms'?Object.fromEntries(['G','R','RE','N'].map(k=>[k,pos[k]!==undefined?bm[k]:-1])):null,pos,sc:meta.sc,nd:r0.nd,ai,hunt,vr,tr,gr,dr,cp};
  let dir=null;
  if(opt&&lastDir){try{if(await lastDir.requestPermission({mode:'readwrite'})==='granted')dir=lastDir}catch(e){}}
@@ -1390,7 +1390,7 @@ function prevStr(name,k){const p=prevDiff(name,k);if(!p){const r=roi.regions.fin
 $('recSave').onclick=recSave;$('recLoadBtn').onclick=()=>$('recLoad').click();
 $('recLoad').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)recLoad(f)};
 $('recClr').onclick=recClear;
-const TOOL_VER='2.0.0';
+const TOOL_VER='2.0.1';
 // ---- キャベツ・ブロッコリー:株の検出(個数・直径)
 let plantRes=null;
 function otsu(a){
