@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- RGB植生指数ツール 使い方・用語の解説 / ver 2.0.1 (2026-12-21) -->
+<!-- RGB植生指数ツール 使い方・用語の解説 / ver 2.1.0 (2026-12-21) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -45,7 +45,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans
 <body>
 <header class="top">
  <h1>使い方・用語の解説</h1>
- <p class="ver">ver 2.0.1 ・ 更新日 2026年12月21日</p>
+ <p class="ver">ver 2.1.0 ・ 更新日 2026年12月21日</p>
  <p><a href="./">← RGB植生指数ツールに戻る</a></p>
 </header>
 <article class="doc" id="guide">
@@ -62,6 +62,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans
    <li><a href="#crops">使える作物と向かないケース</a></li>
    <li><a href="#rgb-ndvi">RGB指数とNDVIの違い</a></li>
    <li><a href="#ms">マルチスペクトルカメラのデータ</a></li>
+   <li><a href="#ortho">オルソ画像を作る</a></li>
    <li><a href="#shoot">きれいな結果を得る撮影のコツ</a></li>
    <li><a href="#settings">自動で決まる設定</a></li>
    <li><a href="#report">レポートの見方</a></li>
@@ -251,6 +252,32 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans
   </ul>
  </section>
 
+ <section id="ortho">
+  <h2>オルソ画像を作る(写真からTIFFを作る)</h2>
+  <p>ドローンで撮った写真のフォルダから、このツールに読み込めるオルソ画像(GeoTIFF)を作るには、「レポート作成」の下にある「オルソ画像を作る」から保存できる「オルソ画像作成ツール」を使います。ブラウザで開いたページはパソコンの中のプログラムを起動できないため、ツールを保存してパソコンで実行します。</p>
+  <p class="callout"><b>写真は外部に送信しません</b><br>つなぎ合わせには、無料の写真測量ソフト OpenDroneMap を使います。Docker Desktop の上で、手元のパソコンだけで処理するので、写真は外部に送信しません。インターネットを使うのは、初回にプログラム(約2GB)をダウンロードするときだけです。ダウンロードの前に確認が表示され、y を入力したときだけダウンロードします。</p>
+  <h3>必要なもの</h3>
+  <ul>
+   <li>Windows 10/11 または Mac(Apple シリコン/Intel)</li>
+   <li>Docker Desktop(無料。個人・教育・小規模な事業は無料で使えます)</li>
+   <li>メモリ16GB以上を推奨(8GBでも、写真が200枚程度までなら「速い」で作れることが多い)。ディスクの空きは写真の合計の5倍程度</li>
+  </ul>
+  <h3>使い方</h3>
+  <ol class="steps">
+   <li><b>準備</b>:Docker Desktop をインストールして起動し、設定のResourcesでメモリをできるだけ多く割り当てます。</li>
+   <li><b>実行</b>:Windowsは写真のフォルダを「Windows用_オルソ画像を作る.bat」にドラッグ&ドロップします。Macは「Mac用_オルソ画像を作る.command」をダブルクリックしてフォルダを選びます(初回だけ右クリック→「開く」)。</li>
+   <li><b>質問に答える</b>:画像の種類(RGB/マルチスペクトル)、品質(速い/高品質)、細かさ(cm/px)を聞かれます。迷ったらすべてEnterで大丈夫です。Mavic 3M のようにJPGとTIFが混ざったフォルダでも、選んだ種類の写真だけを使います。</li>
+   <li><b>読み込む</b>:写真フォルダの隣にできた「(フォルダ名)_ortho.tif」(マルチスペクトルは「_ortho_MS.tif」)を、「1. 画像を選ぶ」に読み込みます。座標系は、写真の位置から正しいUTMの帯を自動で選びます。</li>
+  </ol>
+  <p>時間の目安は、写真200枚・「速い」で30分〜1時間程度です(パソコンの性能で大きく変わります)。途中のファイルは「(フォルダ名)_odm作業」フォルダに残り、最後に削除するか選べます。</p>
+  <h3>きれいに作るためのコツ</h3>
+  <ul>
+   <li>写真の重なりは、進行方向75%以上、横方向70%以上にします。高度は一定にし、カメラは真下に向けます。</li>
+   <li>風の弱い、雲の少ない日(または一様な薄曇り)の正午前後に撮影します。</li>
+   <li>途中で止まるときは、Dockerのメモリを増やす、「速い」を選ぶ、細かさに2〜3を入れる、写真を減らす、を試してください。</li>
+  </ul>
+ </section>
+
  <section id="shoot">
   <h2>きれいな結果を得る撮影のコツ</h2>
   <ul>
@@ -328,7 +355,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans
   <details><summary>無料で使えますか?</summary><p>はい。広告の収益で運営しているため、無料でお使いいただけます。</p></details>
   <details><summary>スマートフォンで使えますか?</summary><p>大きな画像を扱うため、パソコンのChromeまたはEdgeでのご利用をおすすめします。スマートフォンでは小さな画像しか処理できないことがあります。</p></details>
   <details><summary>計算した結果をGISソフトで使えますか?</summary><p>はい。出力するGeoTIFFは32bit浮動小数で、入力画像の座標を引き継ぎます。QGISなどでそのまま開けます(nodataは−9999)。</p></details>
-  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 2.0.1)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
+  <details><summary>不具合の報告や要望はどこから送れますか?</summary><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmK-0avwllx1xrc8PAYSf_A7oTfsImlygodY_u0ci0fpW8fQ/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。不具合の場合は、画面上部のバージョン(例:ver 2.1.0)もお書きいただくと調べやすくなります。画像ファイルは送らないでください。</p></details>
   <details><summary>計算結果は正しいと保証されますか?</summary><p>指数は計算式どおりに求めていますが、撮影条件で値が変わるため、生育状態や病害を診断するものではありません。判断の際は必ず現地で確認してください。</p></details>
  </section>
 </article>
