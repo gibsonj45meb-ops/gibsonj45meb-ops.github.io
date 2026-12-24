@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- RGB植生指数ツール ver 2.1.0 (2026-12-21) -->
+<!-- RGB植生指数ツール ver 2.2.0 (2026-12-24) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -147,7 +147,7 @@ details.onion{margin:6px 0 0;font-size:13px;color:var(--mute)}details.onion summ
 <body>
 <header class="top">
  <h1>RGB植生指数ツール</h1>
- <p class="ver">ver 2.1.0 ・ 更新日 2026年12月21日</p>
+ <p class="ver">ver 2.2.0 ・ 更新日 2026年12月24日</p>
  <p>可視光オルソ画像(TIFF)から VARI・TGI・GEI・DGCI・緑被率 を、マルチスペクトルカメラの反射率データから NDVI・NDRE・GNDVI を計算し、水稲・芝・麦類・トウモロコシ・豆類・キャベツ・ブロッコリー向けの解析レポートも出力できます。画像は送信しない(広告の表示のみ通信する)。インストール不要・無料、PCのChrome/Edge向け。<a href="help.html" style="color:#f2c230">使い方・用語の解説</a></p>
 </header>
 
@@ -883,17 +883,21 @@ const RPT0={
   sum:d=>`しきい値 ${d.thr} 以上(緑が残る)の面積は全体の${d.ab.toFixed(1)}%${d.aAb?`(約${d.aAb})`:''}でした。`+(d.ab<15?'圃場の大部分で緑色が抜けており、登熟はおおむね進んでいます。緑が残る部分で籾の黄化割合を確認してください。':'緑が残る部分がまとまって見られます。該当エリアの籾の黄化割合を確認し、刈り取りの順番を検討してください。')},
  turf:{label:'ゴルフ場芝草管理',varL:'草種',idx:'DGCI',gc:true,zoneT:'ホール・区域別の評価',
   zoneC:['範囲','ホール・区域','平均指数','緑被率(%)','前回との差','コメント'],zoneR:[],
-  lead:'芝草では、葉色の濃さをDGCI(Dark Green Color Index)で、芝の密度やはげを緑被率で見ます。DGCIは芝の研究のために作られた指数で(Karcher・Richardson、2003年)、写真の色を色相・彩度・明度に変えて計算し、濃い緑ほど1に近くなります。窒素が足りているかの目安にも使われます。指数が周囲より低い場所が「緑が薄れている場所」です。病害や乾燥が目で見て分かる前に、候補地を絞り込むために使います。グリーン・フェアウェイ・ラフは草種や刈高が違うため、同じ区域どうしで比べています。',
+  lead:'芝草では、葉色の濃さをDGCI(Dark Green Color Index)で、芝の密度やはげを緑被率で見ます。DGCIは芝の研究のために作られた指数で(Karcher・Richardson、2003年)、写真の色を色相・彩度・明度に変えて計算し、濃い緑ほど1に近くなります。窒素が足りているかの目安にも使われます。指数が周囲より低い場所が「緑が薄れている場所」です。病害や乾燥が目で見て分かる前に、候補地を絞り込むために使います。グリーン(ベントグラスなどの寒地型、刈高3〜5mm)・フェアウェイ・ラフ(高麗芝・野芝などの暖地型が多い)は草種や刈高、季節ごとの生育が違うため、同じ区域どうしで比べています。グリーンなどを範囲で囲むと、ばらつき(下位5%〜上位5%の値)と、施肥・散布の重なりで生じる縞状のムラ(向きと間隔)も調べます。',
   guide:[['緑被率が低い','はげ、踏圧による傷み、病害の跡、刈り込みの削り取り','芝の密度、根の状態'],
-   ['円形・斑点状に低い','病害(ブラウンパッチ、ダラースポットなど)、ドライスポット','病斑の有無、土壌水分'],
+   ['直径数cmの小さな斑点が多数','ダラースポット(春〜秋の多湿時、窒素不足で多い)。1cm/px以下の細かい画像でないと写りにくい','朝の菌糸、斑点の大きさ'],
+   ['直径数十cm〜数mの円形・リング状に低い','ラージパッチ(高麗芝・野芝、春と秋)、ブラウンパッチ(ベントグラス、夏の高温多湿)、フェアリーリング','毎年同じ場所か、外縁の色、排水'],
+   ['排水の流れに沿って筋状に低い','ピシウム病(盛夏の熱帯夜・多湿時に急拡大)、滞水','滞水の跡、水浸状の斑点'],
+   ['不整形に萎れて低い(盛夏)','ドライスポット・夏枯れ(撥水した土壌、浅い根)','土壌水分、散水後の水のしみ込み'],
+   ['等間隔の平行な縞','施肥・散布の重なりムラ(間隔が散布幅と同じ)、刈り込みの縞(間隔が刈幅と同じ、光の反射)','走行の向き・間隔、刈り込みの向き'],
    ['スプリンクラーの間や外周で低い','散水ムラ','散水範囲、ヘッドの不具合'],
    ['法面・マウンドの頂部で低い','乾燥、刈り込みの削り取り','土壌水分、刈高'],
    ['一部だけ高い・色が違う','施肥の重なり、雑草の混入','施肥記録、草種'],
    ['影の形に低い','木や建物の影(日陰の影響または撮影時の影)','元のオルソ画像で影かどうか']],
-  note:'刈り込み方向による縞模様(ストライプ)は、芝の張りではなく光の反射の違いで指数に現れます。またコウライシバなどの暖地型芝は冬に休眠して黄色くなるため、冬場に指数が低いのは異常ではありません。DGCIはカメラのホワイトバランスや露出で値が変わるため、比べる写真は同じ設定で撮ってください。',
+  note:'刈り込み方向による縞模様(ストライプ)は、芝の張りではなく光の反射の違いで指数に現れます。またコウライシバなどの暖地型芝は冬に休眠して黄色くなるため、冬場に指数が低いのは異常ではありません。DGCIはカメラのホワイトバランスや露出で値が変わるため、比べる写真は同じ設定で撮ってください。鉄剤や緑色の着色剤を散布した直後は、芝の生育とは関係なく指数が高く出ます。前回との差には季節による変化(春の立ち上がり、秋の生育、暖地型芝の休眠)も含まれるため、施肥や散布の効果を確かめるときは、同じ時期の撮影や、作業をしていない区画(対照)の変化と比べてください。',
   findPh:'例:5番グリーン奥に直径約7mの範囲で、指数がグリーン平均より低い円形の区域があります。前回の撮影では見られなかったため、病害またはドライスポットの初期の可能性があります。',
-  act:['要確認エリアで病斑の有無と土壌水分を確認する','緑被率が低い場所で、はげや踏圧の傷みを確認し、目土・補植の要否を判断する','指数が低い外周部のスプリンクラーの散水範囲を点検する','数週間後に同じ時間帯・同じ高度で撮影し、変化を比較する'],
-  lowW:'緑が薄い',cz:{mB:'病害(ブラウンパッチ、ダラースポットなど)やドライスポット',mS:'散水ムラや刈り込み・機械の跡',sB:'施肥の重なりや雑草の混入',sS:'施肥の重なりや雑草の混入'},
+  act:['要確認エリアで病斑の有無と土壌水分を確認する','緑被率が低い場所で、はげや踏圧の傷みを確認し、目土・補植の要否を判断する','指数が低い外周部のスプリンクラーの散水範囲を点検する','縞状のムラがある区域は、次の施肥・散布で走行の向きを縞と直交させるか散布幅を見直し、散布後に撮影して縞が弱まったか確かめる','数週間後に同じ時間帯・同じ高度で撮影し、作業をしていない区画(対照)とあわせて変化を比較する'],
+  lowW:'緑が薄い',cz:{mB:'病害(ブラウンパッチ、ラージパッチ、ダラースポットなど)やドライスポット',mS:'散水ムラ、施肥・散布の重なり、刈り込み・機械の跡',sB:'施肥の重なりや雑草の混入',sS:'施肥の重なりや雑草の混入'},
   sum:d=>`しきい値 ${d.thr} 未満(緑が薄い)の面積は全体の${(100-d.ab).toFixed(1)}%${d.aBe?`(約${d.aBe})`:''}でした。バンカー・池・カート道など芝以外の部分も含むため、要確認エリアの表で芝の区域に絞った結果を確認してください。`},
  wheat:{label:'麦類(小麦・大麦)',varL:'品種',idx:'GEI',lowW:'生育量が少ない',zoneT:'区画別の評価',
   zoneC:['範囲','平均指数','生育量が少ない面積割合(%)','判定','追肥の考え方'],zoneR:[],
@@ -968,7 +972,7 @@ const RPT_MS={
   cz:{mB:'生育量・窒素の不足(初期生育の遅れ、水管理のムラなど)',mS:'施肥や田植えのムラ、機械の走行跡',sB:'生育過剰(窒素の効きすぎ)や雑草',sS:'施肥の重なり'},
   sum:d=>`しきい値 ${d.thr} 未満(生育量が少ない)の面積は全体の${(100-d.ab).toFixed(1)}%${d.aBe?`(約${d.aBe})`:''}でした。畦畔や水面など稲以外の部分も含むため、要確認エリアの表で稲の部分に絞った結果を確認してください。`},
  turf:{idx:'NDVI',gc:false,zoneC:['範囲','ホール・区域','平均指数','前回との差','コメント'],
-  lead:'芝草管理では、マルチスペクトルのNDVIが芝の密度や活力の指標として広く使われています。近赤外の反射は、乾燥や病害で葉の内部が傷むと、目で見て分かる前から下がり始めるため、散水や薬剤散布の場所を早めに絞り込むのに役立ちます。反射率補正をしたデータは撮影日や天気が違っても比べやすく、同じ区域の変化を追うのに向いています。グリーン・フェアウェイ・ラフは草種や刈高が違うため、同じ区域どうしで比べています。',
+  lead:'芝草管理では、マルチスペクトルのNDVIが芝の密度や活力の指標として広く使われています。近赤外の反射は、乾燥や病害で葉の内部が傷むと、目で見て分かる前から下がり始めるため、散水や薬剤散布の場所を早めに絞り込むのに役立ちます。葉が密なグリーンではNDVIが0.8前後で頭打ちになり差が出にくいため、NDREでも確かめます。反射率補正をしたデータは撮影日や天気が違っても比べやすく、同じ区域の変化を追うのに向いています。グリーン・フェアウェイ・ラフは草種や刈高が違うため、同じ区域どうしで比べています。',
   note:'暖地型芝は冬に休眠して値が下がるため、冬場の低下は異常ではありません。刈り込みや散水の直後は値が変わることがあるため、比べる撮影は同じ条件で行ってください。'},
  wheat:{idx:'NDVI',
   lead:'麦類では、茎立期前後のNDVIが茎数や乾物重と強く関係し、埼玉県(さとのそら)などでNDVIに基づく茎立期の追肥診断の基準が作られています。穂揃期〜開花期のNDVIは、子実重や子実タンパク質含有率の予測にも使われています(熊本県・滋賀県)。葉が茂った後は値が頭打ちになりやすいため、NDREでも差を確かめます。追肥量は、県や品種ごとの診断基準に従って決めてください。',
@@ -1273,6 +1277,8 @@ function rAutoFind(){
  if(zs.length>=4){zs.sort((a,b)=>b.v-a.v);const hi=zs[0],lo=zs[zs.length-1];
   if(hi.v-lo.v>R.mad)L.push(`${scope==='roi'?`範囲${nm}内を方位別に見ると`:'方位別では'}${hi.name}側の指数が最も高く(平均${fx(hi.v)})、${lo.name}側が最も低く(平均${fx(lo.v)})なっています。`);
   else L.push(`方位による指数の偏りは小さく、${scope==='roi'?`範囲${nm}内は`:'全体として'}均一です。`)}
+ if(scope==='roi'&&rg.res.st[cur]&&rg.res.st[cur].stripe&&rg.res.st[cur].stripe.ok){const z=rg.res.st[cur].stripe;
+  L.push(`範囲${nm}内に、${bearingName(z.bearing)}方向に伸びる等間隔の縞があります(間隔 約${z.period<10?z.period.toFixed(1):Math.round(z.period)} m、指数の振れ幅 ±${fx(z.amp/2)})。`+(z.period<2?'刈り込み方向を変えた後や、刈り込み直後を避けて撮影し直すと、芝の生育によるものか確かめられます。':`施肥機・散布ドローンの走行の向きと縞の向き、走行の間隔(散布幅)と縞の間隔が合っていれば、散布の重なりムラと考えられます。次の散布では走行の向きを縞と直交する向き(${bearingName((z.bearing+90)%180)}方向)に変えるか、散布幅(重なり)を見直すと、ムラが打ち消し合って均一になりやすくなります。`))}
  // まとまり
  const ups=R.blobs.filter(b=>b.sign>0),dns=R.blobs.filter(b=>b.sign<0);
  const shape=b=>b.el>=3||b.fill<0.35?'細長い(筋状の)':'まとまった';
@@ -1320,7 +1326,7 @@ function rZoneAuto(){
  const gcAll=res.ks.includes('GC')?res.out.GC.st.mean:NaN;
  const info=roi.regions.map(r=>{const s=r.res.st[k],D=r.data[k];let n=0,a=0;for(let i=0;i<D.length;i++){const v=D[i];if(v===v){n++;if(v>=thr)a++}}
   const z=s.n?(s.mean-all.mean)/sd:0,gs=r.res.st.GC;
-  return{name:r.name,mean:s.mean,n:s.n,ab:n?a/n*100:NaN,z,lev:z>0.5?1:z<-0.5?-1:0,gc:gs&&gs.n?gs.mean*100:NaN}});
+  return{name:r.name,mean:s.mean,n:s.n,ab:n?a/n*100:NaN,z,lev:z>0.5?1:z<-0.5?-1:0,gc:gs&&gs.n?gs.mean*100:NaN,stripe:s.stripe}});
  const order=[...info].filter(x=>x.n).sort((a,b)=>a.mean-b.mean).map(x=>x.name); // 指数が低い順
  const m=x=>x.n?`${fx(x.mean)}(${k==='GC'?'緑被率':k})`:'—',pc=v=>v===v?v.toFixed(1):'—';
  const rows=info.map(x=>{
@@ -1329,7 +1335,7 @@ function rZoneAuto(){
    case'rice':if(res.mode==='ms')return[`範囲${x.name}`,m(x),share,x.lev<0?'生育量が全体より少ない':x.lev>0?'生育量が全体より多い':'全体と同程度',x.lev<0?'穂肥を多めに検討(診断基準に従う)':x.lev>0?'穂肥を控えめに検討(倒伏に注意)':'標準的な穂肥を検討'];
     return[`範囲${x.name}`,m(x),share,x.lev>0?'緑が多く残る(登熟が遅い可能性)':x.lev<0?'黄化が進んでいる':'全体と同程度',x.n?String(order.indexOf(x.name)+1):'—'];
    case'turf':{const low=x.lev<0||(x.gc===x.gc&&gcAll===gcAll&&x.gc<gcAll*100-10);
-    const c=x.lev<0?'葉色が全体より薄い。病斑・土壌水分・踏圧を確認':x.lev>0?'葉色が全体より濃い。施肥の重なり・雑草を確認':'全体と同程度';
+    const c=(x.lev<0?'葉色が全体より薄い。病斑・土壌水分・踏圧を確認':x.lev>0?'葉色が全体より濃い。施肥の重なり・雑草を確認':'全体と同程度')+(x.stripe&&x.stripe.ok?`。${bearingName(x.stripe.bearing)}方向の縞(間隔 約${x.stripe.period.toFixed(1)} m)あり:${x.stripe.period<2?'刈り込みの縞の可能性':'散布の重なりムラの可能性。走行の向き・散布幅を見直す'}`:'');
     if(res.mode==='ms')return[`範囲${x.name}`,'',m(x),prevStr(x.name,k),c];
     return[`範囲${x.name}`,'',m(x),pc(x.gc),prevStr(x.name,k),c+(x.gc===x.gc&&gcAll===gcAll&&x.gc<gcAll*100-10?'。緑被率が全体より低く、はげ・傷みを確認':'')]}
    case'wheat':return[`範囲${x.name}`,m(x),share,x.lev<0?'生育量が全体より少ない':x.lev>0?'生育量が全体より多い':'全体と同程度',x.lev<0?'追肥を多めに検討(品種の基準に従う)':x.lev>0?'追肥を控えめに検討(倒伏に注意)':'標準的な追肥を検討'];
@@ -1405,7 +1411,7 @@ function prevStr(name,k){const p=prevDiff(name,k);if(!p){const r=roi.regions.fin
 $('recSave').onclick=recSave;$('recLoadBtn').onclick=()=>$('recLoad').click();
 $('recLoad').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)recLoad(f)};
 $('recClr').onclick=recClear;
-const TOOL_VER='2.1.0';
+const TOOL_VER='2.2.0';
 // ---- キャベツ・ブロッコリー:株の検出(個数・直径)
 let plantRes=null;
 function otsu(a){
@@ -1889,8 +1895,11 @@ async function roiCompute(pts,name,fp){
   for(const kk of res.ks){const a=R[kk];let cnt=0,s=0,inside=0;
    for(let i=0;i<a.length;i++){if(!mask[i])continue;inside++;const v=a[i];if(v!==v)continue;cnt++;s+=v}
    const m=cnt?s/cnt:NaN;let lo=0,hi=0;for(let i=0;i<a.length;i++){if(!mask[i])continue;const v=a[i];if(v!==v)continue;if(v<m)lo++;else if(v>m)hi++}
-   st[kk]={n:cnt,inside,mean:m,lo,hi};
-   const dv=new Float32Array(a);for(let i=0;i<dv.length;i++)if(!mask[i])dv[i]=NaN;disp[kk]=dv}
+   const vs=[];let ss=0;for(let i=0;i<a.length;i++){if(!mask[i])continue;const v=a[i];if(v!==v)continue;vs.push(v);ss+=(v-m)*(v-m)}vs.sort((p,q)=>p-q);
+   const pq=f=>vs.length?vs[Math.min(vs.length-1,Math.floor(f*vs.length))]:NaN,pxm=pm?Math.sqrt(pm.x*pm.y)*R.d:(+$('r-gsd').value>0?+$('r-gsd').value/res.f/100*R.d:0);
+   st[kk]={n:cnt,inside,mean:m,lo,hi,p5:pq(.05),p95:pq(.95),sd:cnt?Math.sqrt(ss/cnt):NaN,stripe:null,pxm};
+   const dv=new Float32Array(a);for(let i=0;i<dv.length;i++)if(!mask[i])dv[i]=NaN;disp[kk]=dv;
+   if(st[kk].pxm)try{st[kk].stripe=stripeAnalyze(dv,R.cw,R.ch,st[kk].pxm)}catch(e){}}
   const rres={st,d:R.d,pm,pa,polyM2:pm?poly*pm.x*pm.y:null,npts:n,data:disp};
   roi.regions.push({name,pts,res:rres,data:disp,fp:!!fp});roi.regions.sort((a,b)=>a.name.localeCompare(b.name));
   rScopeUI();roiView(name);roiShow();zInfo();
@@ -1898,21 +1907,55 @@ async function roiCompute(pts,name,fp){
  finally{roi.busy=false;roiUI()}
 }
 // 範囲ごと・データ全体の比較の値(表示とレポートで共用)
+// ---- 縞状のムラ(等間隔の平行な縞)を範囲の中で探す:向きを2°ずつ変えて指数の断面を作り、周期成分の強さを調べる
+// D:範囲の指数(範囲外はNaN) cw,ch:画素数 pxm:1画素の大きさ(m)。戻り値の bearing は縞の線が伸びる向き(北から時計回り、0〜180°)
+function stripeAnalyze(D,cw,ch,pxm){
+ let n=0;for(let i=0;i<D.length;i++)if(D[i]===D[i])n++;if(n<400||!(pxm>0))return null;
+ const st=Math.max(1,Math.ceil(Math.sqrt(n/40000))),X=[],Y=[],V=[];
+ for(let j=0;j<ch;j+=st)for(let i=0;i<cw;i+=st){const v=D[j*cw+i];if(v===v){X.push(i*pxm);Y.push(j*pxm);V.push(v)}}
+ const N=V.length;let mx=0,my=0,mv=0;for(let i=0;i<N;i++){mx+=X[i];my+=Y[i];mv+=V[i]}mx/=N;my/=N;mv/=N;
+ // 全体の傾き(平面)を除く
+ let sxx=0,syy=0,sxy=0,sxv=0,syv=0;for(let i=0;i<N;i++){const x=X[i]-mx,y=Y[i]-my,v=V[i]-mv;sxx+=x*x;syy+=y*y;sxy+=x*y;sxv+=x*v;syv+=y*v}
+ const det=sxx*syy-sxy*sxy,bx=det?(sxv*syy-syv*sxy)/det:0,by=det?(syv*sxx-sxv*sxy)/det:0,R=new Float64Array(N);let var0=0;
+ for(let i=0;i<N;i++){R[i]=V[i]-mv-bx*(X[i]-mx)-by*(Y[i]-my);var0+=R[i]*R[i]}var0/=N;if(!(var0>0))return null;
+ const pxs=pxm*st,Pmin=Math.max(4*pxs,0.3),per=[],best={r2:0};
+ for(let deg=0;deg<180;deg+=2){const t=deg*Math.PI/180,c=Math.cos(t),s=Math.sin(t);let s0=Infinity,s1=-Infinity;const S=new Float64Array(N);
+  for(let i=0;i<N;i++){const q=X[i]*c+Y[i]*s;S[i]=q;if(q<s0)s0=q;if(q>s1)s1=q}
+  const L=s1-s0,Pmax=Math.min(L/2.5,30);if(Pmax<=Pmin*1.2){per.push(0);continue}
+  const h=Pmin/4,nb=Math.ceil(L/h)+1,sum=new Float64Array(nb),cnt=new Float64Array(nb);
+  for(let i=0;i<N;i++){const b=Math.floor((S[i]-s0)/h);sum[b]+=R[i];cnt[b]++}
+  let bestA=0;
+  for(let k=0;k<48;k++){const P=Pmin*Math.pow(Pmax/Pmin,k/47),w=2*Math.PI/P;let C=0,Sn=0,W=0;
+   for(let b=0;b<nb;b++){if(!cnt[b])continue;const ph=w*(s0+(b+.5)*h);C+=sum[b]*Math.cos(ph);Sn+=sum[b]*Math.sin(ph);W+=cnt[b]}
+   const amp=2*Math.hypot(C,Sn)/W,r2=amp*amp/2/var0;if(r2>bestA)bestA=r2;
+   if(r2>best.r2)Object.assign(best,{r2,amp,P,deg,L})}
+  per.push(bestA)}
+ if(!best.P)return null;
+ const srt=per.filter(v=>v>0).sort((a,b)=>a-b),med=srt[srt.length>>1]||0;
+ const t=best.deg*Math.PI/180,bearing=((Math.atan2(-Math.sin(t),-Math.cos(t))*180/Math.PI)%180+180)%180;
+ return{bearing,period:best.P,amp:best.amp,r2:best.r2,ratio:med?best.r2/med:Infinity,cycles:best.L/best.P,ok:best.r2>=0.12&&best.r2>=4*med&&best.amp>=0.004}
+}
+function bearingName(b){const N=['南北','北北東〜南南西','北東〜南西','東北東〜西南西','東西','西北西〜東南東','北西〜南東','北北西〜南南東'];return N[Math.round(((b%180)+180)%180/22.5)%8]}
+function stripeText(z,f){if(!z||!z.ok)return'目立つ縞はありません';const kind=z.period<2?'刈り込みの縞(光の反射)の可能性':'散布(施肥)の重なりによるムラの可能性';
+ return`${bearingName(z.bearing)}方向の縞(間隔 約${z.period<10?z.period.toFixed(1):Math.round(z.period)} m、振れ幅 ±${f(z.amp/2)})。${kind}`}
 function roiTable(){
  if(!res||!roi.regions.length)return null;
  const lab=res.out[cur].label,t=+$('thr').value,anyPm=roi.regions.some(r=>r.res.pm);
  const m2=x=>x==null?'—':x>=10000?`${Math.round(x).toLocaleString()} m²(${(x/10000).toFixed(2)} ha)`:`${x.toFixed(1)} m²`;
  const cols=roi.regions.map(r=>{const s=r.res.st[cur],D=r.data[cur];let n=0,a=0;for(let i=0;i<D.length;i++){const v=D[i];if(v===v){n++;if(v>=t)a++}}
-  return{name:'範囲'+r.name,color:ROI_COL[r.name],mean:s.mean,n:s.n,lo:s.lo,hi:s.hi,thr:n?a/n*100:NaN,area:r.res.polyM2,loA:r.res.pm?s.lo*r.res.pa:null,hiA:r.res.pm?s.hi*r.res.pa:null,d:r.res.d,approx:r.res.pm&&r.res.pm.approx,npts:r.res.npts}});
+  return{name:'範囲'+r.name,color:ROI_COL[r.name],mean:s.mean,n:s.n,lo:s.lo,hi:s.hi,p5:s.p5,p95:s.p95,sd:s.sd,stripe:s.stripe===undefined?undefined:s.stripe,thr:n?a/n*100:NaN,area:r.res.polyM2,loA:r.res.pm?s.lo*r.res.pa:null,hiA:r.res.pm?s.hi*r.res.pa:null,d:r.res.d,approx:r.res.pm&&r.res.pm.approx,npts:r.res.npts}});
  const st=res.out[cur].st,allMean=st.mean,gs=+$('r-gsd').value,opa=gs>0?(gs/100)**2:0;
- const allHi=st.n?st.frac(allMean)*100:NaN,all={name:'データ全体',color:'#888',mean:allMean,n:st.n,lo:st.n?st.n*(1-allHi/100):0,hi:st.n?st.n*allHi/100:0,thr:st.n?st.frac(t)*100:NaN,area:opa?st.n*opa:null,loA:opa?st.n*(1-allHi/100)*opa:null,hiA:opa?st.n*allHi/100*opa:null,d:1};
+ const allHi=st.n?st.frac(allMean)*100:NaN,all={name:'データ全体',color:'#888',mean:allMean,n:st.n,p5:st.n?st.pct(5):NaN,p95:st.n?st.pct(95):NaN,sd:st.sd,lo:st.n?st.n*(1-allHi/100):0,hi:st.n?st.n*allHi/100:0,thr:st.n?st.frac(t)*100:NaN,area:opa?st.n*opa:null,loA:opa?st.n*(1-allHi/100)*opa:null,hiA:opa?st.n*allHi/100*opa:null,d:1};
  const C=[...cols,all],pc=x=>x===x?x.toFixed(1)+' %':'—';
  const rows=[
   [cur==='GC'?'緑被率':'平均指数',C.map(c=>c.n?(cur==='GC'?(c.mean*100).toFixed(1)+' %':fx(c.mean)):'—')],
   ['データ全体の平均との差',C.map(c=>c===all?'—':c.n?(c.mean-allMean>=0?'+':'')+fx(c.mean-allMean):'—')],
   [`しきい値 ${t} 以上の割合`,C.map(c=>pc(c.thr))],
   ['その範囲の平均より低い面積の割合',C.map(c=>c.n?pc(c.lo/c.n*100):'—')],
-  ['その範囲の平均より高い面積の割合',C.map(c=>c.n?pc(c.hi/c.n*100):'—')]];
+  ['その範囲の平均より高い面積の割合',C.map(c=>c.n?pc(c.hi/c.n*100):'—')],
+  ['ばらつき(下位5%〜上位5%の値)',C.map(c=>c.p5===c.p5&&c.p5!==undefined?`${fx(c.p5)} 〜 ${fx(c.p95)}`:'—')],
+  ['変動係数(ばらつき÷平均)',C.map(c=>c.sd===c.sd&&c.sd!==undefined&&c.mean?pc(Math.abs(c.sd/c.mean)*100):'—')],
+  ['縞状のムラ',C.map(c=>c===all?'—':c.stripe===undefined?'—':c.stripe&&c.stripe.ok?stripeText(c.stripe,fx):c.stripe?'目立つ縞はありません':'解像度が分からないため判定できません')]];
  if(prevRec&&prevRec.whole[cur]){const P=C.map(c=>prevDiff(c.name==='データ全体'?null:c.name.slice(2),cur));
   rows.push(['前回の平均',P.map(p=>p?(cur==='GC'?(p.prev*100).toFixed(1)+' %':fx(p.prev)):'—')],['前回との差',P.map(p=>p?sgn(p.d,cur):'—')],['前回との差(全体平均基準)',P.map(p=>p&&p.rel!==null?sgn(p.rel,cur):'—')])}
  if(anyPm||opa)rows.push(['面積',C.map(c=>m2(c.area)+(c.approx?'(概算)':''))],['平均より低い面積',C.map(c=>m2(c.loA))],['平均より高い面積',C.map(c=>m2(c.hiA))]);
